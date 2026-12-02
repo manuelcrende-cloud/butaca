@@ -1,5 +1,6 @@
 // Butaca: envía por mail los avisos pendientes guardados en Firestore (users/{uid}.mail).
 // Corre en GitHub Actions cada 15 minutos. Requiere secretos: FIREBASE_SA, GMAIL_USER, GMAIL_APP_PASS.
+if (!process.env.FIREBASE_SA || !process.env.GMAIL_USER || !process.env.GMAIL_APP_PASS) { console.log('Avisos por mail sin configurar todavía (faltan secretos).'); process.exit(0); }
 const admin = require('firebase-admin');
 const nodemailer = require('nodemailer');
 

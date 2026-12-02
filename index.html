@@ -494,6 +494,8 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .tvn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tvq .more,.rpq .more{flex:none;margin-left:2px}
 .ev>summary>.sg{font-weight:500}
+.ev .lv{display:inline-flex;align-items:center;gap:4px;background:none!important;color:#d4343a!important;font:800 12px/1 Inter,system-ui,sans-serif!important;padding:0!important}
+.ev .lv::before{content:'';width:6px;height:6px;border-radius:50%;background:#e5484d;animation:lp 1.2s infinite}
 </style>
 </head>
 <body>
@@ -946,6 +948,7 @@ function watchHTML(e){
   return `<div class="wt"><b>Dónde verlo en ${esc(cname())}</b>${post?rep+live:live+rep}<small>${tf.own?'Confirmado para este partido.':'Transmisión general del torneo (derechos 2026-27). La grilla de cada partido se publica pocos días antes.'}</small></div>`;
 }
 const dshort=iso=>{const k=keyOf(iso);const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'short',day:'numeric',timeZone:'UTC'}).replace('.','')};
+function liveClock(e){const c=String(e.clock||'').trim();if(!c)return 'VIVO';if(/half|entretiempo|^ht$|mt/i.test(c))return 'ET';const m=c.match(/\d+'?(\+\d+'?)?/);if(m&&e.s==='futbol')return m[0].includes("'")?m[0]:m[0]+"'";return c.length>8?'VIVO':c}
 function stageShow(e){let st=e.stage||'';if(e.one&&st&&e.one.includes(st.split(' · ')[0]))st=st.split(' · ').slice(1).join(' · ');if(/^(Fecha|Jornada|Semana|Ronda) \d+ · últim/i.test(st))return 'Última fecha';if(/^(Fecha|Jornada|Semana|Week|Matchday) \d+$/i.test(st))return '';return st}
 function row(e,showComp,withDay,pfx){
   const sc=score(e),id=EV.indexOf(e);
@@ -956,12 +959,12 @@ function row(e,showComp,withDay,pfx){
   else m=e.one?`${esc(e.one)}${post&&e.res?` <span class="vs">· ${esc(e.res)}</span>`:''}`:shown?`${teamTxt(e.a)} <b>${esc(e.sa)}</b><span class="vs">-</span><b>${esc(e.sb)}</b> ${teamTxt(e.b)}`:`${teamTxt(e.a)}<span class="vs">vs</span>${teamTxt(e.b)}`;
   const pend=e.st==='prog'&&!e.allday&&Date.parse(e.t)<Date.now()-3*3600e3;
   const stg=stageShow(e);
-  const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+(live&&e.clock?' · '+e.clock:'');
+  const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
   const acts=(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener">＋ Calendario</a>`:'')
     +(e.a?[e.a,e.b].map(t=>`<button class="pa" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'★':'☆'} ${esc(t)}</button>`).join(''):'')
     
-  return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?'<span class="lv">EN VIVO</span>':post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
+  return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
     <div class="dx">${(!hide&&shown)?scorers(e):''}${tvBlock(e)}${argOf(e).length&&sport!=='arg'?`<div class="argx">${argOf(e).map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div></div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}

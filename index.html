@@ -529,6 +529,13 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .dx .pa[aria-pressed=true]{color:#b37a00!important;background:none!important}
 @media (max-width:640px){.dx{padding-left:14px!important}}
 .argx{font-weight:500}
+.sets{margin-left:8px;display:inline-flex;gap:6px;font:500 11.5px/1 Inter,system-ui,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.sets i{font-style:normal}.sets i.cur{color:#d4343a;font-weight:700}
+.grp .colh{padding:2px 14px 6px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding-top:8px}
+.grp .colh+.ev{border-top:0}
+.sic{width:16px;height:16px;flex:none;vertical-align:-3px}
+.semo{width:18px;display:inline-flex;align-items:center;justify-content:center}
+.sp .semo{margin-right:3px}
 </style>
 </head>
 <body>
@@ -814,11 +821,20 @@ P.country='AR';
 function migrateP(){if(!P.v3){P.relOrder=[];P.sportOrder=[];P.v3=1}if(P.hideComps&&P.hideComps.length){P.down=(P.down||[]).concat(P.hideComps.filter(k=>!(P.down||[]).includes(k)));P.hideComps=[]}}
 const save=()=>{try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};if(window.btOnSave)window.btOnSave(P)};
 window.btGetPrefs=()=>P;
-window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.collapsed};Object.assign(P,o,keep);migrateP();try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};render();renderSettings()};
+window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.collapsed};if(!o.v3){o=Object.assign({},o,{relOrder:[],sportOrder:[],v3:1})}Object.assign(P,o,keep);migrateP();try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};render();renderSettings()};
 window.btAuthUI=u=>{const b=document.getElementById('acct');if(b){b.innerHTML=u?(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((u.displayName||u.email||'?')[0]))+'<span class="ibl">Mi cuenta</span>':`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="ibl">Ingresar</span>`;b.setAttribute('aria-label',u?'Mi cuenta':'Ingresar con Google')}
   const a=document.getElementById('acctbox');if(a)a.innerHTML=u?`<p class="hint" style="margin:0 0 8px">Sesión iniciada como <b>${esc(u.email||u.displayName||'')}</b>. Tus equipos, avisos y orden se guardan en tu cuenta.</p><button class="btn g" id="logout">Cerrar sesión</button>`:`<p class="hint" style="margin:0 0 8px">Entrá con Google para guardar tus equipos, avisos y orden y verlos en cualquier dispositivo.</p><button class="gbtn" id="login"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>`};
 const cname=()=>COUNTRIES.find(c=>c[0]===P.country)[1];
-const SEMO={futbol:'⚽',tenis:'🎾',f1:'🏎️',rugby:'🏉',basquet:'🏀',nfl:'🏈',padel:'🏓'};
+const SVGI={
+ futbol:'<circle cx="12" cy="12" r="9.2"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" fill="currentColor" stroke="none"/><path d="M12 8.2V3M15.6 10.8l4.8-1.6M14.2 15l2.9 4M9.8 15l-2.9 4M8.4 10.8L3.6 9.2"/>',
+ tenis:'<circle cx="12" cy="12" r="9.2"/><path d="M4.6 6.4c3.4 2.8 3.4 8.4 0 11.2M19.4 6.4c-3.4 2.8-3.4 8.4 0 11.2"/>',
+ f1:'<path d="M5 21V3.5"/><path d="M5 4h13.5l-2.2 4.2 2.2 4.3H5"/><path d="M8.4 4v8.5M11.8 4v8.5M15.2 4v8.5M5 8.2h12" stroke-width="1.2" opacity=".55"/>',
+ rugby:'<ellipse cx="12" cy="12" rx="9.6" ry="6.2" transform="rotate(-40 12 12)"/><path d="M8.2 15.8l7.6-7.6"/><path d="M10 11.4l2.6 2.6M11.6 9.8l2.6 2.6M8.4 13l2.6 2.6" stroke-width="1.3"/>',
+ basquet:'<circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v18.4M2.8 12h18.4M5.6 5.4c2.8 2.6 2.8 10.6 0 13.2M18.4 5.4c-2.8 2.6-2.8 10.6 0 13.2"/>',
+ nfl:'<path d="M4.3 19.7c-1.6-5.4.6-11.3 5-14.2 3.3-2.1 7.2-2.4 10.4-1.2 1.6 5.4-.6 11.3-5 14.2-3.3 2.1-7.2 2.4-10.4 1.2z"/><path d="M9 15l6-6M10.4 11.2l2.4 2.4M12 9.6l2.4 2.4M8.8 12.8l2.4 2.4" stroke-width="1.3"/>',
+ padel:'<path d="M12 2.6c3.9 0 6.6 2.9 6.6 6.9 0 3.6-2.3 6.4-5.1 7.3v4.4a1.5 1.5 0 0 1-3 0v-4.4c-2.8-.9-5.1-3.7-5.1-7.3 0-4 2.7-6.9 6.6-6.9z"/><g fill="currentColor" stroke="none"><circle cx="9.6" cy="7.6" r=".95"/><circle cx="12" cy="6.4" r=".95"/><circle cx="14.4" cy="7.6" r=".95"/><circle cx="9.6" cy="10.6" r=".95"/><circle cx="12" cy="9.4" r=".95"/><circle cx="14.4" cy="10.6" r=".95"/><circle cx="12" cy="12.4" r=".95"/></g>'};
+const sIcon=k=>`<svg class="sic" viewBox="0 0 24 24" aria-hidden="true" style="color:${(SPORTS[k]||['','#888'])[1]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SVGI[k]||SVGI.futbol}</svg>`;
+const SEMO=new Proxy({},{get:(_,k)=>typeof k==='string'&&SVGI[k]?sIcon(k):''});
 const BTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Argentina/Buenos_Aires'}catch(e){return 'America/Argentina/Buenos_Aires'}})();
 const DTZ=(()=>{try{const o=JSON.parse(localStorage.getItem('ag-prefs')||'{}');if(o.tz)return o.tz}catch(e){}return BTZ})();
 const tz=()=>DTZ;
@@ -983,7 +999,7 @@ function watchHTML(e){
   return `<div class="wt"><b>Dónde verlo en ${esc(cname())}</b>${post?rep+live:live+rep}<small>${tf.own?'Confirmado para este partido.':'Transmisión general del torneo (derechos 2026-27). La grilla de cada partido se publica pocos días antes.'}</small></div>`;
 }
 const dshort=iso=>{const k=keyOf(iso);const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'short',day:'numeric',timeZone:'UTC'}).replace('.','')};
-function liveClock(e){const c=String(e.clock||'').trim();if(!c)return 'VIVO';if(/half|entretiempo|^ht$|mt/i.test(c))return 'ET';const m=c.match(/\d+'?(\+\d+'?)?/);if(m&&e.s==='futbol')return m[0].includes("'")?m[0]:m[0]+"'";return c.length>8?'VIVO':c}
+function liveClock(e){if(e.s==='tenis'&&e.sets&&e.sets.length)return 'Set '+e.sets.length;const c=String(e.clock||'').trim();if(!c)return 'VIVO';if(/half|entretiempo|^ht$|mt/i.test(c))return 'ET';const m=c.match(/\d+'?(\+\d+'?)?/);if(m&&e.s==='futbol')return m[0].includes("'")?m[0]:m[0]+"'";return c.length>8?'VIVO':c}
 function stageShow(e){let st=e.stage||'';if(e.one&&st&&e.one.includes(st.split(' · ')[0]))st=st.split(' · ').slice(1).join(' · ');if(/^(Fecha|Jornada|Semana|Ronda) \d+ · últim/i.test(st))return 'Última fecha';if(/^(Fecha|Jornada|Semana|Week|Matchday) \d+$/i.test(st))return '';return st}
 function row(e,showComp,withDay,pfx){
   const sc=score(e),id=EV.indexOf(e);
@@ -994,6 +1010,8 @@ function row(e,showComp,withDay,pfx){
   else m=e.one?`${esc(e.one)}${post&&e.res?` <span class="vs">· ${esc(e.res)}</span>`:''}`:shown?`${teamTxt(e.a)} <b>${esc(e.sa)}</b><span class="vs">-</span><b>${esc(e.sb)}</b> ${teamTxt(e.b)}`:`${teamTxt(e.a)}<span class="vs">vs</span>${teamTxt(e.b)}`;
   const pend=e.st==='prog'&&!e.allday&&Date.parse(e.t)<Date.now()-3*3600e3;
   const stg=stageShow(e);
+  const setsTxt=e.sets&&e.sets.length&&!hide?e.sets.map(x=>x[0]+'-'+x[1]).join('  '):'';
+  if(setsTxt)m+=` <span class="sets" title="Games por set">${e.sets.map((x,i)=>`<i class="${!x[2]?'cur':''}">${x[0]}-${x[1]}</i>`).join('')}</span>`;
   const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
   const acts=(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener">＋ Calendario</a>`:'')
@@ -1032,11 +1050,12 @@ function standHTML(k){
   }
   return h+'</div>';
 }
+const COLHD='<div class="colh" aria-hidden="true"><span></span><span></span><span></span><span>Dónde verlo</span><span>Repetición</span></div>';
 function group(key,title,color,evs,cls,showComp,sk){
   const col=P.collapsed.includes(key);const tk=sk&&STAND[sk]?sk:null;const op=tk&&openTab===key;
   return `<section class="grp${col?' gcol':''}"><div class="gh ${cls||''}"><button class="tg ghb" data-col="${esc(key)}" aria-expanded="${!col}" aria-label="${col?'Expandir':'Contraer'} ${esc(title.replace(/<[^>]+>/g,''))}"><svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${color?`<i class="dot" style="background:${color}"></i>`:''}<b>${title}</b><small>${evs.length||''}</small></button>
     ${sk&&COMPKEYS.includes(sk)?`<button class="gl" data-go="${esc(sk)}">Tabla y fixture</button>`:''}</div>
-    ${col?'':(evs.length?evs.map(e=>row(e,showComp)).join(''):'<div class="nm">No juega este día.</div>')}</section>`;
+    ${col?'':(evs.length?COLHD+evs.map(e=>row(e,showComp)).join(''):'<div class="nm">No juega este día.</div>')}</section>`;
 }
 const teamComp=t=>{for(const k in CAT)if(CAT[k].includes(t))return k;const e=EV.find(e=>e.a===t||e.b===t);return e?tkey(e):null};
 function visible(){
@@ -1143,15 +1162,14 @@ function render(){
     gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }
-  const COLH='<div class="colh" aria-hidden="true"><span></span><span></span><span></span><span>Dónde verlo</span><span>Repetición</span></div>';
   const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
-  if(lv.length)html=`<section class="livebox grp"><div class="gh"><b class="lvh"><i class="ldot"></i>En vivo</b><small>${lv.length}</small></div>${lv.map(e=>row(e,true,false,'lv')).join('')}</section>`+html;
+  if(lv.length)html=`<section class="livebox grp"><div class="gh"><b class="lvh"><i class="ldot"></i>En vivo</b><small>${lv.length}</small></div>${COLHD}${lv.map(e=>row(e,true,false,'lv')).join('')}</section>`+html;
   if(evs.length<5){
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
-  $('list').innerHTML=html?COLH+html:'<div class="empty">No hay eventos con estos filtros.</div>';
+  $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
   $('hsub').innerHTML=`${(!LIVE.updated&&!LIVE.gaveUp)?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
   const hidden=P.hideSports.length+P.hideComps.length;
@@ -1491,7 +1509,7 @@ function fromTennis(j,L,k){
         const e={real:1,live:1,id:'tn'+c.id,s:'tenis',comp:L.comp,t:d,a:nm(A),b:nm(B),tier:ev.major?5:3,argT,st:st==='post'?'fin':st==='in'?'live':'prog',
           stage:[(c.round&&c.round.displayName)||'',tour].filter(Boolean).join(' · ')};
         if(c.timeValid===false&&e.st==='prog')e.tbc='Horario a confirmar.';
-        if(e.st!=='prog'){const la=A.linescores||[],lb=B.linescores||[];let sa=0,sb=0;const sets=[];la.forEach((x,i)=>{const y=lb[i];if(!y)return;sets.push(x.value+'-'+y.value);if(x.value>y.value)sa++;else if(y.value>x.value)sb++});e.sa=sa;e.sb=sb;if(sets.length)e.note=sets.join(' ')}
+        if(e.st!=='prog'){const la=A.linescores||[],lb=B.linescores||[];let sa=0,sb=0;const sets=[];la.forEach((x,i)=>{const y=lb[i];if(!y)return;const a=+x.value,b=+y.value;const last=i===la.length-1;const done=!(e.st==='live'&&last)||(Math.max(a,b)>=6&&Math.abs(a-b)>=2)||Math.max(a,b)===7;sets.push([a,b,done]);if(done){if(a>b)sa++;else if(b>a)sb++}});e.sa=sa;e.sb=sb;e.sets=sets;if(sets.length)e.note=sets.map(x=>x[0]+'-'+x[1]).join(' ')}
         if(e.st==='live')e.clock=(c.status&&c.status.type&&c.status.type.shortDetail)||'';
         out.push(e);
       });

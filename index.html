@@ -287,6 +287,10 @@ td.tm .cr{vertical-align:-4px;margin-right:7px}
 /* cuadros en celular: indicador de deslizar */
 .swipe{display:none;margin:0 0 6px;font-size:11.5px;color:var(--mut)}@media(max-width:760px){.swipe{display:block}}
 td.up,.up{color:#12924f}td.dn,.dn{color:#d1343f}
+.cp{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:700;font-size:11px;color:var(--ink);margin-right:6px}.cp::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.hz details.ev>summary{box-shadow:inset 3px 0 0 var(--sc)}
+.slot{display:flex;align-items:baseline;gap:8px;padding:14px 12px 6px;position:sticky;top:56px;z-index:2;background:var(--bg)}.slot b{font:800 15px/1 'Archivo',sans-serif;font-stretch:85%}.slot small{color:var(--mut);font-size:12px}
+.pos.z4,.lg .z4{background:#d1343f}
 </style>
 </head>
 <body>
@@ -576,6 +580,12 @@ const tkey=e=>e.s+'|'+e.comp;
 const REL=['futbol|Torneo Clausura','futbol|Copa Libertadores','futbol|Copa Sudamericana','rugby|Nations Championship','futbol|Champions League','f1|Fórmula 1','futbol|Premier League','futbol|LaLiga','tenis|Copa Davis','tenis|Grand Slams','rugby|Circuito Seven','rugby|URBA Top 14','futbol|Serie A','futbol|Brasileirão','futbol|Bundesliga','futbol|Ligue 1','basquet|NBA','tenis|ATP','tenis|WTA','padel|Premier Padel','futbol|Liga MX','nfl|NFL','rugby|Seis Naciones','rugby|Rugby Championship'];
 const relOf=k=>{const i=REL.indexOf(k);return i<0?99:i};
 function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
+function byComp(evs){
+  const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
+  const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort(byTime),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
+  gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
+  return gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
+}
 function score(e){
   let s=e.tier*10,why=[];
   if(isFav(e)){s+=40;why.push(['Tu equipo','f'])}
@@ -591,6 +601,7 @@ function score(e){
 
 /* ---------- agenda ---------- */
 let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('bt-logos')||'{}')}catch(e){}
+{const U='https://urbaimagenes-cddyfadwc8dqcchn.z03.azurefd.net//img/clubs/';Object.entries({'Newman':'newman','CASI':'casi','Hindú':'hindu','Alumni':'alumni','SIC':'sic','Los Tilos':'lostilos','Belgrano Athletic':'belgrano','Regatas Bella Vista':'regatasbellavista','CUBA':'cuba','Atlético del Rosario':'rosario','La Plata':'laplata','Buenos Aires C&RC':'bacrc','Los Matreros':'losmatreros','Champagnat':'champagnat'}).forEach(([n,f])=>LOGO[n]=U+f+'.png')}
 const FLAG={'Argentina':'ar','Francia':'fr','Inglaterra':'gb-eng','Irlanda':'ie','Escocia':'gb-sct','Gales':'gb-wls','Italia':'it','Sudáfrica':'za','Nueva Zelanda':'nz','Australia':'au','Japón':'jp','Fiyi':'fj','España':'es','Estados Unidos':'us','Uruguay':'uy','Chile':'cl','Brasil':'br','Alemania':'de','Portugal':'pt','Canadá':'ca','Kenia':'ke','Gran Bretaña':'gb','Samoa':'ws','Tonga':'to','Georgia':'ge','Países Bajos':'nl','Bélgica':'be','Croacia':'hr','México':'mx','Colombia':'co','Paraguay':'py','Perú':'pe','Rumania':'ro','Bolivia':'bo'};
 function crest(n){const u=LOGO[n]||(FLAG[n]?`https://flagcdn.com/w40/${FLAG[n]}.png`:'');return u?`<img class="cr${FLAG[n]&&!LOGO[n]?' fl':''}" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
 let _lsT;function harvest(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>harvest(x,d+1));return}
@@ -662,7 +673,7 @@ function row(e,showComp,withDay){
   const acts=(!shown?`<button class="btn s" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Aviso activado':'Avisarme'}</button><a class="btn s" href="${gcal(e)}" target="_blank" rel="noopener">Agregar al calendario</a>`:'')
     +(e.a?[e.a,e.b].map(t=>`<button class="btn s" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'Siguiendo':'Seguir'} a ${esc(t)}</button>`).join(''):'')
     +`<button class="btn s" data-hidecomp="${esc(tkey(e))}">Ocultar ${esc(e.comp)}</button>`;
-  return `<details class="ev" id="ev${id}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?'<span class="lv">EN VIVO</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span><span class="sg">${esc(label)}</span></span>${tvBlock(e)}</summary>
+  return `<details class="ev" id="ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?'<span class="lv">EN VIVO</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span></span>${tvBlock(e)}</summary>
     <div class="dx">${esc(SPORTS[e.s][0])} · ${esc(e.comp)} · ${esc(e.stage)}${e.venue?' · '+esc(e.venue):''}${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}<div class="acts">${acts}</div></div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
@@ -753,13 +764,19 @@ function render(){
   renderDays();renderSports();
   const evs=visible();let html='';
   if(P.order==='horario'){
-    html=evs.slice().sort(byTime).map(e=>row(e,true)).join('');
+    const timed=evs.filter(e=>!e.allday).sort(byTime),allday=evs.filter(e=>e.allday).sort((a,b)=>relOf(tkey(a))-relOf(tkey(b)));
+    const slots=new Map();timed.forEach(e=>{const h=hm(e.t);if(!slots.has(h))slots.set(h,[]);slots.get(h).push(e)});
+    html='<div class="hz">'+[...slots].map(([h,g])=>`<div class="slot"><b>${esc(h)}</b><small>${g.length}</small></div>`+g.map(e=>row(e,true)).join('')).join('')
+      +(allday.length?`<div class="slot"><b>Todo el día</b><small>${allday.length}</small></div>`+allday.map(e=>row(e,true)).join(''):'')+'</div>';
   }else if(P.order==='equipo'){
     P.favs.forEach(t=>{const g=evs.filter(e=>e.a===t||e.b===t).sort(byTime);html+=group('team|'+t,STAR.replace('<svg','<svg width="12" height="12"')+' '+esc(t),null,g,'f',true,teamComp(t))});
-    const others=evs.filter(e=>!isFav(e)).sort(byTime);
+    const others=evs.filter(e=>!isFav(e));
     if(!P.favs.length)html+='<div class="empty">Elegí tus equipos en Personalizar para ver sus partidos primero.</div>';
-    if(others.length)html+=group('team|otros','Otros eventos',null,others,'',true);
+    html+=byComp(others);
   }else{
+    html=byComp(evs);
+  }
+  if(false){
     const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
     const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort(byTime),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
     gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
@@ -1169,6 +1186,8 @@ async function loadRugbyTables(){
   render();
 }
 function setupRugbyComps(){
+  const U14=[['1','Newman',26,24,1,1,938,563,375,12,0,110],['2','CASI',26,20,0,6,868,620,248,7,3,90],['3','Hindú',26,19,0,7,951,678,273,10,3,89],['4','Alumni',26,17,0,9,946,608,338,12,6,86],['5','SIC',26,18,0,8,925,654,271,9,5,86],['6','Los Tilos',26,15,1,10,773,781,-8,5,2,69],['7','Belgrano Athletic',26,11,1,14,804,808,-4,5,7,58],['8','Regatas Bella Vista',26,11,0,15,648,656,-8,7,5,56],['9','CUBA',26,9,1,16,858,844,14,4,9,51],['10','Atlético del Rosario',26,9,0,17,777,983,-206,1,6,43],['11','La Plata',26,8,0,18,632,826,-194,3,7,42],['12','Buenos Aires C&RC',26,8,0,18,637,852,-215,3,5,40],['13','Los Matreros',26,8,0,18,656,1038,-382,1,3,36],['14','Champagnat',26,3,0,23,493,995,-502,0,3,15]].map(r=>{r[8]=(r[8]>0?'+':'')+r[8];return r});
+  STV['rugby|URBA Top 14']=[{id:'tabla',label:'Posiciones',tables:[{title:'Temporada regular 2026',cols:[CL,CT,{h:'PJ'},{h:'G'},{h:'E',sm:1},{h:'P'},{h:'PF',sm:1},{h:'PC',sm:1},{h:'Dif',dif:1},{h:'BO',sm:1},{h:'BD',sm:1},{h:'Pts',pt:1}],rows:U14,zones:U14.map((r,i)=>i<4?'z1':i>=12?'z4':''),legend:[['z1','Semifinales'],['z4','Descenso a Primera A']],foot:'BO: bonus ofensivo. BD: bonus defensivo. Fuente: URBA.'}]},{id:'cuadro',label:'Playoffs',legacy:1}];
   [['rugby','Seis Naciones'],['rugby','Rugby Championship']].forEach(([s,c])=>{if(!COMPS.some(x=>x.s===s&&x.comp===c))COMPS.push({s,comp:c})});
   const T6=[['1','Francia',5,4,0,1,211,130,'+81',5,0,21],['2','Irlanda',5,4,0,1,146,108,'+38',3,0,19],['3','Escocia',5,3,0,2,143,144,'-1',3,1,16],['4','Italia',5,2,0,3,79,117,'-38',0,1,9],['5','Inglaterra',5,1,0,4,153,151,'+2',2,2,8],['6','Gales',5,1,0,4,90,172,'-82',1,1,6]];
   const R6=[[['Francia','36-14','Irlanda'],['Italia','18-15','Escocia'],['Inglaterra','48-7','Gales']],[['Irlanda','20-13','Italia'],['Escocia','31-20','Inglaterra'],['Gales','12-54','Francia']],[['Inglaterra','21-42','Irlanda'],['Gales','23-26','Escocia'],['Francia','33-8','Italia']],[['Irlanda','27-17','Gales'],['Escocia','50-40','Francia'],['Italia','23-18','Inglaterra']],[['Irlanda','43-21','Escocia'],['Gales','31-17','Italia'],['Francia','48-46','Inglaterra']]];

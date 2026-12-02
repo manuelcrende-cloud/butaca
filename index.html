@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Butaca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Butaca">
+<meta name="description" content="Toda la agenda deportiva del día: horarios, resultados, posiciones y dónde verlo.">
 <style>
 /* VOICE: matchday at night, a stadium scoreboard you carry in your pocket
    IDEA: the stadium: seat-shaped logo, ticket-stub day picker, scoreboard numerals
@@ -15,7 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121214);--ink:light-dark(#141416,#f2f0ea);--mut:light-dark(#5f5c56,#9c998f);--line:light-dark(#e2e0da,#26262a);--card:light-dark(#ffffff,#1b1b1e);--blue:light-dark(#c8102e,#ff3b4f);--fav:light-dark(#c8102e,#ff3b4f);--chip:light-dark(#ffffff,#1b1b1e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,sans-serif;overflow-x:clip}
 .top{background:#0b0b0c;color:#f2f0ea;padding:12px 12px 10px;border-bottom:3px solid #e5283c}
 .wrap{max-width:1040px;margin:0 auto}
 .lay{display:flex;align-items:flex-start;max-width:1040px;margin:0 auto}
@@ -27,20 +34,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 Barlow,system
 .nv.home{font-weight:800}
 .cont{flex:1 1 0;min-width:0}
 .ct{padding:12px 12px 4px}
-.ct h2{margin:0;font:800 26px/1 'Big Shoulders Display',sans-serif}
+.ct h2{margin:0;font:800 26px/1 'Archivo',sans-serif}
 .ct p{margin:2px 0 0;font-size:12px;color:var(--mut)}
 .tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .tabs button{font:inherit;font-size:13px;font-weight:700;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs button:disabled{opacity:.45;cursor:default}
-.dh{font-size:12px;font-weight:700;color:var(--mut);padding:10px 12px 4px;text-transform:capitalize}
+.dh{font-size:12px;font-weight:700;color:var(--mut);padding:10px 12px 4px}.dh::first-letter{text-transform:uppercase}
 .gl{font:inherit;font-size:12px;font-weight:700;color:var(--blue);background:transparent;border:0;cursor:pointer;padding:0 6px;min-height:32px;white-space:nowrap}
 .mb{display:none}
 .sov{display:none}
 @media(max-width:760px){.side{display:none}.side.on{display:block;position:fixed;inset:0 auto 0 0;width:min(280px,85vw);max-height:none;height:100%;z-index:9;box-shadow:10px 0 40px rgba(0,0,0,.25)}.sov.on{display:block;position:fixed;inset:0;background:rgba(10,12,16,.4);z-index:8}.mb{display:inline-flex}}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{margin:2px 0 0;font:800 24px/1 'Big Shoulders Display',sans-serif}
-.brand{display:flex;align-items:center;gap:6px;font:900 17px/1 'Big Shoulders Display',sans-serif;color:#f2f0ea}
+h1{margin:2px 0 0;font:800 24px/1 'Archivo',sans-serif}
+.brand{display:flex;align-items:center;gap:6px;font:900 17px/1 'Archivo',sans-serif;color:#f2f0ea}
 .brand svg{width:20px;height:20px;color:#e5283c}
 .sub1{margin:3px 0 0;font-size:12px;color:#a8a59c}
 .btn{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:0 12px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -58,7 +65,7 @@ main{padding:0 0 32px}
 .gh b{font-size:13px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gh small{color:var(--mut);font-size:12px}
 .gh.f b{color:var(--fav)}
-.tg{width:32px;height:32px;border:0;background:transparent;color:var(--ink);font:700 18px/1 Barlow,sans-serif;cursor:pointer;border-radius:8px}
+.tg{width:32px;height:32px;border:0;background:transparent;color:var(--ink);font:700 18px/1 Inter,sans-serif;cursor:pointer;border-radius:8px}
 .tg:hover{background:var(--line)}
 details.ev{border-top:1px solid var(--line)}
 details.ev>summary{list-style:none;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,300px);gap:8px;align-items:center;padding:6px 12px;min-height:34px;cursor:pointer}
@@ -87,7 +94,7 @@ details.ev[open]>summary{background:var(--card)}
 .bk div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
 .bk b{font-size:11px;color:var(--mut);margin-top:6px}
 .tbw{padding:12px 12px 18px;font-size:13px}
-.tbw h4{margin:2px 0 10px;font:700 11px/1.2 Barlow,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.tbw h4{margin:2px 0 10px;font:700 11px/1.2 Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 table.st2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .st2 th{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -97,14 +104,14 @@ table.st2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .st2 tbody tr:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
 .st2 .tm{text-align:left;width:100%;font-weight:600}
 .st2 td.tm svg{color:var(--fav);margin-right:4px;vertical-align:-1px}
-.st2 td.pt{font:800 18px/1 'Big Shoulders Display',sans-serif;min-width:36px}
+.st2 td.pt{font:800 18px/1 'Archivo',sans-serif;min-width:36px}
 .st2 td.up{color:#1a8a4a}.st2 td.dn{color:var(--blue)}
 .st2 tr.fv{background:color-mix(in srgb,var(--fav) 11%,transparent)!important}
 .st2 tr.fv td.tm{color:var(--fav);font-weight:800}
 .hoy{margin-left:6px;font:600 10px/1 inherit;color:var(--mut);background:none;border:0;border-bottom:1px dotted currentColor;padding:0 0 1px;cursor:pointer;vertical-align:1px;white-space:nowrap}.hoy:hover{color:var(--ink)}
-.sh{display:flex;align-items:center;gap:6px;width:100%;margin:12px 0 2px;padding:2px 12px;background:none;border:0;cursor:pointer;font:800 13px/1 'Big Shoulders Display',sans-serif;color:var(--mut);text-align:left}.sh .car{margin-left:auto;font-size:10px}.sh:hover{color:var(--ink)}
+.sh{display:flex;align-items:center;gap:6px;width:100%;margin:12px 0 2px;padding:2px 12px;background:none;border:0;cursor:pointer;font:800 13px/1 'Archivo',sans-serif;color:var(--mut);text-align:left}.sh .car{margin-left:auto;font-size:10px}.sh:hover{color:var(--ink)}
 .ev.flash>summary{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:rgba(255,200,0,.25)}100%{background:none}}
-.pos{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;font:800 15px/1 'Big Shoulders Display',sans-serif;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.pos{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;font:800 15px/1 'Archivo',sans-serif;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .pos.z1{background:#1f6feb;color:#fff}.pos.z2{background:#e08a00;color:#fff}.pos.z3{background:#9a5b34;color:#fff}.pos.z4{background:var(--blue);color:#fff}
 .pos.m1{background:#d4a017;color:#1a1300}.pos.m2{background:#a8adb5;color:#14161a}.pos.m3{background:#b8733a;color:#fff}
 .lg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:11px;color:var(--mut)}
@@ -112,12 +119,12 @@ table.st2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .lg .z1{background:#1f6feb}.lg .z2{background:#e08a00}.lg .z3{background:#9a5b34}.lg .z4{background:var(--blue)}
 .br{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;align-items:stretch}
 .rd{flex:0 0 220px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
-.rh{font:800 16px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);display:flex;align-items:center;gap:6px;padding:0 2px}
+.rh{font:800 16px/1 'Archivo',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);display:flex;align-items:center;gap:6px;padding:0 2px}
 .rd.fin .rh{color:var(--blue)}
 .mc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-left:4px solid transparent;font-weight:600}
 .tl+.tl{border-top:1px solid var(--line)}
-.tl b{font:800 18px/1 'Big Shoulders Display',sans-serif;white-space:nowrap}
+.tl b{font:800 18px/1 'Archivo',sans-serif;white-space:nowrap}
 .tl.w{border-left-color:var(--blue);font-weight:800}
 .tl.w b{color:var(--blue)}
 .tl.l{color:var(--mut);font-weight:500}
@@ -125,7 +132,7 @@ table.st2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .tl.fv span{color:var(--fav)}
 .mi{font-size:11px;color:var(--mut);padding:5px 10px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .champ{margin-top:14px;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:#0b0b0c;color:#f2f0ea;border-bottom:3px solid #e5283c}
-.champ svg{color:#d4a017;width:20px;height:20px}.champ span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;opacity:.75}.champ b{font:800 22px/1 'Big Shoulders Display',sans-serif;margin-left:auto}
+.champ svg{color:#d4a017;width:20px;height:20px}.champ span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;opacity:.75}.champ b{font:800 22px/1 'Archivo',sans-serif;margin-left:auto}
 .tvl{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .tvl svg{flex:none;color:var(--blue)}
 .tvl.own{color:var(--ink);font-weight:600}
@@ -136,8 +143,8 @@ table.st2{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .tabs{flex-wrap:wrap}
 @media (max-width:600px){.st2 .sm{display:none}}
 
-.ad{display:block;font:700 10px/1.1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
-.lv{display:inline-block;font:800 10px/1 Barlow,sans-serif;letter-spacing:.05em;color:#fff;background:var(--blue);border-radius:4px;padding:3px 4px;animation:lvp 1.6s ease-in-out infinite}@keyframes lvp{50%{opacity:.55}}
+.ad{display:block;font:700 10px/1.1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.lv{display:inline-block;font:800 10px/1 Inter,sans-serif;letter-spacing:.05em;color:#fff;background:var(--blue);border-radius:4px;padding:3px 4px;animation:lvp 1.6s ease-in-out infinite}@keyframes lvp{50%{opacity:.55}}
 .sg{display:block;font-size:11px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvb{display:grid;gap:2px;font-size:12px;min-width:0;padding-left:10px;border-left:2px solid var(--line)}
 .tvb>span{display:flex;gap:6px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ink) 82%,transparent)}
@@ -166,7 +173,7 @@ select,input[type=search]{font:inherit;font-size:16px;min-height:38px;padding:0 
 .favs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .fchip{font:inherit;font-size:12px;border:1px solid var(--fav);color:var(--fav);background:transparent;border-radius:999px;padding:3px 9px;cursor:pointer}
 .tlist{margin-top:8px;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)}
-.tlist h6{position:sticky;top:0;margin:0;padding:7px 12px;font:800 12px/1 'Big Shoulders Display',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:1}
+.tlist h6{position:sticky;top:0;margin:0;padding:7px 12px;font:800 12px/1 'Archivo',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:1}
 .tlist .tr{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--line);min-height:42px}
 .tlist h6+.tr{border-top:0}
 .tlist .tr .tnm{font-weight:600;font-size:14px;line-height:1.2}.tlist .tr small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}
@@ -177,17 +184,17 @@ select,input[type=search]{font:inherit;font-size:16px;min-height:38px;padding:0 
 .chk{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:#c8102e}
 .grp{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 0}
-.time{font-family:'Big Shoulders Display',sans-serif;font-size:17px;font-weight:800;letter-spacing:.01em}
-.mt b{font-family:'Big Shoulders Display',sans-serif;font-size:16px;font-weight:900;color:var(--blue)}
+.time{font-family:'Archivo',sans-serif;font-size:17px;font-weight:800;letter-spacing:.01em}
+.mt b{font-family:'Archivo',sans-serif;font-size:16px;font-weight:900;color:var(--blue)}
 .gh{background:light-dark(#e9e7e1,#18181b)}
-.gh b{font:800 15px/1 'Big Shoulders Display',sans-serif}
+.gh b{font:800 15px/1 'Archivo',sans-serif}
 #days{gap:8px;padding:10px 12px;background:var(--bg)}
-#days .sp{border:1.5px dashed var(--mut);border-radius:6px;font-family:'Big Shoulders Display',sans-serif;font-size:15px;font-weight:800;min-height:34px;padding:0 12px;position:relative}
+#days .sp{border:1.5px dashed var(--mut);border-radius:6px;font-family:'Archivo',sans-serif;font-size:15px;font-weight:800;min-height:34px;padding:0 12px;position:relative}
 #days .sp[aria-pressed=true]{background:var(--blue);border:1.5px solid var(--blue);color:#fff}
 .side{background:var(--bg)}
 .nv[aria-current=true]{background:var(--card)}
-.nv.home{font:800 15px/1 'Big Shoulders Display',sans-serif}
-.side h5{font:800 13px/1 'Big Shoulders Display',sans-serif;color:var(--mut)}
+.nv.home{font:800 15px/1 'Archivo',sans-serif}
+.side h5{font:800 13px/1 'Archivo',sans-serif;color:var(--mut)}
 .tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #sports .sp[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .spo{font:inherit;font-size:12px;font-weight:700;border:1px dashed var(--blue);color:var(--blue);background:transparent;border-radius:6px;padding:1px 8px;cursor:pointer;margin-left:6px}
@@ -198,7 +205,7 @@ a.btn.s{text-decoration:none}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .hrow{flex-wrap:wrap}
-.spb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 14px;border-radius:999px;border:2px solid #e5283c;background:transparent;color:#f2f0ea;font:800 18px/1 'Big Shoulders Display',sans-serif;cursor:pointer}
+.spb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 14px;border-radius:999px;border:2px solid #e5283c;background:transparent;color:#f2f0ea;font:800 18px/1 'Archivo',sans-serif;cursor:pointer}
 .spb .knob{width:38px;height:22px;border-radius:999px;background:#3a3a3f;position:relative;flex:none;transition:background .2s}
 .spb .knob::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#f2f0ea;transition:left .2s}
 .spb[aria-pressed=true]{background:#e5283c}
@@ -207,24 +214,89 @@ a.btn.s{text-decoration:none}
 .spb[aria-pressed=false] #slash{display:none}
 @media (prefers-reduced-motion:reduce){.spb .knob,.spb .knob::after{transition:none}}
 @media(max-width:600px){.spb{order:5;width:100%;justify-content:center}}
+
+/* ===== Butaca v2: identidad ===== */
+:root{--bg:light-dark(#f4f4f1,#0d0f13);--card:light-dark(#ffffff,#161920);--chip:light-dark(#ffffff,#161920);--ink:light-dark(#101217,#eef0f3);--mut:light-dark(#6a6e76,#8f959e);--line:light-dark(#e5e5e0,#242830);--blue:light-dark(#a86a00,#ffb000);--fav:light-dark(#a86a00,#ffb000);--acc:#ffb000;--live:#e5283c;--head:#0f1115}
+body{font:14px/1.4 Inter,system-ui,sans-serif;font-stretch:75%;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.top{background:var(--head);color:#eef0f3;padding:0 12px;border-bottom:0;position:sticky;top:0;z-index:7}
+.top .hrow{min-height:56px;flex-wrap:nowrap;gap:6px}
+.brand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0 6px 0 0;cursor:pointer;color:#fff;font:900 22px/1 'Archivo',sans-serif;font-stretch:80%;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px;flex:none}
+.ht{flex:1;min-width:0;padding-left:10px;margin-left:4px;border-left:1px solid #2a2e36}
+h1{margin:0;font:800 17px/1.15 'Archivo',sans-serif;font-stretch:85%;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub1{margin:2px 0 0;font-size:11.5px;color:#9aa0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{display:inline-flex;align-items:center;gap:6px;height:38px;min-width:38px;padding:0 10px;border-radius:10px;border:1px solid #2a2e36;background:transparent;color:#dfe2e6;font:600 13px/1 Inter,sans-serif;cursor:pointer;flex:none}
+.ib:hover{background:#1b1f26}
+#spoil[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#101217}
+#spoil[aria-pressed=false] #slash{display:none}
+.mb{display:none}
+@media(max-width:760px){.mb{display:inline-flex;border:0;padding:0 6px}.ibl{display:none}.ib{padding:0;justify-content:center}.ht{display:none}.brand span{font-size:20px}}
+/* días */
+#days{gap:6px;padding:10px 12px 8px;background:var(--bg);border-bottom:0}
+#days .sp.dt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;height:50px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+#days .sp.dt small{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+#days .sp.dt b{font:800 19px/1 'Archivo',sans-serif;font-stretch:85%}
+#days .sp.dt.today small{color:var(--blue)}
+#days .sp.dt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#days .sp.dt[aria-pressed=true] small{color:inherit;opacity:.75}
+#sports{padding:2px 12px 10px;border-bottom:1px solid var(--line)}
+#sports .sp{min-height:30px;padding:0 12px;font-size:12.5px;font-weight:600;border-radius:999px}
+#sports .sp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* grupos y filas */
+.gh{background:var(--bg);border-top:0;min-height:40px;padding:10px 6px 4px 12px;top:56px}
+.gh b{font:800 14px/1 'Archivo',sans-serif;font-stretch:85%;letter-spacing:.01em;text-transform:uppercase}
+.gh .gl,.gl{color:var(--blue)}
+section{background:transparent}
+details.ev{background:var(--card);border-bottom:1px solid var(--line)}
+section details.ev:first-of-type{border-top-left-radius:0}
+details.ev>summary{padding:9px 12px;min-height:48px}
+.time{font:800 16px/1 'Archivo',sans-serif;font-stretch:85%;letter-spacing:0}
+.mm{font-size:14.5px;font-weight:600}
+.mm .vs{color:var(--mut);font-weight:400;margin:0 6px}
+.mt b{font:800 16px/1 'Archivo',sans-serif;color:var(--ink);margin:0 2px}
+.tn{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;max-width:100%}
+.cr{width:18px;height:18px;object-fit:contain;flex:none}
+.cr.fl{width:20px;height:14px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+td.tm .cr{vertical-align:-4px;margin-right:7px}
+.tl span .cr{vertical-align:-4px;margin-right:6px}
+.lv{background:var(--live)!important;color:#fff}
+.tvb{border-left:1px solid var(--line);font-size:12px}
+.tvb i{width:auto;min-width:66px;color:var(--mut)!important;font-size:9.5px;letter-spacing:.07em}
+.tvb.own{border-left-color:var(--line)}
+.tvb>span{color:var(--ink)}
+.tvb.gen>span{color:var(--mut)}
+/* menú lateral */
+.side{border-right:1px solid var(--line)}
+.nv{font-size:13.5px;min-height:34px;border-radius:0 8px 8px 0;margin-right:8px}
+.nv[aria-current=true]{border-left-color:var(--acc);background:var(--card);font-weight:700}
+.nv.home{font:800 15px/1 'Archivo',sans-serif;font-stretch:85%;text-transform:uppercase;letter-spacing:.02em}
+.sh{font:800 12px/1 'Archivo',sans-serif;font-stretch:85%;text-transform:uppercase;letter-spacing:.06em}
+/* torneo */
+.ct h2{font:900 28px/1.05 'Archivo',sans-serif;font-stretch:80%;letter-spacing:-.01em}
+.ct p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.tabs{gap:6px;border-bottom:1px solid var(--line);padding:10px 12px}
+.tabs button{border-radius:999px;font-weight:600;min-height:32px;background:var(--card)}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.st2 th{font-size:10.5px;letter-spacing:.06em}
+.pos{border-radius:6px}
+.btn.w{background:var(--acc);color:#101217}
+.spo{border-color:var(--blue);color:var(--blue)}
+.toast{border-left-color:var(--acc)}
+.chk input{accent-color:#a86a00}
+.note{color:var(--mut);font-size:12px;padding:14px 12px 24px}
+/* cuadros en celular: indicador de deslizar */
+.swipe{display:none;margin:0 0 6px;font-size:11.5px;color:var(--mut)}@media(max-width:760px){.swipe{display:block}}
+td.up,.up{color:#12924f}td.dn,.dn{color:#d1343f}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap hrow">
-    <button class="btn w mb" id="menu" aria-label="Ver torneos" aria-expanded="false">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <div style="flex:1">
-      <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v7H4V5a2 2 0 0 1 2-2z"/><rect x="2" y="12" width="20" height="4" rx="1.5"/><rect x="5" y="16" width="2.5" height="5" rx="1"/><rect x="16.5" y="16" width="2.5" height="5" rx="1"/></svg>BUTACA</div>
-      <h1 id="htitle"></h1>
-      <p class="sub1" id="hsub"></p>
-    </div>
-    <button class="spb" id="spoil" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg><span>Sin spoilers</span><i class="knob" aria-hidden="true"></i></button>
-    <button class="btn w" id="open" aria-haspopup="dialog">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-      Personalizar
-    </button>
+    <button class="ib mb" id="menu" aria-label="Ver torneos" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="brand" data-go="agenda" aria-label="Butaca, ir a la agenda"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ffb000"/><path d="M9 8.5h14a2 2 0 0 1 2 2V17H7v-6.5a2 2 0 0 1 2-2z" fill="#0f1115"/><rect x="5.5" y="17" width="21" height="4" rx="1.6" fill="#0f1115"/><rect x="8.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/><rect x="20.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/></svg><span>butaca</span></button>
+    <div class="ht"><h1 id="htitle"></h1><p class="sub1" id="hsub"></p></div>
+    <button class="ib" id="spoil" aria-pressed="false" aria-label="Modo sin spoilers" title="Sin spoilers: oculta los resultados"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg><span class="ibl">Sin spoilers</span></button>
+    <button class="ib" id="open" aria-haspopup="dialog" aria-label="Personalizar" title="Personalizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="ibl">Personalizar</span></button>
   </div>
 </header>
 <div class="sov" id="sov"></div>
@@ -268,7 +340,7 @@ a.btn.s{text-decoration:none}
     <label class="chk"><input type="checkbox" id="nospoil"> Ocultar resultados</label>
 
     <h3>Avisos</h3>
-    <p class="hint">Simulados en este prototipo: en la app llegan como notificación al celular.</p>
+    <p class="hint">Te avisamos en este dispositivo antes de que empiecen y cuando terminan.</p>
     <label class="chk"><input type="checkbox" id="abefore"> Antes de que jueguen mis equipos</label>
     <label class="chk" style="padding-left:28px">con <select id="amin" style="width:auto;min-height:32px;margin:0 6px"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select> minutos de anticipación</label>
     <label class="chk"><input type="checkbox" id="aend"> Cuando terminan (respeta el modo sin spoilers)</label>
@@ -333,7 +405,6 @@ const EV=[
  {real:1,s:'futbol',comp:'Brasileirão',stage:'Fecha 37',t:'2026-11-29T21:30Z',a:'Corinthians',b:'Grêmio',sa:3,sb:1,st:'fin',tier:3},
  {real:1,s:'futbol',comp:'Brasileirão',stage:'Fecha 37',t:'2026-11-29T21:30Z',a:'Internacional',b:'Bragantino',sa:1,sb:0,st:'fin',tier:3},
  {real:1,s:'futbol',comp:'Brasileirão',stage:'Fecha 37',t:'2026-11-29T22:30Z',a:'Atlético-MG',b:'Vasco',sa:0,sb:2,st:'fin',tier:3},
- {real:1,s:'futbol',comp:'Liga 1',stage:'Semifinal',t:'2026-11-29T20:00Z',a:'Sport Huancayo',b:'Universitario',sa:0,sb:0,st:'fin',tier:3,c:['PE'],semi:1},
  {real:1,s:'nfl',comp:'NFL',stage:'Temporada regular',t:'2026-11-29T18:00Z',a:'Colts',b:'Giants',sa:30,sb:34,st:'fin',tier:3,c:['MX']},
  {real:1,s:'nfl',comp:'NFL',stage:'Temporada regular',t:'2026-11-29T18:00Z',a:'Vikings',b:'Falcons',sa:28,sb:14,st:'fin',tier:3,c:['MX']},
  {real:1,s:'nfl',comp:'NFL',stage:'Temporada regular',t:'2026-11-29T18:00Z',a:'Texans',b:'Ravens',sa:26,sb:23,st:'fin',tier:3,c:['MX'],note:'En tiempo extra'},
@@ -367,8 +438,8 @@ const EV=[
  {real:1,s:'futbol',comp:'Liga MX',stage:'Semifinal · ida',t:'2026-12-04T03:00Z',a:'Monterrey',b:'Chivas',st:'prog',tier:4,semi:1,c:['MX'],venue:'Estadio BBVA',tv:{MX:['Canal 5 · TUDN · ViX (algunas fuentes dicen FOX)','ViX']}},
  {real:1,s:'futbol',comp:'Liga MX',stage:'Semifinal · vuelta',t:'2026-12-06T03:00Z',a:'Cruz Azul',b:'Toluca',st:'prog',tier:4,semi:1,c:['MX'],venue:'Estadio Banorte',tv:{MX:['Canal 5 · TUDN · ViX','ViX']}},
  {real:1,s:'futbol',comp:'Liga MX',stage:'Semifinal · vuelta',t:'2026-12-07T02:07Z',a:'Chivas',b:'Monterrey',st:'prog',tier:4,semi:1,c:['MX'],venue:'Estadio Akron',tv:{MX:['Prime Video','Prime Video']}},
- {real:1,s:'futbol',comp:'Torneo Clausura',stage:'Semifinal',t:'2026-12-06T22:00Z',a:'River Plate',b:'Independiente',st:'prog',tier:4,semi:1,big:1,c:['AR'],venue:'Estadio Monumental',tbc:'Borrador de la Liga: domingo 6. Día y hora a confirmar.'},
- {real:1,s:'futbol',comp:'Torneo Clausura',stage:'Semifinal',t:'2026-12-07T22:00Z',a:'Rosario Central',b:'Boca Juniors',st:'prog',tier:4,semi:1,big:1,c:['AR'],venue:'Gigante de Arroyito',tbc:'Borrador de la Liga: lunes 7. Día y hora a confirmar.'},
+ {real:1,s:'futbol',comp:'Torneo Clausura',stage:'Semifinal',t:'2026-12-06T22:00Z',a:'River Plate',b:'Independiente',st:'prog',tier:4,semi:1,big:1,c:['AR'],venue:'Estadio Monumental'},
+ {real:1,s:'futbol',comp:'Torneo Clausura',stage:'Semifinal',t:'2026-12-07T01:00Z',a:'Rosario Central',b:'Boca Juniors',st:'prog',tier:4,semi:1,big:1,c:['AR'],venue:'Gigante de Arroyito'},
  {real:1,s:'futbol',comp:'Premier League',stage:'Fecha 14',t:'2026-12-05T12:30Z',a:'Chelsea',b:'Liverpool',st:'prog',tier:4,big:1,clasico:1},
  {real:1,s:'futbol',comp:'Premier League',stage:'Fecha 14',t:'2026-12-05T15:00Z',a:'Aston Villa',b:'Crystal Palace',st:'prog',tier:4},
  {real:1,s:'futbol',comp:'Premier League',stage:'Fecha 14',t:'2026-12-05T15:00Z',a:'Bournemouth',b:'Hull City',st:'prog',tier:4},
@@ -417,8 +488,8 @@ const EV=[
  {real:1,s:'futbol',comp:'Ligue 1',stage:'Fecha 13',t:'2026-12-06T14:00Z',a:'Troyes',b:'Lyon',st:'prog',tier:4},
  {real:1,s:'futbol',comp:'Ligue 1',stage:'Fecha 13',t:'2026-12-06T16:15Z',a:'Rennes',b:'Brest',st:'prog',tier:4},
  {real:1,s:'futbol',comp:'Ligue 1',stage:'Fecha 13',t:'2026-12-06T19:45Z',a:'Marsella',b:'Niza',st:'prog',tier:4,clasico:1},
- {real:1,s:'rugby',comp:'SVNS (Seven)',stage:'Ciudad del Cabo · día 1',t:'2026-12-05T08:00Z',one:'Seven de Ciudad del Cabo · Los Pumas 7s',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Sábado 5. Horarios de cada partido a confirmar.'},
- {real:1,s:'rugby',comp:'SVNS (Seven)',stage:'Ciudad del Cabo · día 2 y finales',t:'2026-12-06T08:00Z',one:'Seven de Ciudad del Cabo · finales',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Domingo 6. Horarios de cada partido a confirmar.'},
+ {real:1,s:'rugby',comp:'Circuito Seven',stage:'Ciudad del Cabo · día 1',t:'2026-12-05T08:00Z',one:'Seven de Ciudad del Cabo · Los Pumas 7s',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Sábado 5. Horarios de cada partido a confirmar.'},
+ {real:1,s:'rugby',comp:'Circuito Seven',stage:'Ciudad del Cabo · día 2 y finales',t:'2026-12-06T08:00Z',one:'Seven de Ciudad del Cabo · finales',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Domingo 6. Horarios de cada partido a confirmar.'},
  {real:1,s:'basquet',comp:'NBA',stage:'Copa NBA · cuartos de final',t:'2026-12-05T00:30Z',one:'Copa NBA · cuartos de final',st:'prog',tier:3,tbc:'Viernes 4. Cruces y horarios a definir.'},
  {real:1,s:'basquet',comp:'NBA',stage:'Copa NBA · cuartos de final',t:'2026-12-06T00:30Z',one:'Copa NBA · cuartos de final',st:'prog',tier:3,tbc:'Sábado 5. Cruces y horarios a definir.'},
  {real:1,s:'nfl',comp:'NFL',stage:'Semana 13',t:'2026-12-04T01:15Z',a:'Chiefs',b:'Rams',st:'prog',tier:3,c:['MX'],big:1},
@@ -477,7 +548,7 @@ const STAND={
  "futbol|Liga MX":{title:'Liguilla · Apertura 2026',bracket:[['Cuartos de final',[{a:'Chivas',b:'Pachuca',w:'a',info:'Avanzó Chivas'},{a:'Cruz Azul',b:'León',sa:'6',sb:'2',w:'a',info:'Global'},{a:'América',b:'Monterrey',w:'b',info:'Avanzó Monterrey'},{a:'Atlas',b:'Toluca',sa:'2',sb:'4',w:'b',info:'Global'}]],['Semifinales',[{a:'Toluca',b:'Cruz Azul',info:'Ida mié 2 · vuelta sáb 5'},{a:'Monterrey',b:'Chivas',info:'Ida jue 3 · vuelta dom 6'}]],['Final',[{a:'Por definir',b:'Por definir',info:'Ida y vuelta'}]]]},
  "rugby|Nations Championship":{title:'Fin de semana de finales',bracket:[['Domingo 29',[{a:'Francia',b:'Sudáfrica',sa:'40',sb:'34',w:'a',info:'Final · Francia campeón'},{a:'Escocia',b:'Argentina',sa:'26',sb:'34',w:'b',info:'7° puesto'}]]]},
  "tenis|Copa Davis":{title:'Final 8 · Bolonia',bracket:[['Final',[{a:'Italia',b:'España',sa:'2',sb:'1',w:'a',info:'Italia campeón por cuarta vez seguida'}]]]},
- 'futbol|Torneo Clausura':{title:'Cuadro de playoffs',bracket:[['Cuartos de final',[{a:'Vélez Sarsfield',b:'Independiente',sa:'1 (1)',sb:'1 (3)',w:'b',info:'Sáb 28 · penales'},{a:'Instituto (Córdoba)',b:'River Plate',sa:'0',sb:'1',w:'b',info:'Sáb 28'},{a:'Rosario Central',b:'Barracas Central',sa:'2 (3)',sb:'2 (2)',w:'a',info:'Dom 29 · penales'},{a:'Boca Juniors',b:'Gimnasia La Plata',sa:'1',sb:'0',w:'a',info:'Dom 29 · alargue'}]],['Semifinales',[{a:'River Plate',b:'Independiente',info:'Monumental · dom 6 (a conf.)'},{a:'Rosario Central',b:'Boca Juniors',info:'Arroyito · lun 7 (a conf.)'}]],['Final',[{a:'Por definir',b:'Por definir',info:'Sáb 12 · Estadio Único de La Plata'}]]]},
+ 'futbol|Torneo Clausura':{title:'Cuadro de playoffs',bracket:[['Cuartos de final',[{a:'Vélez Sarsfield',b:'Independiente',sa:'1 (1)',sb:'1 (3)',w:'b',info:'Sáb 28 · penales'},{a:'Instituto (Córdoba)',b:'River Plate',sa:'0',sb:'1',w:'b',info:'Sáb 28'},{a:'Rosario Central',b:'Barracas Central',sa:'2 (3)',sb:'2 (2)',w:'a',info:'Dom 29 · penales'},{a:'Boca Juniors',b:'Gimnasia La Plata',sa:'1',sb:'0',w:'a',info:'Dom 29 · alargue'}]],['Semifinales',[{a:'River Plate',b:'Independiente',info:'Dom 6 · 19:00 · Monumental'},{a:'Rosario Central',b:'Boca Juniors',info:'Dom 6 · 22:00 · Gigante de Arroyito'}]],['Final',[{a:'Por definir',b:'Por definir',info:'Sáb 12 · Estadio Único Diego A. Maradona'}]]]},
  'rugby|URBA Top 14':{title:'Temporada 2026 terminada',bracket:[['Semifinales',[{a:'Newman',b:'Alumni',sa:'25',sb:'20',w:'a'},{a:'Hindú',b:'CASI',w:'a',info:'Ganó Hindú'}]],['Final · 7 de noviembre',[{a:'Newman',b:'Hindú',sa:'33',sb:'32',w:'a',info:'Newman campeón'}]]]}
 };
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
@@ -502,6 +573,9 @@ const hm=iso=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minu
 const isFav=e=>!!(e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)));
 const tkey=e=>e.s+'|'+e.comp;
 
+const REL=['futbol|Torneo Clausura','futbol|Copa Libertadores','futbol|Copa Sudamericana','rugby|Nations Championship','futbol|Champions League','f1|Fórmula 1','futbol|Premier League','futbol|LaLiga','tenis|Copa Davis','tenis|Grand Slams','rugby|Circuito Seven','rugby|URBA Top 14','futbol|Serie A','futbol|Brasileirão','futbol|Bundesliga','futbol|Ligue 1','basquet|NBA','tenis|ATP','tenis|WTA','padel|Premier Padel','futbol|Liga MX','nfl|NFL','rugby|Seis Naciones','rugby|Rugby Championship'];
+const relOf=k=>{const i=REL.indexOf(k);return i<0?99:i};
+function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
 function score(e){
   let s=e.tier*10,why=[];
   if(isFav(e)){s+=40;why.push(['Tu equipo','f'])}
@@ -516,7 +590,14 @@ function score(e){
 }
 
 /* ---------- agenda ---------- */
-function teamTxt(name){const f=P.favs.includes(name);return f?`<span class="f">${STAR}${esc(name)}</span>`:esc(name)}
+let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('bt-logos')||'{}')}catch(e){}
+const FLAG={'Argentina':'ar','Francia':'fr','Inglaterra':'gb-eng','Irlanda':'ie','Escocia':'gb-sct','Gales':'gb-wls','Italia':'it','Sudáfrica':'za','Nueva Zelanda':'nz','Australia':'au','Japón':'jp','Fiyi':'fj','España':'es','Estados Unidos':'us','Uruguay':'uy','Chile':'cl','Brasil':'br','Alemania':'de','Portugal':'pt','Canadá':'ca','Kenia':'ke','Gran Bretaña':'gb','Samoa':'ws','Tonga':'to','Georgia':'ge','Países Bajos':'nl','Bélgica':'be','Croacia':'hr','México':'mx','Colombia':'co','Paraguay':'py','Perú':'pe','Rumania':'ro','Bolivia':'bo'};
+function crest(n){const u=LOGO[n]||(FLAG[n]?`https://flagcdn.com/w40/${FLAG[n]}.png`:'');return u?`<img class="cr${FLAG[n]&&!LOGO[n]?' fl':''}" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+let _lsT;function harvest(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>harvest(x,d+1));return}
+  if(o.team&&typeof o.team==='object'){const t=o.team;const u=t.logo||(t.logos&&t.logos[0]&&t.logos[0].href);if(u)[t.displayName,t.shortDisplayName,t.name,canon(t.displayName||'')].forEach(n=>{if(n&&!LOGO[n])LOGO[n]=u})}
+  for(const k in o)if(o[k]&&typeof o[k]==='object')harvest(o[k],d+1);
+  clearTimeout(_lsT);_lsT=setTimeout(()=>{try{localStorage.setItem('bt-logos',JSON.stringify(LOGO))}catch(e){}},800)}
+function teamTxt(name){const f=P.favs.includes(name);return `<span class="tn${f?' f':''}">${crest(name)}${f?STAR:''}${esc(name)}</span>`}
 function gcal(e){
   const d=new Date(e.t),f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const end=new Date(d.getTime()+(e.s==='f1'?2:e.s==='nfl'?3.5:2)*3600e3);
@@ -531,6 +612,8 @@ const WATCH={
  'Serie A':{all:['ESPN · Disney+ Premium','Disney+ Premium']},
  'Bundesliga':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One']},
  'Ligue 1':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One']},
+ 'Brasileirão':{AR:['Flow (2 partidos por fecha) · Fanatiz','Fanatiz']},
+ 'Champions League':{AR:['ESPN · Fox Sports','A confirmar']},
  'Torneo Clausura':{AR:['ESPN Premium o TNT Sports','ESPN Premium o TNT Sports']},
  'Liga MX':{MX:['Según el partido: Canal 5 · TUDN · ViX / Azteca 7 · FOX','ViX'],sur:['ESPN · Disney+ Premium','Disney+ Premium']},
  'Copa Libertadores':{all:['ESPN · Disney+ Premium','Disney+ Premium']},
@@ -538,7 +621,7 @@ const WATCH={
  'NFL':{all:['ESPN · Disney+ Premium','NFL Game Pass (DAZN)']},
  'NBA':{all:['ESPN · Disney+ Premium','NBA League Pass']},
  'Nations Championship':{AR:['ESPN · Disney+ Premium','A confirmar']},
- 'SVNS (Seven)':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['RugbyPass TV (gratis)','RugbyPass TV (gratis)']}
+ 'Circuito Seven':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['RugbyPass TV (gratis)','RugbyPass TV (gratis)']}
 };
 const TVI='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M3 5h18v12H3zM8 20h8v1.5H8z"/></svg>';
 function tvFor(e){
@@ -553,8 +636,8 @@ function tvLine(e){
 }
 function tvBlock(e){
   const t=tvFor(e);
-  if(!t)return `<span class="tvb gen"><span><i>En vivo</i>A confirmar</span><span><i>Repetición</i>A confirmar</span></span>`;
-  return `<span class="tvb${t.own?' own':''}" title="${t.own?'Confirmado para este partido':'Canal general del torneo'}"><span><i>En vivo</i>${esc(t.v[0])}</span><span><i>Repetición</i>${esc(t.v[1])}</span></span>`;
+  if(!t)return `<span class="tvb gen"><span><i>TV</i>A confirmar</span></span>`;
+  return `<span class="tvb${t.own?' own':''}" title="${t.own?'Confirmado para este partido':'Señal habitual del torneo'}"><span><i>TV</i>${esc(t.v[0])}</span>${t.v[1]&&t.v[1]!=='A confirmar'?`<span><i>Repetición</i>${esc(t.v[1])}</span>`:''}</span>`;
 }
 function watchHTML(e){
   const post=e.st==='fin';const tf=tvFor(e);
@@ -596,16 +679,17 @@ function standHTML(k){
       const nm=r[1];const playing=EV.some(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));const fav=P.favs.includes(nm);
       return `<tr class="${fav?'fv':''}">`+r.map((c,j)=>{
         if(j===0)return `<td><span class="pos ${zone(i)}">${esc(c)}</span></td>`;
-        if(j===1)return `<td class="tm">${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe?`<button class="hoy" data-goev="${EV.indexOf(pe)}">${DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t))} ›</button>`:''})()}</td>`;
+        if(j===1)return `<td class="tm">${crest(c)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe?`<button class="hoy" data-goev="${EV.indexOf(pe)}">${DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t))} ›</button>`:''})()}</td>`;
         if(j===ptsI)return `<td class="pt">${esc(c)}</td>`;
         if(j===difI){const v=String(c);return `<td class="${v.startsWith('+')&&v!=='+0'?'up':v.startsWith('-')?'dn':''}">${esc(c)}</td>`}
         return `<td>${esc(c)}</td>`}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
     if(Z)h+=`<div class="lg"><span><i class="z1"></i>Champions</span><span><i class="z2"></i>Europa</span>${Z.po?'<span><i class="z3"></i>Promoción</span>':''}<span><i class="z4"></i>Descenso</span></div>`;
   }else{
     const R=S.bracket;
+    if(R.length>1)h+='<p class="swipe">Deslizá para ver la siguiente ronda ›</p>';
     h+='<div class="br">'+R.map(([r,ms],ri)=>{const last=ri===R.length-1&&R.length>1;
       return `<div class="rd${last?' fin':''}"><div class="rh">${last?TROPHY:''}${esc(r)}</div>`+ms.map(m=>{
-        const line=(t0,sc,win,lose)=>{const t=canon(t0);return `<div class="tl${win?' w':''}${lose?' l':''}${t==='Por definir'?' tbd':''}${P.favs.includes(t)?' fv':''}"><span>${esc(t)}</span>${sc!=null?`<b>${esc(sc)}</b>`:''}</div>`};
+        const line=(t0,sc,win,lose)=>{const t=canon(t0);return `<div class="tl${win?' w':''}${lose?' l':''}${t==='Por definir'?' tbd':''}${P.favs.includes(t)?' fv':''}"><span>${crest(t)}${esc(t)}</span>${sc!=null?`<b>${esc(sc)}</b>`:''}</div>`};
         return `<div class="mc">${line(m.a,m.sa,m.w==='a',m.w==='b')}${line(m.b,m.sb,m.w==='b',m.w==='a')}${m.info?`<div class="mi">${esc(m.info)}</div>`:''}</div>`}).join('')+'</div>'}).join('')+'</div>';
     const f=R[R.length-1][1];if(f[0].w&&/final|campe/i.test(R[R.length-1][0]+(f[0].info||''))){const ch=f[0][f[0].w];h+=`<div class="champ">${TROPHY}<span>Campeón</span><b>${esc(ch)}</b></div>`}
   }
@@ -630,7 +714,7 @@ function renderSports(){
 const byTime=(a,b)=>a.t.localeCompare(b.t);
 const dlabel=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
 function renderDays(){
-  $('days').innerHTML=DAYS.map(k=>{const d=new Date(k+'T12:00:00Z');const w=k===TODAY?'Hoy':d.toLocaleDateString('es',{weekday:'short',timeZone:'UTC'}).replace('.','');return `<button class="sp" data-day="${k}" aria-pressed="${k===DAY}">${esc(w)} ${d.getUTCDate()}</button>`}).join('');
+  $('days').innerHTML=DAYS.map(k=>{const d=new Date(k+'T12:00:00Z');const w=k===TODAY?'Hoy':d.toLocaleDateString('es',{weekday:'short',timeZone:'UTC'}).replace('.','');return `<button class="sp dt${k===TODAY?' today':''}" data-day="${k}" aria-pressed="${k===DAY}"><small>${esc(w)}</small><b>${d.getUTCDate()}</b></button>`}).join('');
 }
 let VIEW='agenda',TAB='fixture';
 const COMPKEYS=[];
@@ -639,7 +723,7 @@ function renderSide(){
   const ks=COMPS.map(tkey).filter(k=>!P.hideComps.includes(k)&&!P.hideSports.includes(k.split('|')[0]));
   COMPKEYS.length=0;COMPKEYS.push(...COMPS.map(tkey));
   let h=`<button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda del día</button>`;
-  Object.entries(SPORTS).forEach(([s,v])=>{const g=ks.filter(k=>k.split('|')[0]===s);if(!g.length)return;
+  Object.entries(SPORTS).sort((a,b)=>relOf(ks.filter(k=>k.startsWith(a[0]+'|')).sort((x,y)=>relOf(x)-relOf(y))[0])-relOf(ks.filter(k=>k.startsWith(b[0]+'|')).sort((x,y)=>relOf(x)-relOf(y))[0])).forEach(([s,v])=>{const g=ks.filter(k=>k.split('|')[0]===s).sort((x,y)=>relOf(x)-relOf(y));if(!g.length)return;
     const cl=(P.sideClosed||[]).includes(s);h+=`<button class="sh" data-sidetog="${s}" aria-expanded="${!cl}"><i class="dot" style="background:${v[1]}"></i>${esc(v[0])}<span class="car">${cl?'▸':'▾'}</span></button>`+(cl?'':g.map(k=>`<button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${esc(compName(k)===v[0]?'Temporada':compName(k))}</button>`).join(''))});
   $('side').innerHTML=h;
 }
@@ -651,13 +735,13 @@ function renderComp(k){
   if(TAB==='fixture'&&!evs.length&&views.length)TAB=views[0].id;
   let body='';
   if(TAB==='fixture'){
-    if(!LIVE.updated)body+='<div class="empty">Cargando partidos en vivo…</div>';
-    else if(!evs.length)body='<div class="empty">No hay partidos de este torneo en estos días.</div>';
+    if(!LIVE.updated&&!LIVE.gaveUp&&!evs.length)body+='<div class="empty">Actualizando…</div>';
+    if(!evs.length&&(LIVE.updated||LIVE.gaveUp))body='<div class="empty">No hay '+(['tenis','f1','padel'].includes(s)?'actividad':'partidos')+' de este torneo entre el '+esc(dshort(DAYS[0]+'T12:00:00Z'))+' y el '+esc(dshort(DAYS[DAYS.length-1]+'T12:00:00Z'))+'.</div>';
     const byDay=new Map();evs.forEach(e=>{const d=keyOf(e.t);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(e)});
-    byDay.forEach((g,d)=>{body+=`<div class="dh">${esc(d===TODAY?'Hoy · '+dlabel(d):dlabel(d))}</div>`+g.map(e=>row(e,false)).join('')});
+    byDay.forEach((g,d)=>{body+=`<div class="dh">${esc(d===TODAY?'hoy · '+dlabel(d):dlabel(d))}</div>`+g.map(e=>row(e,false)).join('')});
   }else{const v=views.find(x=>x.id===TAB);body=v.legacy?standHTML(k):tablesHTML(v)}
-  $('list').innerHTML=`<div class="ct"><h2>${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])} · ${evs.length} partidos</p></div>
-   <div class="tabs"><button data-tabv="fixture" aria-pressed="${TAB==='fixture'}">Fixture</button>${views.map(v=>`<button data-tabv="${v.id}" aria-pressed="${TAB===v.id}">${esc(v.label)}</button>`).join('')}</div>${body}`;
+  $('list').innerHTML=`<div class="ct"><h2>${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${evs.length?' · '+unitFor(s,evs.length)+' en la semana':''}</p></div>
+   <div class="tabs">${!evs.length&&views.length?'':`<button data-tabv="fixture" aria-pressed="${TAB==='fixture'}">${['tenis','f1','padel'].includes(s)?'Calendario':'Fixture'}</button>`}${views.map(v=>`<button data-tabv="${v.id}" aria-pressed="${TAB===v.id}">${esc(v.label)}</button>`).join('')}</div>${body}`;
   $('htitle').textContent=c===sp[0]?sp[0]:c;$('hsub').textContent=`${sp[0]} · ${tzLabel()}`;
   $('days').hidden=true;$('sports').hidden=true;
 }
@@ -678,7 +762,7 @@ function render(){
   }else{
     const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
     const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort(byTime),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
-    gs.sort((x,y)=>(y.fav-x.fav)||(y.s-x.s));
+    gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }
   if(evs.length<5){
@@ -688,7 +772,7 @@ function render(){
   }
   $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
-  $('hsub').textContent=`${DAY<TODAY?'Resultados':DAY===TODAY?'Hoy':'Previa'} · ${evs.length} eventos · ${tzLabel()}`;
+  $('hsub').textContent=`${evs.length} ${evs.length===1?'evento':'eventos'} · ${tzLabel()}`;
   const hidden=P.hideSports.length+P.hideComps.length;
   $('note').textContent=liveNote()+(hidden?` Tenés ${hidden} filtro${hidden>1?'s':''} activo${hidden>1?'s':''} en Personalizar.`:'');
 }
@@ -800,7 +884,7 @@ function fromESPN(ev,L){
   if(m){if(same(m.a,e.a)){if(m.a!==e.a)NAME[m.a]=e.a;if(m.b!==e.b)NAME[m.b]=e.b}else{if(m.a!==e.b)NAME[m.a]=e.b;if(m.b!==e.a)NAME[m.b]=e.a}['big','clasico','semi','final','nat','prev','tv','tier'].forEach(k=>{if(m[k]!=null)e[k]=m[k]});if(m.c)e.c=m.c;if(m.stage&&!notes)e.stage=m.stage;else if(m.stage&&notes&&!m.stage.includes(notes))e.stage=m.stage.split(' · ')[0]+' · '+notes;if(m.venue&&!e.venue)e.venue=m.venue}
   return e;
 }
-async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();if(/espn\.com/.test(u))try{harvest(j,0)}catch(e){}return j}
 async function loadDates(keys,force){
   const jobs=[];
   for(const L of LIVE.leagues)for(const k of keys){
@@ -815,7 +899,7 @@ async function loadDates(keys,force){
 }
 function merge(){
   const covered=new Set([...LIVE.fetched.keys()]);
-  const RC=new Set(['Nations Championship','SVNS (Seven)','Test matches']);
+  const RC=new Set(['Nations Championship','Circuito Seven','Test matches']);
   const keep=STATIC.filter(x=>{if(LIVE.rugbyOK&&x.s==='rugby'&&RC.has(x.comp))return false;const L=LIVE.leagues.find(l=>l.comp===x.comp&&l.s===x.s);return !(L&&covered.has(L.p+'|'+etDate(x.t)))});
   const add=[];const seen=new Set();
   LIVE.cache.forEach(list=>list.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);add.push(e)}}));
@@ -833,7 +917,7 @@ async function loadStandings(){
   }).catch(()=>{})));
   loadUSStand();
 }
-function liveNote(){return LIVE.updated?`Resultados y horarios en vivo (fuente: ESPN) · actualizado ${new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(LIVE.updated)}. Canal en negrita: confirmado para ese partido; normal: canal general del torneo.`:'Cargando resultados en vivo…'}
+function liveNote(){return LIVE.updated?`Resultados y horarios en vivo (fuente: ESPN) · actualizado ${new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(LIVE.updated)}.`:(LIVE.gaveUp?'':'Actualizando resultados…')}
 async function refreshLive(force){
   const ks=[_shift(DAY,-1),DAY,_shift(DAY,1)];
   const changed=await loadDates(ks,force);if(changed)render();
@@ -845,7 +929,7 @@ async function refreshLive(force){
 
 /* ---------- más deportes en vivo ---------- */
 const NAME={};const canon=n=>NAME[n]||n;
-const RUGBY=[[/^Nations Championship/,'Nations Championship',5,['AR']],[/^Men's Sevens Series/,'SVNS (Seven)',4,['AR'],1],[/^Men's Internationals/,'Test matches',4,['AR']],[/^Top 14/,'Top 14',3],[/^(Gallagher )?Premiership( Rugby)? 20/,'Premiership',3],[/^United Rugby Championship/,'United Rugby Championship',3],[/Champions Cup/,'Champions Cup',3],[/^Super Rugby/,'Super Rugby',3]];
+const RUGBY=[[/^Nations Championship/,'Nations Championship',5,['AR']],[/^Men's Sevens Series/,'Circuito Seven',4,['AR'],1],[/^Men's Internationals/,'Test matches',4,['AR']],[/^Top 14/,'Top 14',3],[/^(Gallagher )?Premiership( Rugby)? 20/,'Premiership',3],[/^United Rugby Championship/,'United Rugby Championship',3],[/Champions Cup/,'Champions Cup',3],[/^Super Rugby/,'Super Rugby',3]];
 const PAIS={'Germany':'Alemania','Russia':'Rusia','Kazakhstan':'Kazajistán','Czechia':'Chequia','Czech Republic':'Chequia','Poland':'Polonia','Belarus':'Bielorrusia','Ukraine':'Ucrania','Norway':'Noruega','Denmark':'Dinamarca','Greece':'Grecia','Switzerland':'Suiza','Netherlands':'Países Bajos','Belgium':'Bélgica','Croatia':'Croacia','Serbia':'Serbia','Bulgaria':'Bulgaria','China':'China','Brazil':'Brasil','Chile':'Chile','Monaco':'Mónaco','Hungary':'Hungría','Romania':'Rumania','Latvia':'Letonia','Slovakia':'Eslovaquia','Austria':'Austria','Portugal':'Portugal','Sweden':'Suecia','Finland':'Finlandia','United States':'Estados Unidos','Tunisia':'Túnez','Philippines':'Filipinas','Mexico':'México','Colombia':'Colombia','Peru':'Perú','Paraguay':'Paraguay','Uruguay':'Uruguay','South Africa':'Sudáfrica','New Zealand':'Nueva Zelanda','England':'Inglaterra','France':'Francia','Ireland':'Irlanda','Scotland':'Escocia','Wales':'Gales','Italy':'Italia','Japan':'Japón','Spain':'España','USA':'Estados Unidos','Great Britain':'Gran Bretaña','Canada':'Canadá','Kenya':'Kenia','Germany':'Alemania','Portugal':'Portugal','Fiji':'Fiyi','Samoa':'Samoa','Tonga':'Tonga','Georgia':'Georgia','Uruguay':'Uruguay','Chile':'Chile','Australia':'Australia','Argentina':'Argentina','Romania':'Rumania','Belgium':'Bélgica','Netherlands':'Países Bajos'};
 const rTr=x=>String(x||'').replace(/(\d)(st|nd|rd|th) Pool ([A-D])/g,'$1° Grupo $3').replace(/Winner M(\d+)/g,'Ganador P$1').replace(/Loser M(\d+)/g,'Perdedor P$1').replace(/^Pool ([A-D])$/,'Grupo $1').replace(/Cup Semi Finals?/,'Semifinal de Copa').replace(/Cup Quarter Finals?/,'Cuartos de final').replace(/Cup Final/,'Final').replace(/(\d+)(st|nd|rd|th) Place Semi Finals?/,'Semifinal por el $1° puesto').replace(/(\d+)(st|nd|rd|th) Place Play-?Off/,'Por el $1° puesto').replace(/^League$/,'Fase regular').replace(/^Final$/,'Final');
 const rName=n=>{const b=String(n).replace(/ 7s$/,'');return PAIS[b]||rTr(b)};
@@ -987,7 +1071,7 @@ function tablesHTML(v){
     h+=T.rows.map((r,i)=>{const nm=canon(r[1]);const fav=P.favs.includes(nm);const playing=EV.some(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));
       return `<tr class="${fav?'fv':''}">`+r.map((c,j)=>{const C=T.cols[j]||{};
         if(j===0)return `<td><span class="pos ${T.zones&&T.zones[i]||''}">${esc(c)}</span></td>`;
-        if(C.tm)return `<td class="tm">${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe?`<button class="hoy" data-goev="${EV.indexOf(pe)}">${DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t))} ›</button>`:''})()}</td>`;
+        if(C.tm)return `<td class="tm">${crest(nm)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe?`<button class="hoy" data-goev="${EV.indexOf(pe)}">${DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t))} ›</button>`:''})()}</td>`;
         if(C.dif){const v=String(c);return `<td class="${/^\+[1-9]/.test(v)?'up':/^-/.test(v)?'dn':''}">${esc(c)}</td>`}
         return `<td class="${C.pt?'pt':''}${C.sm?' sm':''}">${esc(c)}</td>`}).join('')+'</tr>'}).join('');
     h+='</tbody></table></div>';
@@ -1078,7 +1162,7 @@ async function loadRugbyTables(){
   await Promise.all(Object.entries(ids).map(([comp,id])=>getJSON(`https://api.wr-rims-prod.pulselive.com/rugby/v3/event/${id}/standings`).then(s=>{
     const T=s.tables||[];if(!T.length)return;const k='rugby|'+comp;
     const tables=T.map((t,i)=>mk(t,t.label?rTr(t.label):({'Northern Hemisphere':'Hemisferio Norte','Southern Hemisphere':'Hemisferio Sur'}[t.shortLabel]||t.shortLabel||'')));
-    const v=[{id:'tabla',label:comp==='SVNS (Seven)'?'Grupos':'Posiciones',tables}];
+    const v=[{id:'tabla',label:comp==='Circuito Seven'?'Grupos':'Posiciones',tables}];
     if(STAND[k]&&STAND[k].bracket)v.push({id:'cuadro',label:'Finales',legacy:1});
     STV[k]=v;
   }).catch(()=>{})));
@@ -1108,6 +1192,7 @@ function setupPadel(){
   ['2026-12-10','2026-12-11','2026-12-12','2026-12-13'].forEach((d,i)=>{const e={real:1,id:'pf'+d,s:'padel',comp:'Premier Padel',t:d+'T15:00:00Z',allday:1,one:'Premier Padel Finals · Barcelona',stage:['Fase de grupos','Fase de grupos','Semifinales','Finales'][i],st:'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};STATIC.push(e);EV.push(e)});
 }
 
+setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);
 setupPadel();setupRugbyComps();render();refreshLive();loadStandings();loadSTV();loadTennis();
 loadCup('futbol|Copa Libertadores','soccer/conmebol.libertadores',[[1,2,'z1','Octavos de final'],[3,3,'z2','Pasa a la Sudamericana']]);
 loadCup('futbol|Champions League','soccer/uefa.champions',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');

@@ -467,6 +467,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .dx .tvb>span{display:flex;gap:10px;align-items:baseline;white-space:normal;overflow:visible}
 .dx .tvv{display:inline;font-weight:500;white-space:normal}
 .ghb{color:var(--ink)}
+.livebox.grp .gh{background:transparent;padding:10px 16px 6px}.lvh{display:flex;align-items:center;gap:7px;color:#d4343a;font:700 14px/1 Inter,system-ui,sans-serif}.livebox.grp .gh small{margin-left:auto;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1062,7 +1063,7 @@ function render(){
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }
   const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
-  if(lv.length)html=`<section class="livebox"><div class="gh"><b><i class="ldot"></i>En vivo</b><small>${lv.length}</small></div>${lv.map(e=>row(e,true,false,'lv')).join('')}</section>`+html;
+  if(lv.length)html=`<section class="livebox grp"><div class="gh"><b class="lvh"><i class="ldot"></i>En vivo</b><small>${lv.length}</small></div>${lv.map(e=>row(e,true,false,'lv')).join('')}</section>`+html;
   if(evs.length<5){
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);

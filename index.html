@@ -375,6 +375,8 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .nv.mic{font-weight:700;color:var(--acc,#b37a00)}.nv.mic small{font-weight:600;color:var(--mut)}
 .tvv{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tvv .ch img{vertical-align:-2px;margin-right:3px}.tvv .ch{display:inline}
+.livebox .gh{position:static;padding-top:6px}
+.side{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -789,7 +791,8 @@ function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').re
 const F1L=[[/mercedes/i,'mercedes'],[/ferrari/i,'ferrari'],[/mclaren/i,'mclaren'],[/red ?bull/i,'redbullracing'],[/williams/i,'williams'],[/alpine/i,'alpine'],[/aston/i,'astonmartin'],[/haas/i,'haasf1team'],[/racing bulls|^rb\b|visa/i,'racingbulls'],[/audi|sauber/i,'audi'],[/cadillac/i,'cadillac']];
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
 const LLOGO=(()=>{try{return JSON.parse(localStorage.getItem('bt-llogos')||'{}')}catch(e){return {}}})();
-function llogo(k){const u=LLOGO[k];return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+const FAVL={'rugby|Top 14 Francia':'top14.lnr.fr','rugby|Premiership':'premiershiprugby.com','rugby|Champions Cup':'epcrugby.com','rugby|Super Rugby Pacific':'super.rugby','rugby|URBA Top 14':'urba.org.ar','rugby|URBA Playoffs':'urba.org.ar','rugby|Súper Rugby Américas':'superrugbyamericas.com','rugby|Seis Naciones':'sixnationsrugby.com','rugby|Nations Championship':'world.rugby','rugby|Circuito Seven':'svns.com','padel|Premier Padel':'premierpadel.com','tenis|Copa Davis':'daviscup.com'};
+function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
 function tvBlock(e){
   const t=tvFor(e);
   if(!t)return `<span class="tvb gen"><span><i>TV</i>A confirmar</span></span>`;
@@ -903,7 +906,7 @@ function statsHTML(k){
 function renderComp(k){
   const [s,c]=k.split('|');const sp=SPORTS[s];
   const views=(STV[k]||(STAND[k]?[{id:'tabla',label:STAND[k].rows?'Posiciones':'Cuadro',legacy:1}]:[])).slice();
-  if(statSrc(k))views.push({id:'stats',label:statSrc(k).lbl||'Estadísticas'});
+  if(statSrc(k)){const ss=statSrc(k);if(ss.t==='rank')for(let i=views.length-1;i>=0;i--)if(/ranking/i.test(views[i].label))views.splice(i,1);views.push({id:'stats',label:ss.lbl||'Estadísticas'})}
   if(TAB!=='fixture'&&!views.some(v=>v.id===TAB))TAB='fixture';
   const evs=EV.filter(e=>tkey(e)===k).sort(byTime);
   if(TAB==='fixture'&&!evs.length&&views.length)TAB=views[0].id;
@@ -962,7 +965,7 @@ function render(){
 
 
 /* ---------- mi calendario + ics ---------- */
-function evTitle(e){return e.one?`${e.one} · ${e.stage}`:`${e.a} vs ${e.b}`}
+function evTitle(e){return e.one?(e.stage&&!e.one.includes(e.stage)?`${e.one} · ${e.stage}`:e.one):`${e.a} vs ${e.b}`}
 function icsFor(evs,name){
   const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const es=x=>String(x||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Butaca//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:'+es(name||'Butaca')];
@@ -1022,7 +1025,7 @@ $('askf').addEventListener('submit',ev=>{ev.preventDefault();ask($('aski').value
 $('askp').addEventListener('click',ev=>{const b=ev.target.closest('.aq');if(b){ev.preventDefault();ask(b.dataset.q||b.textContent)}const g=ev.target.closest('[data-goev]');if(g)askOpen(false)});
 
 /* ---------- settings ---------- */
-const TEAMS=(()=>{const m=new Map();for(const k in CAT){const [s,c]=k.split('|');CAT[k].forEach(x=>m.set(x,SPORTS[s][0]+' · '+c))}EV.forEach(e=>{if(e.a)[e.a,e.b].forEach(t=>{if(!m.has(t))m.set(t,SPORTS[e.s][0]+' · '+e.comp)})});for(const id in ARGID){const club=Object.keys(ARGN).find(n=>ARGN[n]===id)||'';ARGID[id].forEach(pl=>{if(!m.has(pl))m.set(pl,'Fútbol · '+club)})}ARGR.forEach(([re,ps])=>ps.forEach(pl=>{if(!m.has(pl))m.set(pl,'Rugby · '+re.source.replace('^',''))}));F1D.forEach(d=>m.set(d,'Fórmula 1 · Alpine'));return [...m].sort((a,b)=>a[0].localeCompare(b[0],'es'))})();
+const TEAMS=(()=>{const m=new Map();for(const k in CAT){const [s,c]=k.split('|');CAT[k].forEach(x=>m.set(x,SPORTS[s][0]+' · '+c))}EV.forEach(e=>{if(e.a)[e.a,e.b].forEach(t=>{if(!m.has(t))m.set(t,SPORTS[e.s][0]+' · '+e.comp)})});for(const id in ARGID){const club=Object.keys(ARGN).find(n=>ARGN[n]===id)||'';ARGID[id].forEach(pl=>{if(!m.has(pl))m.set(pl,'Fútbol · '+club)})}ARGR.forEach(([re,ps])=>ps.forEach(pl=>{if(!m.has(pl))m.set(pl,'Rugby · '+re.source.replace('^',''))}));F1D.forEach(d=>m.set(d,'Fórmula 1 · Alpine'));'Francisco Cerundolo;Tomas Martin Etcheverry;Thiago Agustin Tirante;Mariano Navone;Sebastian Baez;Juan Manuel Cerundolo;Camilo Ugo Carabelli;Facundo Diaz Acosta;Roman Andres Burruchaga;Marco Trungelliti;Francisco Comesana'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · ATP')});'Solana Sierra;Julia Riera'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · WTA')});return [...m].sort((a,b)=>a[0].localeCompare(b[0],'es'))})();
 function addPerson(n,lbl){if(n&&!TEAMS.some(x=>x[0]===n)){TEAMS.push([n,lbl]);TEAMS.sort((a,b)=>a[0].localeCompare(b[0],'es'))}}
 const COMPS=(()=>{const m=new Map();EV.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,e)});for(const k in CAT)if(!m.has(k)){const [s,c]=k.split('|');m.set(k,{s,comp:c})}return [...m.values()]})();
 function renderSettings(){

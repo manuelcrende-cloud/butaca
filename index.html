@@ -852,7 +852,7 @@ const tkey=e=>e.s+'|'+e.comp;
 const REL=["futbol|Torneo Clausura", "futbol|Copa Libertadores", "futbol|Copa Sudamericana", "futbol|Champions League", "f1|Fórmula 1", "rugby|Nations Championship", "futbol|Premier League", "futbol|LaLiga", "tenis|Copa Davis", "tenis|Grand Slams", "basquet|NBA", "tenis|ATP", "futbol|MLS", "futbol|Serie A", "padel|Premier Padel", "rugby|URBA Top 14", "rugby|Circuito Seven", "futbol|Brasileirão", "futbol|Bundesliga", "futbol|Ligue 1", "rugby|Top 14 Francia", "rugby|Premiership", "rugby|Champions Cup", "rugby|Súper Rugby Américas", "rugby|United Rugby Championship", "rugby|Seis Naciones", "rugby|Rugby Championship", "rugby|Super Rugby Pacific", "tenis|WTA", "futbol|Liga MX", "nfl|NFL"];
 const relBase=k=>{const L=(P.relOrder&&P.relOrder.length)?P.relOrder:REL;const i=L.indexOf(k);return i<0?(L===REL?99:200+REL.indexOf(k)):i};
 const sportIdx=s=>{const so=(P.sportOrder&&P.sportOrder.length)?P.sportOrder:[];const i=so.indexOf(s);if(i>=0)return i;const ks=Object.keys(SPORTS);return 50+ks.indexOf(s)};
-const relOf=k=>{if(!k)return 1e6;const pi=(P.pins||[]).indexOf(k);if(pi>=0)return pi;const di=(P.down||[]).indexOf(k);if(di>=0)return 100000+di;const so=P.sportOrder&&P.sportOrder.length;return 1000+(so?sportIdx(k.split('|')[0])*1000:0)+relBase(k)};
+const relOf=k=>{if(!k)return 1e6;const pi=(P.pins||[]).indexOf(k);if(pi>=0)return pi;const di=(P.down||[]).indexOf(k);if(di>=0)return 100000+di;return 1000+relBase(k)};
 function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
 function byComp(evs){
   const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});

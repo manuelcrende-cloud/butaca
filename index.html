@@ -496,6 +496,39 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .ev>summary>.sg{font-weight:500}
 .ev .lv{display:inline-flex;align-items:center;gap:4px;background:none!important;color:#d4343a!important;font:800 12px/1 Inter,system-ui,sans-serif!important;padding:0!important}
 .ev .lv::before{content:'';width:6px;height:6px;border-radius:50%;background:#e5484d;animation:lp 1.2s infinite}
+
+.stg{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.stc{background:var(--card);border-radius:14px;padding:10px 12px 6px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.stc h3{font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--mut);margin:4px 0 8px}
+.stt{width:100%;border-collapse:collapse}
+.stt .sr td{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);white-space:nowrap;vertical-align:middle}
+.stt .sr:first-child td{border-top:0}
+.stt .spos{width:24px;color:var(--mut);font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stt .sn{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.stt .sn img{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:7px}
+.stt .sn .sfl{width:16px;height:11px;object-fit:cover;border-radius:2px}
+.stt .sn b{font-weight:600;color:var(--ink)}
+.stt .sn small{color:var(--mut);font-size:11.5px;margin-left:6px}
+.stt .spj{color:var(--mut);font-size:11.5px;padding-left:8px!important;text-align:right}
+.stt .sv{text-align:right;font:700 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-left:12px!important;color:var(--ink)}
+.sp .semo{font-size:13px;margin-right:2px}
+
+.colh{display:grid;grid-template-columns:46px minmax(0,1fr) 108px 168px 122px;gap:10px;padding:0 15px 4px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+@media (max-width:1100px){.colh{grid-template-columns:46px minmax(0,1fr) 108px 168px}.colh span:last-child{display:none}}
+@media (max-width:760px){.colh{display:none}}
+.dx{padding:2px 14px 12px 70px!important;gap:6px!important}
+.dx .scr{font-size:12.5px;color:var(--ink)}
+.argx{display:block!important;font-size:12.5px;color:#3b6fa8}
+.argx img{width:14px;height:10px;vertical-align:-1px;margin-right:4px;border-radius:1px}
+.tvmob{display:none}
+@media (max-width:1100px){.tvmob{display:block}}
+.dmeta{font-size:12px;color:var(--mut)}
+.dx .acts{gap:2px 14px!important;margin-top:2px}
+.dx .pa{background:none!important;padding:2px 0!important;font:600 12px/1.4 Inter,system-ui,sans-serif;color:var(--mut)}
+.dx .pa:hover{color:var(--ink);filter:none}
+.dx .pa[aria-pressed=true]{color:#b37a00!important;background:none!important}
+@media (max-width:640px){.dx{padding-left:14px!important}}
+.argx{font-weight:500}
 </style>
 </head>
 <body>
@@ -562,6 +595,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
     <p class="hint">Llegan como notificación del navegador o del celular mientras Butaca está abierta. Para que te lleguen siempre, usá “Agregar a mi calendario”: tu calendario te avisa aunque la app esté cerrada.</p>
     <label class="chk"><input type="checkbox" id="abefore"> Antes de que jueguen mis equipos</label>
     <label class="chk" style="padding-left:28px">con <select id="amin" style="width:auto;min-height:32px;margin:0 6px"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select> minutos de anticipación</label>
+    <label class="chk"><input type="checkbox" id="amail"> También por mail <small class="hint" id="amailh"></small></label>
     <label class="chk"><input type="checkbox" id="aend"> Cuando terminan (respeta el modo sin spoilers)</label>
 
     <h3>Deportes</h3>
@@ -771,7 +805,7 @@ const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const DEF={country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
+const DEF={country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,mailAlerts:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
 const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
 try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();
@@ -784,6 +818,7 @@ window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.col
 window.btAuthUI=u=>{const b=document.getElementById('acct');if(b){b.innerHTML=u?(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((u.displayName||u.email||'?')[0]))+'<span class="ibl">Mi cuenta</span>':`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="ibl">Ingresar</span>`;b.setAttribute('aria-label',u?'Mi cuenta':'Ingresar con Google')}
   const a=document.getElementById('acctbox');if(a)a.innerHTML=u?`<p class="hint" style="margin:0 0 8px">Sesión iniciada como <b>${esc(u.email||u.displayName||'')}</b>. Tus equipos, avisos y orden se guardan en tu cuenta.</p><button class="btn g" id="logout">Cerrar sesión</button>`:`<p class="hint" style="margin:0 0 8px">Entrá con Google para guardar tus equipos, avisos y orden y verlos en cualquier dispositivo.</p><button class="gbtn" id="login"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>`};
 const cname=()=>COUNTRIES.find(c=>c[0]===P.country)[1];
+const SEMO={futbol:'⚽',tenis:'🎾',f1:'🏎️',rugby:'🏉',basquet:'🏀',nfl:'🏈',padel:'🏓'};
 const BTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Argentina/Buenos_Aires'}catch(e){return 'America/Argentina/Buenos_Aires'}})();
 const DTZ=(()=>{try{const o=JSON.parse(localStorage.getItem('ag-prefs')||'{}');if(o.tz)return o.tz}catch(e){}return BTZ})();
 const tz=()=>DTZ;
@@ -965,7 +1000,7 @@ function row(e,showComp,withDay,pfx){
     +(e.a?[e.a,e.b].map(t=>`<button class="pa" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'★':'☆'} ${esc(t)}</button>`).join(''):'')
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
-    <div class="dx">${(!hide&&shown)?scorers(e):''}${tvBlock(e)}${argOf(e).length&&sport!=='arg'?`<div class="argx">${argOf(e).map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div></div></details>`;
+    <div class="dx">${(!hide&&shown)?scorers(e):''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div></div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
 let openTab=null;
@@ -1010,7 +1045,7 @@ function visible(){
 function renderSports(){
   const list=[['all','Todos',null],['arg','Argentinos','arg']].concat(Object.entries(SPORTS).filter(([k])=>!P.hideSports.includes(k)).map(([k,v])=>[k,v[0],v[1]]));
   if(sport!=='all'&&sport!=='arg'&&P.hideSports.includes(sport))sport='all';
-  $('sports').innerHTML=list.map(([k,n,c])=>`<button class="sp${k==='arg'?' argc':''}" data-s="${k}" aria-pressed="${k===sport}">${c==='arg'?'<img class="cr fl" src="https://flagcdn.com/w40/ar.png" alt="">':c?`<i class="dot" style="background:${c}"></i>`:''}${n}</button>`).join('');
+  $('sports').innerHTML=list.map(([k,n,c])=>`<button class="sp${k==='arg'?' argc':''}" data-s="${k}" aria-pressed="${k===sport}">${c==='arg'?'<img class="cr fl" src="https://flagcdn.com/w40/ar.png" alt="">':c?`<span class="semo" aria-hidden="true">${SEMO[k]||''}</span>`:''}${n}</button>`).join('');
 }
 const byTime=(a,b)=>a.t.localeCompare(b.t);
 const dlabel=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
@@ -1021,7 +1056,6 @@ let VIEW='agenda',TAB='fixture';
 const COMPKEYS=[];
 const compName=k=>k.split('|')[1];
 let SIDEEDIT=false;const SIDEOPEN=new Set();
-const SEMO={futbol:'⚽',tenis:'🎾',f1:'🏎️',rugby:'🏉',basquet:'🏀',nfl:'🏈',padel:'🏓'};
 function renderSide(){
   COMPKEYS.length=0;COMPKEYS.push(...COMPS.map(tkey));
   const all=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i&&!P.hideSports.includes(k.split('|')[0]));
@@ -1061,8 +1095,9 @@ function statsHTML(k){
       if(VIEW===k&&TAB==='stats')render()}).catch(()=>{STATS[k]={err:1};if(VIEW===k&&TAB==='stats')render()})}
     return '<div class="empty">Cargando estadísticas…</div>'}
   if(S.err||!S.g.length)return '<div class="empty">Estadísticas no disponibles por ahora.</div>';
-  if(S.rank)return '<div class="stg">'+S.g.slice().reverse().map(g=>`<div class="stc"><h3>${esc(g.h)}</h3><table class="tb"><tbody>${g.rows.map((r,i)=>`<tr><td class="pos">${g.pos[i]}</td><td class="tm">${r[4]?`<img class="cr fl" src="${esc(r[4])}" alt="" loading="lazy">`:''}<span><b>${esc(r[0]||'')}</b><small>${esc(r[1])}</small></span></td><td class="pt">${esc(String(r[3]))}</td></tr>`).join('')}</tbody></table></div>`).join('')+'</div><p class="hint">Ranking oficial (puntos). Fuente: ESPN.</p>';
-  return '<div class="stg">'+S.g.map(g=>`<div class="stc"><h3>${esc(g.h)}</h3><table class="tb"><tbody>${g.rows.map((r,i)=>`<tr><td class="pos">${i+1}</td><td class="tm">${crest(r[1])}<span><b>${esc(r[0]||'')}</b><small>${esc(r[1]||'')}</small></span></td>${S.pj?`<td class="sm">${esc(r[2])} PJ</td>`:''}<td class="pt">${esc(String(r[3]))}</td></tr>`).join('')}</tbody></table></div>`).join('')+'</div><p class="hint">Fuente: ESPN.</p>';
+  const srow=(pos,img,name,sub,val,pj)=>`<tr class="sr"><td class="spos">${pos}</td><td class="sn">${img}<b>${esc(name||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>${pj?`<td class="spj">${esc(pj)}</td>`:''}<td class="sv">${esc(String(val))}</td></tr>`;
+  if(S.rank)return '<div class="stg">'+S.g.slice().reverse().map(g=>`<div class="stc"><h3>${esc(g.h)}</h3><table class="stt"><tbody>${g.rows.map((r,i)=>srow(g.pos[i],r[4]?`<img class="sfl" src="${esc(r[4])}" alt="" loading="lazy">`:'',r[0],'',r[3])).join('')}</tbody></table></div>`).join('')+'</div><p class="hint">Ranking oficial (puntos). Fuente: ESPN.</p>';
+  return '<div class="stg">'+S.g.map(g=>`<div class="stc"><h3>${esc(g.h)}</h3><table class="stt"><tbody>${g.rows.map((r,i)=>srow(i+1,crest(r[1]),r[0],r[1],r[3],S.pj&&r[2]?r[2]+' PJ':'')).join('')}</tbody></table></div>`).join('')+'</div><p class="hint">Fuente: ESPN.</p>';
 }
 function renderComp(k){
   const [s,c]=k.split('|');const sp=SPORTS[s];
@@ -1108,6 +1143,7 @@ function render(){
     gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }
+  const COLH='<div class="colh" aria-hidden="true"><span></span><span></span><span></span><span>Dónde verlo</span><span>Repetición</span></div>';
   const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
   if(lv.length)html=`<section class="livebox grp"><div class="gh"><b class="lvh"><i class="ldot"></i>En vivo</b><small>${lv.length}</small></div>${lv.map(e=>row(e,true,false,'lv')).join('')}</section>`+html;
   if(evs.length<5){
@@ -1115,7 +1151,7 @@ function render(){
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
-  $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
+  $('list').innerHTML=html?COLH+html:'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
   $('hsub').innerHTML=`${(!LIVE.updated&&!LIVE.gaveUp)?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
   const hidden=P.hideSports.length+P.hideComps.length;
@@ -1124,6 +1160,10 @@ function render(){
 
 
 /* ---------- avisos ---------- */
+let _mailSig='';
+window.btSyncMail=force=>{if(!window.btSaveMail)return;const now=Date.now();
+  const items=P.mailAlerts?EV.filter(e=>e.t&&!e.allday&&e.st!=='fin'&&Date.parse(e.t)>now&&Date.parse(e.t)-now<8*864e5&&hasAlert(e)).map(e=>{const t=tvFor(e);return {id:String(e.id||evTitle(e)+'|'+e.t),t:e.t,title:evTitle(e),comp:e.comp,tv:t&&t.v?t.v[0]:'',rep:t&&t.v&&t.v[1]!=='A confirmar'?t.v[1]||'':''}}).slice(0,60):[];
+  const o={on:!!P.mailAlerts,min:+P.alertMin||30,tz:tz(),items};const sig=JSON.stringify(o);if(!force&&sig===_mailSig)return;_mailSig=sig;window.btSaveMail(o)};
 const NOTI=(()=>{try{return JSON.parse(localStorage.getItem('bt-noti')||'{}')}catch(e){return {}}})();
 function askNotif(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 function notify(title,body){try{if('Notification' in window&&Notification.permission==='granted'){new Notification(title,{body,icon:'icon.svg',tag:title});return}}catch(e){}toast(title+' · '+body)}
@@ -1134,7 +1174,7 @@ function checkAlerts(){
     if(e.st==='fin'&&P.alertEnd&&(isFav(e)||P.alertEv.includes(EV.indexOf(e)))&&!NOTI['f'+id]&&now-st<6*3600e3){NOTI['f'+id]=1;ch=true;notify(`Terminó: ${evTitle(e)}`,P.noSpoil||e.sa==null?e.comp:`${e.a} ${e.sa}-${e.sb} ${e.b}`)}});
   if(ch)try{localStorage.setItem('bt-noti',JSON.stringify(NOTI))}catch(e){}
 }
-setInterval(checkAlerts,30000);setTimeout(checkAlerts,8000);
+setInterval(()=>{checkAlerts();window.btSyncMail&&window.btSyncMail()},30000);setTimeout(checkAlerts,8000);
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-alert],#abefore,#aend'))askNotif()},true);
 
 /* ---------- mi calendario + ics ---------- */
@@ -1233,6 +1273,7 @@ const COMPS=(()=>{const m=new Map();EV.forEach(e=>{const k=tkey(e);if(!m.has(k))
 function renderSettings(){
   $('country').value=P.country;
   if($('tzsel'))$('tzsel').value=P.tz||'';
+  if($('amail')){$('amail').checked=!!P.mailAlerts;$('amail').disabled=!window.btUser;$('amailh').textContent=window.btUser?'('+(window.btUser.email||'')+')':'(iniciá sesión con Google para activarlo)'}
   $('nospoil').checked=P.noSpoil;$('abefore').checked=P.alertBefore;$('amin').value=String(P.alertMin);$('aend').checked=P.alertEnd;
   document.querySelectorAll('#order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.order===P.order));
   $('favchips').innerHTML=P.favs.length?P.favs.map(t=>`<button class="fchip" data-fav="${esc(t)}" aria-label="Quitar ${esc(t)} de favoritos">${esc(t)} ×</button>`).join(''):'<span class="hint" style="margin:0">Todavía no seguís nada.</span>';
@@ -1270,6 +1311,7 @@ $('reset').addEventListener('click',()=>{P=JSON.parse(JSON.stringify(DEF));q='';
 $('ov').addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='nospoil'){P.noSpoil=t.checked;revealed.clear();save();render();return}
+  if(t.id==='amail'){P.mailAlerts=t.checked;save();window.btSyncMail&&window.btSyncMail(true);toast(t.checked?'Te vamos a mandar los avisos a tu mail':'Avisos por mail desactivados');return}
   if(t.id==='tzsel'){P.tz=t.value||'';save();location.reload();return}
   if(t.id==='abefore'){P.alertBefore=t.checked;save();render();return}
   if(t.id==='amin'){P.alertMin=+t.value;save();return}
@@ -1714,12 +1756,13 @@ if(CFG&&CFG.apiKey){
   let t=null;
   onAuthStateChanged(auth,async u=>{
     window.btUser=u||null;window.btAuthUI(u);
-    if(!u){window.btOnSave=null;return}
+    if(!u){window.btOnSave=null;window.btSaveMail=null;return}
     const ref=doc(db,'users',u.uid);
     try{const snap=await getDoc(ref);
       if(snap.exists()&&snap.data().prefs)window.btApplyPrefs(snap.data().prefs);
       else await setDoc(ref,{prefs:window.btGetPrefs(),created:serverTimestamp(),updated:serverTimestamp()},{merge:true});
     }catch(e){console.warn(e)}
+    let mt=null;window.btSaveMail=o=>{clearTimeout(mt);mt=setTimeout(()=>setDoc(ref,{email:u.email||'',mail:o,updated:serverTimestamp()},{merge:true}).catch(e=>console.warn(e)),1500)};window.btSyncMail&&window.btSyncMail(true);
     window.btOnSave=P=>{clearTimeout(t);t=setTimeout(()=>{const {collapsed,colDay,...rest}=P;setDoc(ref,{prefs:rest,updated:serverTimestamp()},{merge:true}).catch(e=>console.warn(e))},800)};
   });
 }

@@ -398,6 +398,23 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .fab.open .fabt{display:none}.fab.open{padding:0;width:56px;justify-content:center}
 @media (max-width:640px){.fabt{display:none}.fab{padding:0;width:56px;justify-content:center}}
 .sdr .sdh .car{margin:0;width:10px}
+
+/* compact rows */
+.ev>summary{grid-template-columns:44px minmax(0,1fr) minmax(110px,250px);padding:3px 10px;min-height:30px;gap:10px;align-items:center}
+.ev .mt{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+.ev .mm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev .sg{display:inline;margin:0;flex:0 1 auto;min-width:0}
+.ev .time{font-size:13px}
+.tvq{font-size:11.5px;color:color-mix(in srgb,var(--ink) 80%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tvq em{font-style:normal;color:var(--mut)}
+.tvq .ch img,.tvb .ch img{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.tvq .ch{display:inline}
+.ev>summary .argl{grid-column:2/4;margin-top:-3px}
+.dx .scr,.dx .tvb,.dx .argl{grid-column:auto;margin:4px 0}
+.dx .tvb{border-left:0;padding-left:0}
+.argx{font-size:12px;color:#2b6cb0;margin:4px 0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.argx img{width:14px;height:10px}
+.ev .lv{font-size:9px;padding:2px 4px}
+@media (max-width:640px){.ev>summary{grid-template-columns:40px minmax(0,1fr);row-gap:0}.tvq{grid-column:2;font-size:11px}.ev .sg{display:none}}
 </style>
 </head>
 <body>
@@ -827,6 +844,7 @@ const SICO={
 function sico(sp){const c=(SPORTS[sp]||['','#888'])[1];return `<svg class="ll llf" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${SICO[sp]||SICO.futbol}</svg>`}
 window.sico=sico;
 function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');const sp=String(k).split('|')[0];return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML=sico('${sp}')">`:sico(sp)}
+function tvQ(e){const t=tvFor(e);return `<span class="tvq" title="${t&&t.v?'TV: '+esc(t.v[0])+(t.v[1]?' · Repetición: '+esc(t.v[1]):''):'TV a confirmar'}">${t&&t.v?chHTML(t.v[0]):'<em>TV a confirmar</em>'}</span>`}
 function tvBlock(e){
   const t=tvFor(e);
   if(!t)return `<span class="tvb gen"><span><i>TV</i>A confirmar</span></span>`;
@@ -854,9 +872,9 @@ function row(e,showComp,withDay,pfx){
   const al=hasAlert(e);
   const acts=(!shown?`<button class="btn s" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Aviso activado':'Avisarme'}</button><a class="btn s" href="${gcal(e)}" target="_blank" rel="noopener">Agregar al calendario</a>`:'')
     +(e.a?[e.a,e.b].map(t=>`<button class="btn s" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'Siguiendo':'Seguir'} a ${esc(t)}</button>`).join(''):'')
-    +`<button class="btn s" data-hidecomp="${esc(tkey(e))}">Ocultar ${esc(e.comp)}</button>`;
-  return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?'<span class="lv">EN VIVO</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span></span>${(!hide&&shown)?scorers(e):''}${argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}${tvBlock(e)}</summary>
-    <div class="dx">${esc(SPORTS[e.s][0])} · ${esc(e.comp)} · ${esc(e.stage)}${e.venue?' · '+esc(e.venue):''}${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}<div class="acts">${acts}</div></div></details>`;
+    +`<button class="btn s" data-sact="down" data-k="${esc(tkey(e))}">Mandar ${esc(e.comp)} al fondo</button>`;
+  return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?'<span class="lv">EN VIVO</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span></span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
+    <div class="dx">${(!hide&&shown)?scorers(e):''}${tvBlock(e)}${argOf(e).length&&sport!=='arg'?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(' · '))}</div>`:''}${esc(SPORTS[e.s][0])} · ${esc(e.comp)} · ${esc(e.stage)}${e.venue?' · '+esc(e.venue):''}${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}<div class="acts">${acts}</div></div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
 let openTab=null;
@@ -912,7 +930,7 @@ function renderDays(){
 let VIEW='agenda',TAB='fixture';
 const COMPKEYS=[];
 const compName=k=>k.split('|')[1];
-let SIDEEDIT=false;
+let SIDEEDIT=false;const SIDEOPEN=new Set();
 function renderSide(){
   COMPKEYS.length=0;COMPKEYS.push(...COMPS.map(tkey));
   const all=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i&&!P.hideSports.includes(k.split('|')[0]));
@@ -924,7 +942,7 @@ function renderSide(){
   if(pins.length)h+=`<div class="sdh pinh">★ Fijados</div>`+pins.map(k=>item(k,'pin',true)).join('');
   const sports=Object.keys(SPORTS).filter(s=>all.some(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k))).sort((a,b)=>sportIdx(a)-sportIdx(b)||0);
   sports.forEach((s,si)=>{const v=SPORTS[s];const g=all.filter(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k)).sort((x,y)=>relOf(x)-relOf(y));
-    const cl=(P.sideClosed||[]).includes(s);
+    const cl=!SIDEOPEN.has(s);
     h+=`<div class="sdr"><button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><span class="car">${cl?'▸':'▾'}</span><i class="dot" style="background:${v[1]}"></i>${esc(v[0])}</button><span class="sct"><button data-sact="smv" data-d="-1" data-k="${s}" title="Subir deporte" aria-label="Subir ${esc(v[0])}" ${si===0?'disabled':''}>▲</button><button data-sact="smv" data-d="1" data-k="${s}" title="Bajar deporte" aria-label="Bajar ${esc(v[0])}" ${si===sports.length-1?'disabled':''}>▼</button></span></div>`+(cl?'':g.map(k=>item(k,'')).join(''))});
   if(down.length)h+=`<div class="sdh pinh dnh">Al fondo</div>`+down.map(k=>item(k,'down',true)).join('');
   $('side').innerHTML=h;
@@ -959,6 +977,7 @@ function renderComp(k){
   const [s,c]=k.split('|');const sp=SPORTS[s];
   const views=(STV[k]||(STAND[k]?[{id:'tabla',label:STAND[k].rows?'Posiciones':'Cuadro',legacy:1}]:[])).slice();
   if(statSrc(k)){const ss=statSrc(k);if(ss.t==='rank')for(let i=views.length-1;i>=0;i--)if(/ranking/i.test(views[i].label))views.splice(i,1);views.push({id:'stats',label:ss.lbl||'Estadísticas'})}
+  if(TAB==='tabla'&&!views.some(v=>v.id==='tabla')&&views.length)TAB=views[0].id;
   if(TAB!=='fixture'&&!views.some(v=>v.id===TAB))TAB='fixture';
   const evs=EV.filter(e=>tkey(e)===k).sort(byTime);
   if(TAB==='fixture'&&!evs.length&&views.length)TAB=views[0].id;
@@ -988,10 +1007,7 @@ function render(){
     html='<div class="hz">'+[...slots].map(([h,g])=>`<div class="slot"><b>${esc(h)}</b><small>${g.length}</small></div>`+g.map(e=>row(e,true)).join('')).join('')
       +(allday.length?`<div class="slot"><b>Todo el día</b><small>${allday.length}</small></div>`+allday.map(e=>row(e,true)).join(''):'')+'</div>';
   }else if(P.order==='equipo'){
-    P.favs.forEach(t=>{const g=evs.filter(e=>e.a===t||e.b===t).sort(byTime);html+=group('team|'+t,STAR.replace('<svg','<svg width="12" height="12"')+' '+esc(t),null,g,'f',true,teamComp(t))});
-    const others=evs.filter(e=>!isFav(e));
-    if(!P.favs.length)html+='<div class="empty">Elegí tus equipos en Personalizar para ver sus partidos primero.</div>';
-    html+=byComp(others);
+    html=byComp(evs);
   }else{
     html=byComp(evs);
   }
@@ -1044,32 +1060,53 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ics]');i
 /* ---------- asistente ---------- */
 const ASKQ={};let ASKN=0;
 const NZ=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ').trim();
-const STOPW=new Set('cuando cuándo juega juegan jugar el la los las de del al a lo todo toda todos todas agregame agrega agregar sumame suma sumar segui seguir quiero mi mis calendario partido partidos proximo proxima proximos que qué hay hoy manana mañana donde dónde veo ver mirar puedo por en y con se va a vs contra the hace'.split(' '));
+const STOPW=new Set('cuando cuándo juega juegan jugar juego el la los las de del al a lo le les todo toda todos todas agregame agrega agregar agregalo sumame suma sumar segui seguir seguilo quiero quisiera mi mis me calendario partido partidos proximo proxima proximos proximas siguiente que hay hoy manana pasado donde veo ver mirar puedo por en y o con se va van vs contra the hace es son sera era fue esta estan un una unos unas cual cuales como cuanto hora horario dia fecha carrera carreras gp gran premio sesion sesiones clasificacion qualy pelea pelean evento eventos tabla posiciones posicion resultado resultados salio gano perdio empato le fue tv canal canales transmite transmision pasan pasa dan avisame aviso alerta recordame decime dime sabes info informacion sobre acerca este esta ese esa semana fin finde sabado domingo lunes martes miercoles jueves viernes noche tarde temprano ahora vivo directo ultimo ultima jugo corre corren juegan torneo liga copa ya futbol rugby tenis basquet basket padel deporte deportes'.split(' '));
+const ALIAS={pumas:['Argentina','t'],'los pumas':['Argentina','t'],seleccion:['Argentina','t'],scaloneta:['Argentina','t'],f1:['Fórmula 1','c'],formula:['Fórmula 1','c'],champions:['Champions League','c'],libertadores:['Copa Libertadores','c'],clausura:['Torneo Clausura','c'],nba:['NBA','c'],nfl:['NFL','c'],river:['River Plate','t'],boca:['Boca Juniors','t'],racing:['Racing Club','t'],cuervo:['San Lorenzo','t'],cuervos:['San Lorenzo','t']};
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function qTokens(q){return NZ(q).split(' ').filter(w=>w&&!STOPW.has(w)&&(w.length>1||/\d/.test(w)))}
+function candList(){const m=new Map();TEAMS.forEach(x=>m.set(x[0],{n:x[0],t:'t'}));COMPS.forEach(c=>{const k=tkey(c);const n=c.comp;if(!m.has('c:'+k))m.set('c:'+k,{n,t:'c',k})});return [...m.values()]}
+function scoreEnt(toks,n){const nt=NZ(n).split(' ').filter(Boolean);let sc=0,hit=0;toks.forEach(w=>{let b=0;nt.forEach(x=>{if(x===w)b=Math.max(b,3);else if(w.length>=4&&(x.startsWith(w)||w.startsWith(x)&&x.length>=4))b=Math.max(b,2);else if(w.length>=4&&lev(w,x)<=1)b=Math.max(b,2)});if(b){sc+=b;hit++}});return {sc,hit,cover:hit/Math.max(1,nt.length)}}
 function findEntity(q){
-  const qq=NZ(q).split(' ').filter(w=>w&&!STOPW.has(w)).join(' ');if(!qq)return null;
-  const cands=TEAMS.map(x=>[x[0],'t']).concat(COMPS.map(c=>[c.comp,'c',tkey(c)]));
-  let best=null,bs=0;
-  cands.forEach(([n,t,k])=>{const nn=NZ(n);let sc=0;if(nn===qq)sc=100;else if(nn.startsWith(qq+' ')||nn.endsWith(' '+qq))sc=80;else if((' '+nn+' ').includes(' '+qq+' '))sc=70;else if(nn.includes(qq)&&qq.length>=4)sc=50;else if(qq.includes(nn)&&nn.length>=4)sc=45;if(sc>bs||(sc===bs&&best&&n.length<best.n.length)){bs=sc;best={n,t,k}}});
-  return bs?best:{miss:qq};
+  const z=NZ(q);for(const a in ALIAS){if((' '+z+' ').includes(' '+a+' ')){const [n,t]=ALIAS[a];const c=t==='c'?COMPS.find(x=>x.comp===n):null;if(t==='t'&&TEAMS.some(x=>x[0]===n))return {n,t};if(c)return {n,t:'c',k:tkey(c)}}}
+  const toks=qTokens(q);if(!toks.length)return null;
+  let best=null,bs=0,alts=[];
+  candList().forEach(c=>{const r=scoreEnt(toks,c.n);if(!r.sc)return;const v=r.sc+r.cover+(P.favs.includes(c.n)?.5:0)+(c.t==='c'?.2:0);alts.push([v,c]);if(v>bs){bs=v;best=c}});
+  if(!best||bs<2)return {miss:toks.join(' '),alts:alts.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1].n)};
+  return best;
 }
+const WD=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+function dayFrom(z){if(/pasado manana/.test(z))return [_shift(TODAY,2)];if(/manana/.test(z))return [_shift(TODAY,1)];if(/\bhoy\b|ahora|esta noche/.test(z))return [TODAY];if(/fin de semana|finde/.test(z)){return DAYS.filter(k=>k>=TODAY&&[0,6].includes(new Date(k+'T12:00:00Z').getUTCDay()))}
+  for(let i=0;i<7;i++)if(new RegExp('\\b'+WD[i]+'\\b').test(z)){const k=DAYS.find(d=>d>=TODAY&&new Date(d+'T12:00:00Z').getUTCDay()===i);return k?[k]:[]}return null}
+const SPW={futbol:/futbol|soccer/,rugby:/rugby/,tenis:/tenis|atp|wta/,f1:/\bf1\b|formula/,basquet:/basquet|basket|nba/,nfl:/\bnfl\b|americano/,padel:/padel/};
+function sportFrom(z){for(const k in SPW)if(SPW[k].test(z)&&SPORTS[k])return k;return null}
 function evsFor(ent){if(ent.t==='c')return EV.filter(e=>tkey(e)===ent.k);const n=ent.n;return EV.filter(e=>e.a===n||e.b===n||argOf(e).includes(n)||(e.s==='f1'&&F1D.has(n)))}
 function evLine(e){const t=tvFor(e);const lv=e.st==='live';return `<li><b>${esc(lv?'EN VIVO':dshort(e.t)+' '+(e.allday?'':hm(e.t)))}</b> ${esc(evTitle(e))} <small>${esc(e.comp)}${t&&t.v?' · TV: '+esc(t.v[0]):''}</small> <a href="#" data-goev="${EV.indexOf(e)}">ver</a></li>`}
 function answer(q){
-  const z=NZ(q);
-  if(/argentin/.test(z)){const l=EV.filter(e=>keyOf(e.t)===(/manana/.test(z)?_shift(TODAY,1):TODAY)&&argOf(e).length).sort(byTime);return l.length?`<p>${l.length} partidos con argentinos ${/manana/.test(z)?'mañana':'hoy'}:</p><ul>${l.slice(0,12).map(e=>evLine(e).replace('</small>',' · '+esc(argOf(e).slice(0,3).join(', '))+'</small>')).join('')}</ul>`:'<p>No encontré argentinos jugando ese día en lo que cubre Butaca.</p>'}
-  if(/^(que|qué) hay|hoy$/.test(z)&&!findEntity(q)?.n){const l=EV.filter(e=>keyOf(e.t)===TODAY);return `<p>Hoy hay ${l.length} eventos. Los tenés en la agenda.</p>`}
+  const z=NZ(q);const days=dayFrom(z),spf=sportFrom(z);
+  if(/argentin/.test(z)){const ks=days||[TODAY];const l=EV.filter(e=>ks.includes(keyOf(e.t))&&argOf(e).length&&(!spf||e.s===spf)).sort(byTime);return l.length?`<p>${l.length} con argentinos ${ks.length===1&&ks[0]===TODAY?'hoy':ks.map(k=>dshort(k+'T12:00:00Z')).join(', ')}:</p><ul>${l.slice(0,15).map(e=>evLine(e).replace('</small>',' · '+esc(argOf(e).slice(0,3).join(', '))+'</small>')).join('')}</ul>`:'<p>No encontré argentinos jugando ese día en lo que cubre Butaca.</p>'}
   const ent=findEntity(q);
-  if(!ent||ent.miss)return `<p>No encontré “${esc(ent?ent.miss:q)}” entre los equipos, jugadores y torneos que cubre Butaca.</p>`;
-  const all=evsFor(ent);const up=all.filter(e=>e.st!=='fin'&&keyOf(e.t)>=TODAY).sort(byTime);const last=all.filter(e=>e.st==='fin').sort(byTime).slice(-1)[0];
-  const add=/agreg|sum|segu|calendario|avis/.test(z);let h='';
-  if(add&&ent.t==='t'){if(!P.favs.includes(ent.n)){P.favs.push(ent.n);save();render()}h+=`<p>Listo: ahora seguís a <b>${esc(ent.n)}</b>. Va primero en la agenda y en Mi calendario.</p>`;
-    if(up.length){const id='q'+(++ASKN);ASKQ[id]=up.filter(e=>!e.allday);h+=`<p><button class="btn s" data-ics="${id}" data-icsname="Butaca - ${esc(ent.n)}">Agregar ${ASKQ[id].length} a mi calendario (.ics)</button></p>`}}
-  if(up.length){h+=`<p>${add?'Próximos':'Próximos de'} <b>${esc(ent.n)}</b>:</p><ul>${up.slice(0,6).map(evLine).join('')}</ul>`}
-  else h+=`<p>No hay ${ent.t==='c'?'partidos':'partidos de '+esc(ent.n)} confirmados hasta el ${esc(dshort(DAYS[DAYS.length-1]+'T12:00:00Z'))}.</p>`;
-  if(last&&last.a&&last.sa!=null&&!P.noSpoil)h+=`<p class="hint">Último: ${esc(evTitle(last))} ${esc(String(last.sa??''))}-${esc(String(last.sb??''))} (${esc(dshort(last.t))}).</p>`;
+  if((!ent||ent.miss)&&(days||spf)){const ks=days||DAYS.filter(k=>k>=TODAY);const l=EV.filter(e=>ks.includes(keyOf(e.t))&&(!spf||e.s===spf)&&!P.hideSports.includes(e.s)).sort((a,b)=>relOf(tkey(a))-relOf(tkey(b))||byTime(a,b));
+    if(!l.length)return `<p>No hay ${spf?esc(SPORTS[spf][0].toLowerCase())+' ':''}eventos ${days?'ese día':'en los próximos días'}.</p>`;
+    const g=new Map();l.forEach(e=>{const k=e.comp;if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+    return `<p>${l.length} ${spf?esc(SPORTS[spf][0])+' · ':''}${days&&days.length===1?(days[0]===TODAY?'hoy':esc(dlabel(days[0]))):'en esos días'}:</p>`+[...g].slice(0,8).map(([c,es])=>`<p class="hint"><b>${esc(c)}</b></p><ul>${es.slice(0,6).map(evLine).join('')}</ul>`).join('')}
+  if(!ent||ent.miss){const al=ent&&ent.alts&&ent.alts.length?`<p>¿Quisiste decir ${ent.alts.map(n=>`<button class="aq" data-q="cuándo juega ${esc(n)}">${esc(n)}</button>`).join(' ')}?</p>`:'';return `<p>No encontré “${esc(ent?ent.miss:q)}” en lo que cubre Butaca (equipos, jugadores, pilotos y torneos).</p>${al}`}
+  let all=evsFor(ent);
+  if(/carrera/.test(z)&&all.some(e=>e.s==='f1'))all=all.filter(e=>e.s!=='f1'||/carrera/i.test((e.one||'')+' '+(e.stage||'')));
+  else if(/clasificacion|qualy/.test(z))all=all.filter(e=>e.s!=='f1'||/clasific/i.test((e.one||'')+' '+(e.stage||'')));
+  if(days)all=all.filter(e=>days.includes(keyOf(e.t)));
+  const up=all.filter(e=>e.st!=='fin'&&keyOf(e.t)>=TODAY).sort(byTime);const past=all.filter(e=>e.st==='fin').sort(byTime);const last=past.slice(-1)[0];
+  const who=`<b>${esc(ent.n)}</b>`;let h='';
+  const add=/agreg|sum[ae]|segui|calendario|avis|recorda/.test(z),wantLast=/ultim|resultado|salio|gano|perdio|empato|como (le )?fue|como (salio|termino)/.test(z),wantTv=/donde|canal|tv|transmit|pasan|ver /.test(z),wantTable=/tabla|posicion|puesto|como va/.test(z),wantNext=/proxim|siguiente|cuando|hora/.test(z);
+  if(add&&ent.t==='t'){if(!P.favs.includes(ent.n)){P.favs.push(ent.n);save();render()}h+=`<p>Listo: ahora seguís a ${who}. Aparece en Mi calendario y primero en la agenda.</p>`;const qq=up.filter(e=>!e.allday);if(qq.length){const id='q'+(++ASKN);ASKQ[id]=qq;h+=`<p><button class="btn s" data-ics="${id}" data-icsname="Butaca - ${esc(ent.n)}">Agregar ${qq.length} a mi calendario (.ics)</button></p>`}}
+  if(wantLast&&!wantNext){if(!last)return h+`<p>No tengo resultados recientes de ${who}.</p>`;if(P.noSpoil)return h+`<p>Tenés activado “sin spoilers”. <a href="#" data-goev="${EV.indexOf(last)}">Ver el partido</a></p>`;return h+`<p>Último de ${who}: ${esc(evTitle(last))}${last.sa!=null?` <b>${esc(String(last.sa))}-${esc(String(last.sb))}</b>`:last.res?' · '+esc(last.res):''} (${esc(dshort(last.t))}, ${esc(last.comp)}).</p>`}
+  if(wantTable){const k=ent.t==='c'?ent.k:(all[0]&&tkey(all[0]));if(k)return h+`<p>La tabla de ${esc(k.split('|')[1])} está en el torneo: <a href="#" data-gocomp="${esc(k)}">abrir posiciones</a>.</p>`}
+  if(!up.length){const lb=ent.t==='t'&&(TEAMS.find(x=>x[0]===ent.n)||[])[1];if(lb&&!EV.some(e=>e.a===ent.n||e.b===ent.n))h+=`<p>${who}: ${esc(lb.replace(' · ',' · juega en '))}.</p>`;h+=`<p>No hay ${ent.t==='c'?'partidos':'nada de '+who} confirmado ${days?'ese día':'hasta el '+esc(dshort(DAYS[DAYS.length-1]+'T12:00:00Z'))}.</p>`;if(last&&!P.noSpoil&&last.sa!=null)h+=`<p class="hint">Último: ${esc(evTitle(last))} ${esc(String(last.sa))}-${esc(String(last.sb))} (${esc(dshort(last.t))}).</p>`;return h}
+  if(wantNext&&!add||wantTv){const e=up[0];const t=tvFor(e);h+=`<p>${e.st==='live'?'Está <b>en vivo</b> ahora':'El próximo de '+who+' es el <b>'+esc(dlabel(keyOf(e.t)))+(e.allday?'':' a las '+esc(hm(e.t)))+'</b>'}: ${esc(evTitle(e))} (${esc(e.comp)}).</p><p>${t&&t.v?'Lo ves en '+chHTML(t.v[0])+(t.v[1]&&t.v[1]!=='A confirmar'?'. Repetición: '+chHTML(t.v[1]):''):'TV a confirmar'}. <a href="#" data-goev="${EV.indexOf(e)}">ver</a></p>`;if(up.length>1)h+=`<p class="hint">Después:</p><ul>${up.slice(1,4).map(evLine).join('')}</ul>`}
+  else h+=`<p>Próximos de ${who}:</p><ul>${up.slice(0,6).map(evLine).join('')}</ul>`;
   if(!add&&ent.t==='t'&&!P.favs.includes(ent.n))h+=`<p><button class="btn s aq" data-q="Agregame todo lo de ${esc(ent.n)}">Seguir a ${esc(ent.n)}</button></p>`;
   return h;
 }
+document.addEventListener('click',ev=>{const g=ev.target.closest('[data-gocomp]');if(g){ev.preventDefault();VIEW=g.dataset.gocomp;TAB='tabla';askOpen(false);render();window.scrollTo(0,0)}});
 function askOpen(o){$('askp').hidden=!o;$('ask').classList.toggle('open',!!o);if(o)setTimeout(()=>$('aski').focus(),30)}
 $('ask').addEventListener('click',()=>askOpen($('askp').hidden));$('askx').addEventListener('click',()=>askOpen(false));
 function ask(q){if(!q.trim())return;$('asko').insertAdjacentHTML('beforeend',`<div class="qa"><p class="qq">${esc(q)}</p>${answer(q)}</div>`);$('asko').scrollTop=1e9;$('aski').value=''}
@@ -1136,7 +1173,7 @@ document.addEventListener('click',e=>{
   const ey=e.target.closest('[data-eye]');if(ey){const k=ey.dataset.eye,sp=k.split('|')[0];if(P.hideSports.includes(sp)){P.hideSports=P.hideSports.filter(x=>x!==sp);P.hideComps=P.hideComps.concat(COMPS.map(tkey).filter(x=>x.startsWith(sp+'|')&&x!==k))}else P.hideComps=P.hideComps.includes(k)?P.hideComps.filter(x=>x!==k):P.hideComps.concat(k);save();render();renderSide();return}
   const mv=e.target.closest('[data-mv]');if(mv){const ks=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i).sort((x,y)=>relOf(x)-relOf(y));const i=ks.indexOf(mv.dataset.mv),j=i+(+mv.dataset.d);if(j>=0&&j<ks.length){[ks[i],ks[j]]=[ks[j],ks[i]];P.relOrder=ks;save();render();renderSettings();if(SIDEEDIT)renderSide();const nb=document.querySelector(`[data-mv="${CSS.escape(mv.dataset.mv)}"][data-d="${mv.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus()}return}
   if(e.target.closest('#ordreset')){P.relOrder=[];save();render();renderSettings();toast('Orden sugerido restablecido');return}
-  const sg=e.target.closest('[data-sidetog]');if(sg){const k=sg.dataset.sidetog;P.sideClosed=(P.sideClosed||[]).includes(k)?P.sideClosed.filter(x=>x!==k):(P.sideClosed||[]).concat(k);save();renderSide();return}
+  const sg=e.target.closest('[data-sidetog]');if(sg){const k=sg.dataset.sidetog;SIDEOPEN.has(k)?SIDEOPEN.delete(k):SIDEOPEN.add(k);renderSide();return}
   const ge=e.target.closest('[data-goev]');if(ge){e.preventDefault();const ev=EV[+ge.dataset.goev];if(ev){VIEW='agenda';DAY=keyOf(ev.t);P.collapsed=P.collapsed.filter(x=>x!==tkey(ev)&&x!==ev.s);P.hideComps=P.hideComps.filter(x=>x!==tkey(ev));closeSide();render();setTimeout(()=>{const el=document.getElementById('ev'+ge.dataset.goev);if(el){el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}},60)}return}
   const go=e.target.closest('[data-go]');if(go){VIEW=go.dataset.go;TAB='fixture';closeSide();render();window.scrollTo(0,0);return}
   const tv=e.target.closest('[data-tabv]');if(tv&&!tv.disabled){TAB=tv.dataset.tabv;render();return}

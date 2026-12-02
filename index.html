@@ -362,7 +362,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .stc td.tm span{display:flex;flex-direction:column;line-height:1.15}
 .stc td.tm small{color:var(--mut);font-size:11px}
 .stc td.tm{display:flex;align-items:center;gap:6px}
-.askp{position:fixed;right:16px;top:64px;width:min(420px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 12px 40px #0003;z-index:60}
+.askp{position:fixed;right:16px;bottom:88px;width:min(420px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 12px 40px #0003;z-index:60}
 .askp[hidden]{display:none}
 .askh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line,#ddd)}
 .askh .ib{color:inherit;font-size:18px}
@@ -377,6 +377,27 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .tvv .ch img{vertical-align:-2px;margin-right:3px}.tvv .ch{display:inline}
 .livebox .gh{position:static;padding-top:6px}
 .side{overflow-x:hidden}
+.nvr{display:flex;align-items:center;position:relative}
+.nvr .nv{flex:1;min-width:0;display:flex;align-items:center}
+.nvt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sct{display:none;gap:1px;position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--bg);border-radius:6px;padding:1px 2px;box-shadow:0 0 0 1px var(--line)}
+.nvr:hover .sct,.sdr:hover .sct,.nvr:focus-within .sct,.sdr:focus-within .sct{display:flex}
+@media (hover:none){.sct{display:flex;position:static;transform:none;box-shadow:none;background:none}}
+.sct button{border:0;background:none;color:var(--ink);font-size:12px;width:24px;height:24px;border-radius:5px;cursor:pointer;padding:0}
+.sct button:hover{background:var(--line);color:var(--ink)}
+.sct button[aria-pressed=true]{color:#d99a00;font-size:12px}
+.sct button[disabled]{opacity:.25;cursor:default}
+.sdr{display:flex;align-items:center;position:relative}.sdr .sdh{flex:1;justify-content:flex-start;text-align:left}
+.pinh{color:#b37a00;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:12px 12px 4px}
+.dnh{color:var(--mut)}
+.nvr.dn .nv{opacity:.55}
+.sehint{font-size:11px;color:var(--mut);margin:2px 12px 6px;line-height:1.3}
+.llf{width:16px;height:16px;margin-right:5px;flex:none;vertical-align:-3px}
+.fab{position:fixed;right:18px;bottom:18px;z-index:61;display:flex;align-items:center;gap:8px;height:56px;min-width:56px;padding:0 16px;border-radius:28px;border:0;background:#ffb000;color:#0f1115;font:700 14px/1 Inter,system-ui,sans-serif;box-shadow:0 8px 24px #0004;cursor:pointer}
+.fab:hover{filter:brightness(1.05)}
+.fab.open .fabt{display:none}.fab.open{padding:0;width:56px;justify-content:center}
+@media (max-width:640px){.fabt{display:none}.fab{padding:0;width:56px;justify-content:center}}
+.sdr .sdh .car{margin:0;width:10px}
 </style>
 </head>
 <body>
@@ -385,14 +406,14 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
     <button class="ib mb" id="menu" aria-label="Ver torneos" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <button class="brand" data-go="agenda" aria-label="Butaca, ir a la agenda"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ffb000"/><path d="M9 8.5h14a2 2 0 0 1 2 2V17H7v-6.5a2 2 0 0 1 2-2z" fill="#0f1115"/><rect x="5.5" y="17" width="21" height="4" rx="1.6" fill="#0f1115"/><rect x="8.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/><rect x="20.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/></svg><span>butaca</span></button>
     <div class="ht"><h1 id="htitle"></h1><p class="sub1" id="hsub"></p></div>
-    <button class="ib" id="ask" aria-label="Preguntarle a Butaca" title="Preguntale a Butaca"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="ibl">Preguntar</span></button>
     <button class="ib" id="spoil" aria-pressed="false" aria-label="Modo sin spoilers" title="Sin spoilers: oculta los resultados"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg><span class="ibl">Sin spoilers</span></button>
     <button class="ib acct" id="acct" aria-label="Ingresar con Google"></button>
     <button class="ib" id="open" aria-haspopup="dialog" aria-label="Personalizar" title="Personalizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="ibl">Personalizar</span></button>
   </div>
 </header>
 <div class="sov" id="sov"></div>
-<div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>Preguntale a Butaca</b><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p class="hint">Probá: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq">¿Dónde veo a Messi?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
+<button class="fab" id="ask" aria-label="Preguntale a la IA"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">¿Dudas? Preguntale a la IA</span></button>
+<div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>Preguntale a la IA de Butaca</b><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p class="hint">Probá: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq">¿Dónde veo a Messi?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
 <div class="lay">
   <nav class="side" id="side" aria-label="Torneos"></nav>
   <div class="cont">
@@ -657,15 +678,16 @@ const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const DEF={country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],sideClosed:[],noSpoil:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
+const DEF={country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
 const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
-try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}
+try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();
 {const _t=new Date();const _d=_t.getFullYear()+'-'+(_t.getMonth()+1)+'-'+_t.getDate();if(P.colDay!==_d){P.collapsed=[];P.colDay=_d}}
 P.country='AR';
+function migrateP(){if(P.hideComps&&P.hideComps.length){P.down=(P.down||[]).concat(P.hideComps.filter(k=>!(P.down||[]).includes(k)));P.hideComps=[]}}
 const save=()=>{try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};if(window.btOnSave)window.btOnSave(P)};
 window.btGetPrefs=()=>P;
-window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.collapsed};Object.assign(P,o,keep);try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};render();renderSettings()};
+window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.collapsed};Object.assign(P,o,keep);migrateP();try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};render();renderSettings()};
 window.btAuthUI=u=>{const b=document.getElementById('acct');if(b){b.innerHTML=u?(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((u.displayName||u.email||'?')[0]))+'<span class="ibl">Mi cuenta</span>':`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="ibl">Ingresar</span>`;b.setAttribute('aria-label',u?'Mi cuenta':'Ingresar con Google')}
   const a=document.getElementById('acctbox');if(a)a.innerHTML=u?`<p class="hint" style="margin:0 0 8px">Sesión iniciada como <b>${esc(u.email||u.displayName||'')}</b>. Tus equipos, avisos y orden se guardan en tu cuenta.</p><button class="btn g" id="logout">Cerrar sesión</button>`:`<p class="hint" style="margin:0 0 8px">Entrá con Google para guardar tus equipos, avisos y orden y verlos en cualquier dispositivo.</p><button class="gbtn" id="login"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>`};
 const cname=()=>COUNTRIES.find(c=>c[0]===P.country)[1];
@@ -681,8 +703,10 @@ const F1D=new Set(['Franco Colapinto']);
 const isFav=e=>!!(P.favs.length&&((e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)))||(e.s==='f1'&&P.favs.some(n=>F1D.has(n)))||argOf(e).some(n=>P.favs.includes(n))));
 const tkey=e=>e.s+'|'+e.comp;
 
-const REL=['futbol|Torneo Clausura','futbol|Copa Libertadores','futbol|Copa Sudamericana','rugby|Nations Championship','futbol|Champions League','f1|Fórmula 1','futbol|Premier League','futbol|LaLiga','tenis|Copa Davis','tenis|Grand Slams','rugby|Circuito Seven','rugby|URBA Top 14','futbol|Serie A','futbol|Brasileirão','futbol|Bundesliga','futbol|Ligue 1','basquet|NBA','tenis|ATP','tenis|WTA','padel|Premier Padel','futbol|MLS','futbol|Liga MX','nfl|NFL','rugby|Súper Rugby Américas','rugby|Premiership','rugby|Top 14 Francia','rugby|Champions Cup','rugby|Super Rugby Pacific','rugby|Seis Naciones','rugby|Rugby Championship'];
-const relOf=k=>{const L=(P.relOrder&&P.relOrder.length)?P.relOrder:REL;const i=L.indexOf(k);return i<0?(L===REL?99:200+REL.indexOf(k)):i};
+const REL=['futbol|Torneo Clausura','futbol|Copa Libertadores','futbol|Copa Sudamericana','rugby|Nations Championship','futbol|Champions League','f1|Fórmula 1','futbol|Premier League','futbol|LaLiga','tenis|Copa Davis','tenis|Grand Slams','rugby|Circuito Seven','rugby|URBA Top 14','futbol|Serie A','futbol|Brasileirão','futbol|Bundesliga','futbol|Ligue 1','basquet|NBA','tenis|ATP','tenis|WTA','padel|Premier Padel','futbol|MLS','futbol|Liga MX','nfl|NFL','rugby|Súper Rugby Américas','rugby|Premiership','rugby|Top 14 Francia','rugby|Champions Cup','rugby|United Rugby Championship','rugby|Super Rugby Pacific','rugby|Seis Naciones','rugby|Rugby Championship'];
+const relBase=k=>{const L=(P.relOrder&&P.relOrder.length)?P.relOrder:REL;const i=L.indexOf(k);return i<0?(L===REL?99:200+REL.indexOf(k)):i};
+const sportIdx=s=>{const so=(P.sportOrder&&P.sportOrder.length)?P.sportOrder:[];const i=so.indexOf(s);if(i>=0)return i;const ks=Object.keys(SPORTS);return 50+ks.indexOf(s)};
+const relOf=k=>{if(!k)return 1e6;const pi=(P.pins||[]).indexOf(k);if(pi>=0)return pi;const di=(P.down||[]).indexOf(k);if(di>=0)return 100000+di;const so=P.sportOrder&&P.sportOrder.length;return 1000+(so?sportIdx(k.split('|')[0])*1000:0)+relBase(k)};
 function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
 function byComp(evs){
   const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
@@ -767,7 +791,7 @@ const RUGL={'8005':'Top 14 Francia','8007':'Premiership','8329':'Champions Cup',
 function fromRugbyAll(j){return (j.events||[]).map(ev=>{const m=(ev.uid||'').match(/l:(\d+)/);const comp=m&&RUGL[m[1]];if(!comp)return null;const e=fromESPN(ev,{s:'rugby',comp,tier:3});e.id='er'+ev.id;return e}).filter(Boolean)}
 async function loadRugbyESPN(){
   const Y=+TODAY.slice(0,4)+(+TODAY.slice(5,7)>=8?1:0);
-  const defs=[['Top 14 Francia',270559,[[1,2,'z1','Semifinales directas'],[3,6,'z2','Repechaje'],[14,14,'z4','Descenso']]],['Premiership',267979,[[1,4,'z1','Semifinales']]],['Champions Cup',271937,[[1,4,'z1','Clasifica a octavos']]],['Super Rugby Pacific',242041,[[1,6,'z1','Cuartos de final']]]];
+  const defs=[['Top 14 Francia',270559,[[1,2,'z1','Semifinales directas'],[3,6,'z2','Repechaje'],[14,14,'z4','Descenso']]],['Premiership',267979,[[1,4,'z1','Semifinales']]],['Champions Cup',271937,[[1,4,'z1','Clasifica a octavos']]],['Super Rugby Pacific',242041,[[1,6,'z1','Cuartos de final']]],['United Rugby Championship',270557,[[1,8,'z1','Cuartos de final']]]];
   await Promise.all(defs.map(([comp,id,Z])=>{const url=`https://site.api.espn.com/apis/v2/sports/rugby/${id}/standings`+(comp==='Super Rugby Pacific'?'':`?season=${Y}`);return getJSON(url).then(j=>{
     const ch=j.children||[];if(!ch.length||!ch.some(c=>(c.standings.entries||[]).length))return;
     const st=(x,n)=>{const v=(x.stats||[]).find(t=>t.name===n);return v?+v.value:0};
@@ -791,8 +815,18 @@ function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').re
 const F1L=[[/mercedes/i,'mercedes'],[/ferrari/i,'ferrari'],[/mclaren/i,'mclaren'],[/red ?bull/i,'redbullracing'],[/williams/i,'williams'],[/alpine/i,'alpine'],[/aston/i,'astonmartin'],[/haas/i,'haasf1team'],[/racing bulls|^rb\b|visa/i,'racingbulls'],[/audi|sauber/i,'audi'],[/cadillac/i,'cadillac']];
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
 const LLOGO=(()=>{try{return JSON.parse(localStorage.getItem('bt-llogos')||'{}')}catch(e){return {}}})();
-const FAVL={'rugby|Top 14 Francia':'top14.lnr.fr','rugby|Premiership':'premiershiprugby.com','rugby|Champions Cup':'epcrugby.com','rugby|Super Rugby Pacific':'super.rugby','rugby|URBA Top 14':'urba.org.ar','rugby|URBA Playoffs':'urba.org.ar','rugby|Súper Rugby Américas':'superrugbyamericas.com','rugby|Seis Naciones':'sixnationsrugby.com','rugby|Nations Championship':'world.rugby','rugby|Circuito Seven':'svns.com','padel|Premier Padel':'premierpadel.com','tenis|Copa Davis':'daviscup.com'};
-function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+const FAVL={'rugby|Top 14 Francia':'top14.lnr.fr','rugby|Premiership':'premiershiprugby.com','rugby|Champions Cup':'epcrugby.com','rugby|United Rugby Championship':'unitedrugby.com','rugby|Rugby Championship':'sanzaarrugby.com','rugby|Test matches':'world.rugby','rugby|Super Rugby Pacific':'super.rugby','rugby|URBA Top 14':'urba.org.ar','rugby|URBA Playoffs':'urba.org.ar','rugby|Súper Rugby Américas':'superrugbyamericas.com','rugby|Seis Naciones':'sixnationsrugby.com','rugby|Nations Championship':'world.rugby','rugby|Circuito Seven':'svns.com','padel|Premier Padel':'premierpadel.com','tenis|Copa Davis':'daviscup.com'};
+const SICO={
+ rugby:'<ellipse cx="12" cy="12" rx="10" ry="6.2" transform="rotate(-35 12 12)" fill="currentColor"/><path d="M8.6 15.4l6.8-6.8M10.2 11.6l2.2 2.2M11.8 10l2.2 2.2" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
+ futbol:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7.2l3.3 2.4-1.3 3.9H10l-1.3-3.9z" fill="#fff"/>',
+ tenis:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M5 6c3 3 3 9 0 12M19 6c-3 3-3 9 0 12" stroke="#fff" stroke-width="1.5" fill="none"/>',
+ f1:'<rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M6 6h3v3H6zM12 6h3v3h-3zM9 9h3v3H9zM15 9h3v3h-3zM6 12h3v3H6zM12 12h3v3h-3zM9 15h3v3H9zM15 15h3v3h-3z" fill="#fff"/>',
+ basquet:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14" stroke="#fff" stroke-width="1.2" fill="none"/>',
+ nfl:'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)" fill="currentColor"/><path d="M9 15l6-6M10.5 11.5l2 2M12 10l2 2" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>',
+ padel:'<ellipse cx="11" cy="9" rx="7" ry="7.5" fill="currentColor"/><rect x="9.6" y="15" width="2.8" height="7" rx="1.2" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="#fff"/><circle cx="12" cy="7" r="1" fill="#fff"/><circle cx="13.5" cy="10.5" r="1" fill="#fff"/><circle cx="9.5" cy="11" r="1" fill="#fff"/>'};
+function sico(sp){const c=(SPORTS[sp]||['','#888'])[1];return `<svg class="ll llf" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${SICO[sp]||SICO.futbol}</svg>`}
+window.sico=sico;
+function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');const sp=String(k).split('|')[0];return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML=sico('${sp}')">`:sico(sp)}
 function tvBlock(e){
   const t=tvFor(e);
   if(!t)return `<span class="tvb gen"><span><i>TV</i>A confirmar</span></span>`;
@@ -880,15 +914,33 @@ const COMPKEYS=[];
 const compName=k=>k.split('|')[1];
 let SIDEEDIT=false;
 function renderSide(){
-  const ks=COMPS.map(tkey).filter(k=>!P.hideComps.includes(k)&&!P.hideSports.includes(k.split('|')[0]));
   COMPKEYS.length=0;COMPKEYS.push(...COMPS.map(tkey));
-  if(SIDEEDIT){const all=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i).sort((x,y)=>relOf(x)-relOf(y));
-    $('side').innerHTML=`<div class="sedh"><b>Editar menú</b><button class="btn s" data-sideedit="0">Listo</button></div><p class="sehint">Tocá el ojo para mostrar u ocultar. Usá las flechas para ordenar.</p>`+all.map((k,i)=>{const [sp,c]=k.split('|');const off=P.hideComps.includes(k)||P.hideSports.includes(sp);return `<div class="serow${off?' off':''}"><button class="eye" data-eye="${esc(k)}" aria-pressed="${!off}" aria-label="${off?'Mostrar':'Ocultar'} ${esc(c)}">${off?'':'✓'}</button><i class="dot" style="background:${SPORTS[sp]?SPORTS[sp][1]:'#999'}"></i><span>${esc(c)}</span><button class="ob" data-mv="${esc(k)}" data-d="-1" ${i===0?'disabled':''} aria-label="Subir ${esc(c)}">↑</button><button class="ob" data-mv="${esc(k)}" data-d="1" ${i===all.length-1?'disabled':''} aria-label="Bajar ${esc(c)}">↓</button></div>`}).join('');return}
-  let h=`<div class="sedh"><button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda</button><button class="sedit" data-sideedit="1" aria-label="Editar menú" title="Elegí y ordená tus torneos">Editar</button></div><button class="nv mic" data-go="mical" aria-current="${VIEW==='mical'}">★ Mi calendario${P.favs.length?` <small>${P.favs.length}</small>`:''}</button>`;
-  Object.entries(SPORTS).sort((a,b)=>relOf(ks.filter(k=>k.startsWith(a[0]+'|')).sort((x,y)=>relOf(x)-relOf(y))[0])-relOf(ks.filter(k=>k.startsWith(b[0]+'|')).sort((x,y)=>relOf(x)-relOf(y))[0])).forEach(([s,v])=>{const g=ks.filter(k=>k.split('|')[0]===s).sort((x,y)=>relOf(x)-relOf(y));if(!g.length)return;
-    const cl=(P.sideClosed||[]).includes(s);h+=`<button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><i class="dot" style="background:${v[1]}"></i>${esc(v[0])}<span class="car">${cl?'▸':'▾'}</span></button>`+(cl?'':g.map(k=>`<button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}${esc(compName(k)===v[0]?'Temporada':compName(k))}</button>`).join(''))});
+  const all=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i&&!P.hideSports.includes(k.split('|')[0]));
+  const pins=(P.pins||[]).filter(k=>all.includes(k)),down=(P.down||[]).filter(k=>all.includes(k));
+  const nm=k=>{const [sp,c]=k.split('|');return c===(SPORTS[sp]||[])[0]?'Temporada':c};
+  const ctl=(k,mode)=>`<span class="sct">${mode==='down'?`<button data-sact="up1" data-k="${esc(k)}" title="Volver a la lista" aria-label="Volver ${esc(nm(k))} a la lista">＋</button>`:`<button data-sact="pin" data-k="${esc(k)}" aria-pressed="${mode==='pin'}" title="${mode==='pin'?'Quitar de Fijados':'Fijar arriba'}" aria-label="Fijar ${esc(nm(k))}">${mode==='pin'?'★':'☆'}</button><button data-sact="mv" data-d="-1" data-k="${esc(k)}" title="Subir" aria-label="Subir ${esc(nm(k))}">▲</button><button data-sact="mv" data-d="1" data-k="${esc(k)}" title="Bajar" aria-label="Bajar ${esc(nm(k))}">▼</button><button data-sact="down" data-k="${esc(k)}" title="Mandar al fondo" aria-label="Mandar ${esc(nm(k))} al fondo">−</button>`}</span>`;
+  const item=(k,mode,full)=>{const [sp]=k.split('|');return `<div class="nvr${mode==='down'?' dn':''}"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(full?(nm(k)==='Temporada'?SPORTS[sp][0]:nm(k)):nm(k))}</span></button>${ctl(k,mode)}</div>`};
+  let h=`<button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda</button><button class="nv mic" data-go="mical" aria-current="${VIEW==='mical'}">★ Mi calendario${P.favs.length?` <small>${P.favs.length}</small>`:''}</button><p class="sehint">Ordená con ▲▼, fijá arriba con ☆ y mandá al fondo con −.</p>`;
+  if(pins.length)h+=`<div class="sdh pinh">★ Fijados</div>`+pins.map(k=>item(k,'pin',true)).join('');
+  const sports=Object.keys(SPORTS).filter(s=>all.some(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k))).sort((a,b)=>sportIdx(a)-sportIdx(b)||0);
+  sports.forEach((s,si)=>{const v=SPORTS[s];const g=all.filter(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k)).sort((x,y)=>relOf(x)-relOf(y));
+    const cl=(P.sideClosed||[]).includes(s);
+    h+=`<div class="sdr"><button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><span class="car">${cl?'▸':'▾'}</span><i class="dot" style="background:${v[1]}"></i>${esc(v[0])}</button><span class="sct"><button data-sact="smv" data-d="-1" data-k="${s}" title="Subir deporte" aria-label="Subir ${esc(v[0])}" ${si===0?'disabled':''}>▲</button><button data-sact="smv" data-d="1" data-k="${s}" title="Bajar deporte" aria-label="Bajar ${esc(v[0])}" ${si===sports.length-1?'disabled':''}>▼</button></span></div>`+(cl?'':g.map(k=>item(k,'')).join(''))});
+  if(down.length)h+=`<div class="sdh pinh dnh">Al fondo</div>`+down.map(k=>item(k,'down',true)).join('');
   $('side').innerHTML=h;
 }
+function sideAct(b){
+  const a=b.dataset.sact,k=b.dataset.k;P.pins=P.pins||[];P.down=P.down||[];
+  if(a==='pin'){if(P.pins.includes(k))P.pins=P.pins.filter(x=>x!==k);else{P.pins.push(k);P.down=P.down.filter(x=>x!==k)}}
+  else if(a==='down'){P.pins=P.pins.filter(x=>x!==k);P.down=P.down.filter(x=>x!==k);P.down.push(k)}
+  else if(a==='up1'){P.down=P.down.filter(x=>x!==k)}
+  else if(a==='smv'){const so=(P.sportOrder&&P.sportOrder.length?P.sportOrder.slice():Object.keys(SPORTS));Object.keys(SPORTS).forEach(x=>{if(!so.includes(x))so.push(x)});const i=so.indexOf(k),j=i+(+b.dataset.d);if(j>=0&&j<so.length){[so[i],so[j]]=[so[j],so[i]];P.sportOrder=so}}
+  else if(a==='mv'){const d=+b.dataset.d;if(P.pins.includes(k)){const i=P.pins.indexOf(k),j=i+d;if(j>=0&&j<P.pins.length)[P.pins[i],P.pins[j]]=[P.pins[j],P.pins[i]]}
+    else{const sp=k.split('|')[0];const all=COMPS.map(tkey).filter((x,i,a)=>a.indexOf(x)===i);const base=(P.relOrder&&P.relOrder.length?P.relOrder.slice():REL.slice());all.slice().sort((x,y)=>relBase(x)-relBase(y)).forEach(x=>{if(!base.includes(x))base.push(x)});
+      const g=base.filter(x=>x.startsWith(sp+'|')&&!P.pins.includes(x)&&!P.down.includes(x)&&all.includes(x));const i=g.indexOf(k),j=i+d;if(j>=0&&j<g.length){const a1=base.indexOf(g[i]),a2=base.indexOf(g[j]);[base[a1],base[a2]]=[base[a2],base[a1]];P.relOrder=base}}}
+  save();render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b){e.preventDefault();e.stopPropagation();sideAct(b)}},true);
 const STATS={};
 function statSrc(k){const [s,c]=k.split('|');if(s==='tenis'&&(c==='ATP'||c==='WTA'))return {t:'rank',u:`https://site.api.espn.com/apis/site/v2/sports/tennis/${c.toLowerCase()}/rankings`,lbl:'Ranking'};const L=LIVE.leagues.find(l=>l.s===s&&l.comp===c&&!l.kind);if(!L)return null;if(/^soccer\//.test(L.p))return {t:'soc',u:`${LIVE.base}${L.p}/statistics`};if(L.p==='basketball/nba')return {t:'us',u:'https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders',cats:[['pointsPerGame','Puntos por partido'],['reboundsPerGame','Rebotes por partido'],['assistsPerGame','Asistencias por partido'],['3PointsMadePerGame','Triples por partido'],['stealsPerGame','Robos por partido'],['blocksPerGame','Tapas por partido']]};if(L.p==='football/nfl')return {t:'us',u:'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders',cats:[['passingYards','Yardas por pase'],['passingTouchdowns','Touchdowns de pase'],['rushingYards','Yardas por tierra'],['receivingYards','Yardas por recepción'],['sacks','Sacks'],['interceptions','Intercepciones']]};return null}
 function statsHTML(k){
@@ -1018,7 +1070,7 @@ function answer(q){
   if(!add&&ent.t==='t'&&!P.favs.includes(ent.n))h+=`<p><button class="btn s aq" data-q="Agregame todo lo de ${esc(ent.n)}">Seguir a ${esc(ent.n)}</button></p>`;
   return h;
 }
-function askOpen(o){$('askp').hidden=!o;if(o)setTimeout(()=>$('aski').focus(),30)}
+function askOpen(o){$('askp').hidden=!o;$('ask').classList.toggle('open',!!o);if(o)setTimeout(()=>$('aski').focus(),30)}
 $('ask').addEventListener('click',()=>askOpen($('askp').hidden));$('askx').addEventListener('click',()=>askOpen(false));
 function ask(q){if(!q.trim())return;$('asko').insertAdjacentHTML('beforeend',`<div class="qa"><p class="qq">${esc(q)}</p>${answer(q)}</div>`);$('asko').scrollTop=1e9;$('aski').value=''}
 $('askf').addEventListener('submit',ev=>{ev.preventDefault();ask($('aski').value)});
@@ -1193,7 +1245,7 @@ async function refreshLive(force){
 
 /* ---------- más deportes en vivo ---------- */
 const NAME={};const canon=n=>NAME[n]||n;
-const RUGBY=[[/^Nations Championship/,'Nations Championship',5,['AR']],[/^Men's Sevens Series/,'Circuito Seven',4,['AR'],1],[/^Men's Internationals/,'Test matches',4,['AR']],[/^Top 14/,'Top 14',3],[/^(Gallagher )?Premiership( Rugby)? 20/,'Premiership',3],[/^United Rugby Championship/,'United Rugby Championship',3],[/Champions Cup/,'Champions Cup',3],[/^Super Rugby/,'Super Rugby',3]];
+const RUGBY=[[/^Nations Championship/,'Nations Championship',5,['AR']],[/^Men's Sevens Series/,'Circuito Seven',4,['AR'],1],[/^Men's Internationals/,'Test matches',4,['AR']]];
 const PAIS={'Germany':'Alemania','Russia':'Rusia','Kazakhstan':'Kazajistán','Czechia':'Chequia','Czech Republic':'Chequia','Poland':'Polonia','Belarus':'Bielorrusia','Ukraine':'Ucrania','Norway':'Noruega','Denmark':'Dinamarca','Greece':'Grecia','Switzerland':'Suiza','Netherlands':'Países Bajos','Belgium':'Bélgica','Croatia':'Croacia','Serbia':'Serbia','Bulgaria':'Bulgaria','China':'China','Brazil':'Brasil','Chile':'Chile','Monaco':'Mónaco','Hungary':'Hungría','Romania':'Rumania','Latvia':'Letonia','Slovakia':'Eslovaquia','Austria':'Austria','Portugal':'Portugal','Sweden':'Suecia','Finland':'Finlandia','United States':'Estados Unidos','Tunisia':'Túnez','Philippines':'Filipinas','Mexico':'México','Colombia':'Colombia','Peru':'Perú','Paraguay':'Paraguay','Uruguay':'Uruguay','South Africa':'Sudáfrica','New Zealand':'Nueva Zelanda','England':'Inglaterra','France':'Francia','Ireland':'Irlanda','Scotland':'Escocia','Wales':'Gales','Italy':'Italia','Japan':'Japón','Spain':'España','USA':'Estados Unidos','Great Britain':'Gran Bretaña','Canada':'Canadá','Kenya':'Kenia','Germany':'Alemania','Portugal':'Portugal','Fiji':'Fiyi','Samoa':'Samoa','Tonga':'Tonga','Georgia':'Georgia','Uruguay':'Uruguay','Chile':'Chile','Australia':'Australia','Argentina':'Argentina','Romania':'Rumania','Belgium':'Bélgica','Netherlands':'Países Bajos'};
 const rTr=x=>String(x||'').replace(/(\d)(st|nd|rd|th) Pool ([A-D])/g,'$1° Grupo $3').replace(/Winner M(\d+)/g,'Ganador P$1').replace(/Loser M(\d+)/g,'Perdedor P$1').replace(/^Pool ([A-D])$/,'Grupo $1').replace(/Cup Semi Finals?/,'Semifinal de Copa').replace(/Cup Quarter Finals?/,'Cuartos de final').replace(/Cup Final/,'Final').replace(/(\d+)(st|nd|rd|th) Place Semi Finals?/,'Semifinal por el $1° puesto').replace(/(\d+)(st|nd|rd|th) Place Play-?Off/,'Por el $1° puesto').replace(/^League$/,'Fase regular').replace(/^Final$/,'Final');
 const rName=n=>{const b=String(n).replace(/ 7s$/,'');return PAIS[b]||rTr(b)};
@@ -1456,11 +1508,12 @@ async function loadRugbyTables(){
   }).catch(()=>{})));
   render();
 }
+const CL_={h:'#'},CT_={h:'Equipo',tm:1};
 function setupRugbyComps(){
-  ['Top 14 Francia','Premiership','Champions Cup','Super Rugby Pacific','Súper Rugby Américas'].forEach(c=>{if(!COMPS.some(x=>x.s==='rugby'&&x.comp===c))COMPS.push({s:'rugby',comp:c})});
+  ['Top 14 Francia','Premiership','Champions Cup','United Rugby Championship','Super Rugby Pacific','Súper Rugby Américas'].forEach(c=>{if(!COMPS.some(x=>x.s==='rugby'&&x.comp===c))COMPS.push({s:'rugby',comp:c})});
   [['tenis','ATP'],['tenis','WTA']].forEach(([sp,c])=>{if(!COMPS.some(x=>x.s===sp&&x.comp===c))COMPS.push({s:sp,comp:c})});
   STAND['rugby|Súper Rugby Américas']={title:'Temporada 2026 terminada',bracket:[['Semifinales',[{a:'Dogos XV',b:'Tarucas',sa:'35',sb:'13',w:'a'},{a:'Pampas',b:'Capibaras XV',sa:'19',sb:'11',w:'a'}]],['Final · 19 de junio',[{a:'Dogos XV',b:'Pampas',sa:'17',sb:'26',w:'b',info:'Pampas campeón por primera vez'}]]]};
-  STV['rugby|Súper Rugby Américas']=[{id:'cuadro',label:'Playoffs 2026',legacy:1}];
+  STV['rugby|Súper Rugby Américas']=[{id:'tabla',label:'Posiciones 2026',tables:[{title:'Fase regular 2026 (14 fechas) · terminada',cols:[CL_,CT_,{h:'Pts',pt:1}],rows:[[1,'Dogos XV',60],[2,'Pampas',53],[3,'Capibaras XV',44],[4,'Tarucas',43],[5,'Selknam',41],[6,'Peñarol',34],[7,'Yacaré XV',16],[8,'Cobras Brasil XV',10]],zones:['z1','z1','z1','z1','','','',''],legend:[['z1','Semifinales']],foot:'Campeón: Pampas (26-17 a Dogos XV en la final). Fuente: La Nación.'}]},{id:'cuadro',label:'Playoffs 2026',legacy:1}];
   const U14=[['1','Newman',26,24,1,1,938,563,375,12,0,110],['2','CASI',26,20,0,6,868,620,248,7,3,90],['3','Hindú',26,19,0,7,951,678,273,10,3,89],['4','Alumni',26,17,0,9,946,608,338,12,6,86],['5','SIC',26,18,0,8,925,654,271,9,5,86],['6','Los Tilos',26,15,1,10,773,781,-8,5,2,69],['7','Belgrano Athletic',26,11,1,14,804,808,-4,5,7,58],['8','Regatas Bella Vista',26,11,0,15,648,656,-8,7,5,56],['9','CUBA',26,9,1,16,858,844,14,4,9,51],['10','Atlético del Rosario',26,9,0,17,777,983,-206,1,6,43],['11','La Plata',26,8,0,18,632,826,-194,3,7,42],['12','Buenos Aires C&RC',26,8,0,18,637,852,-215,3,5,40],['13','Los Matreros',26,8,0,18,656,1038,-382,1,3,36],['14','Champagnat',26,3,0,23,493,995,-502,0,3,15]].map(r=>{r[8]=(r[8]>0?'+':'')+r[8];return r});
   STV['rugby|URBA Top 14']=[{id:'tabla',label:'Posiciones',tables:[{title:'Temporada regular 2026',cols:[CL,CT,{h:'PJ'},{h:'G'},{h:'E',sm:1},{h:'P'},{h:'PF',sm:1},{h:'PC',sm:1},{h:'Dif',dif:1},{h:'BO',sm:1},{h:'BD',sm:1},{h:'Pts',pt:1}],rows:U14,zones:U14.map((r,i)=>i<4?'z1':i>=12?'z4':''),legend:[['z1','Semifinales'],['z4','Descenso a Primera A']],foot:'BO: bonus ofensivo. BD: bonus defensivo. Fuente: URBA.'}]},{id:'cuadro',label:'Playoffs',legacy:1}];
   [['rugby','Seis Naciones'],['rugby','Rugby Championship']].forEach(([s,c])=>{if(!COMPS.some(x=>x.s===s&&x.comp===c))COMPS.push({s,comp:c})});
@@ -1468,7 +1521,7 @@ function setupRugbyComps(){
   const R6=[[['Francia','36-14','Irlanda'],['Italia','18-15','Escocia'],['Inglaterra','48-7','Gales']],[['Irlanda','20-13','Italia'],['Escocia','31-20','Inglaterra'],['Gales','12-54','Francia']],[['Inglaterra','21-42','Irlanda'],['Gales','23-26','Escocia'],['Francia','33-8','Italia']],[['Irlanda','27-17','Gales'],['Escocia','50-40','Francia'],['Italia','23-18','Inglaterra']],[['Irlanda','43-21','Escocia'],['Gales','31-17','Italia'],['Francia','48-46','Inglaterra']]];
   STV['rugby|Seis Naciones']=[{id:'tabla',label:'Posiciones',tables:[{title:'Seis Naciones 2026',cols:[CL,CT,{h:'PJ'},{h:'G'},{h:'E',sm:1},{h:'P'},{h:'PF',sm:1},{h:'PC',sm:1},{h:'Dif',dif:1},{h:'BO',sm:1},{h:'BD',sm:1},{h:'Pts',pt:1}],rows:T6,zones:['z1','','','','',''],legend:[['z1','Campeón']],foot:'BO: bonus ofensivo (4 tries o más). BD: bonus defensivo (perder por 7 o menos). Fuente: World Rugby / Six Nations.'}]},
     {id:'res',label:'Resultados',tables:R6.map((r,i)=>({title:'Fecha '+(i+1),cols:[{h:''},{h:'Local',tm:1},{h:'Res.',pt:1},{h:'Visitante'}],rows:r.map(m=>['',m[0],m[1],m[2]]),zones:[],legend:[]}))}];
-  STV['rugby|Rugby Championship']=[{id:'info',label:'2026',tables:[{title:'Rugby Championship 2026',cols:[{h:''},{h:'',tm:1}],rows:[['—','No se juega en 2026: lo reemplazó el Nations Championship. Vuelve en 2027.']],zones:[],legend:[]}]}];
+  STV['rugby|Rugby Championship']=[{id:'t2025',label:'Posiciones 2025',tables:[{title:'Última edición: 2025 · Sudáfrica campeón',cols:[CL_,CT_,{h:'PJ'},{h:'G'},{h:'E',sm:1},{h:'P'},{h:'PF',sm:1},{h:'PC',sm:1},{h:'Dif',dif:1},{h:'BO',sm:1},{h:'BD',sm:1},{h:'Pts',pt:1}],rows:[[1,'Sudáfrica',6,4,0,2,208,151,'+57',2,1,19],[2,'Nueva Zelanda',6,4,0,2,159,151,'+8',2,1,19],[3,'Australia',6,2,0,4,152,165,'-13',2,1,11],[4,'Argentina',6,2,0,4,162,214,'-52',0,2,10]],zones:['z1','','',''],legend:[['z1','Campeón']],foot:'No se juega en 2026: lo reemplazó el Nations Championship. Vuelve en 2027. Fuente: ESPN.'}]}];
 }
 /* pádel (carga manual) */
 const PADEL_CAL=[['P1','Riad (Arabia Saudita)','7–14 feb','Tapia / Coello','A. Sánchez / Ustero'],['P2','Gijón (España)','1–8 mar','Galán / Chingotto','Brea / Triay'],['P2','Cancún (México)','15–22 mar','Tapia / Coello','Brea / Triay'],['P1','Miami (EE.UU.)','22–29 mar','Galán / Chingotto','B. González / Josemaría'],['P2','Giza (Egipto)','13–18 abr','Galán / Chingotto','B. González / Josemaría'],['P2','Bruselas (Bélgica)','20–26 abr','Lebrón / Augsburger','B. González / Josemaría'],['P2','Asunción (Paraguay)','4–10 may','Galán / Chingotto','B. González / Josemaría'],['P1','Buenos Aires (Argentina)','11–17 may','Galán / Chingotto','B. González / Josemaría'],['Major','Italia Major (Roma)','1–7 jun','Tapia / Coello','Brea / Triay'],['P1','Valencia (España)','8–14 jun','Tapia / Coello','A. Sánchez / Ustero'],['P2','Valladolid (España)','22–28 jun','Tapia / Coello','B. González / Josemaría'],['P2','Burdeos (Francia)','29 jun–5 jul','Tapia / Coello','Jensen / Icardo'],['P1','Málaga (España)','13–19 jul','Tapia / Coello','Brea / Triay'],['P1','Pretoria (Sudáfrica)','27 jul–2 ago','Galán / Chingotto','Brea / Triay'],['P1','Londres (Reino Unido)','3–9 ago','Tapia / Coello','C. Fernández / Calvo'],['P1','Madrid (España)','31 ago–6 sep','Galán / Chingotto','Brea / Triay'],['Major','París Major (Francia)','7–13 sep','Tapia / Coello','A. Sánchez / Ustero'],['P2','Rotterdam (Países Bajos)','28 sep–4 oct','Tapia / Coello','A. Sánchez / Ustero'],['P2','Düsseldorf (Alemania)','5–11 oct','Tapia / Coello','C. Fernández / Calvo'],['P1','Milán (Italia)','12–18 oct','Tapia / Coello','A. Sánchez / Ustero'],['Major','Kuwait Major','26–31 oct','Tapia / Coello','Brea / Triay'],['P1','Dubái (EAU)','8–15 nov','Lebrón / Augsburger','C. Fernández / Calvo'],['Major','México Major (Acapulco)','23–29 nov','A confirmar','A confirmar'],['Finals','Premier Padel Finals (Barcelona)','10–13 dic','Por jugarse','Por jugarse']];

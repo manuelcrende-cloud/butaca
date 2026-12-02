@@ -165,7 +165,12 @@ select,input[type=search]{font:inherit;font-size:16px;min-height:38px;padding:0 
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 .favs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .fchip{font:inherit;font-size:12px;border:1px solid var(--fav);color:var(--fav);background:transparent;border-radius:999px;padding:3px 9px;cursor:pointer}
-.tl{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.tlist{margin-top:8px;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)}
+.tlist h6{position:sticky;top:0;margin:0;padding:7px 12px;font:800 12px/1 'Big Shoulders Display',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:1}
+.tlist .tr{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--line);min-height:42px}
+.tlist h6+.tr{border-top:0}
+.tlist .tr .tnm{font-weight:600;font-size:14px;line-height:1.2}.tlist .tr small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}
+.tlist .st{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:5px 10px;font:600 12px/1 inherit;cursor:pointer;color:var(--ink);white-space:nowrap}.tlist .st[aria-pressed=true]{background:var(--fav);border-color:var(--fav);color:#fff}
 .tr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 10px;border-top:1px solid var(--line);min-height:38px}
 .tr:first-child{border-top:0}
 .tr small{color:var(--mut)}
@@ -256,7 +261,7 @@ a.btn.s{text-decoration:none}
     <p class="hint">Sus partidos aparecen primero y marcados con estrella.</p>
     <div class="favs" id="favchips"></div>
     <input type="search" id="q" placeholder="Buscar equipo o selección" autocomplete="off">
-    <div class="tl" id="teams" style="margin-top:8px"></div>
+    <div class="tlist" id="teams"></div>
 
     <h3>Modo sin spoilers</h3>
     <p class="hint">Oculta los resultados; tocás "Ver resultado" en el partido que quieras.</p>
@@ -697,8 +702,11 @@ function renderSettings(){
   document.querySelectorAll('#order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.order===P.order));
   $('favchips').innerHTML=P.favs.length?P.favs.map(t=>`<button class="fchip" data-fav="${esc(t)}" aria-label="Quitar ${esc(t)} de favoritos">${esc(t)} ×</button>`).join(''):'<span class="hint" style="margin:0">Todavía no elegiste equipos.</span>';
   const qq=q.trim().toLowerCase();
-  const list=TEAMS.filter(([t])=>!qq||t.toLowerCase().includes(qq));
-  $('teams').innerHTML=list.length?list.map(([t,where])=>`<div class="tr"><div>${esc(t)}<br><small>${esc(where)}</small></div><button class="btn s" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'Siguiendo':'Seguir'}</button></div>`).join(''):'<div class="tr"><small>Sin resultados.</small></div>';
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const list=TEAMS.filter(([t])=>!/^\d+°|Ganador|Perdedor|Por definir|A confirmar|^Grupo|^TBD|^Seed/i.test(t)&&(!qq||norm(t).includes(norm(qq))));
+  const by={};list.forEach(([t,where])=>{const [sp,cp]=where.split(' · ');(by[sp]=by[sp]||[]).push([t,cp&&cp!==sp?cp:''])});
+  const col=Object.fromEntries(Object.values(SPORTS).map(v=>[v[0],v[1]]));
+  $('teams').innerHTML=list.length?Object.values(SPORTS).map(v=>v[0]).filter(x=>by[x]).map(sp=>`<h6><i class="dot" style="background:${col[sp]||'#999'}"></i>${esc(sp)}</h6>`+by[sp].map(([t,cp])=>`<div class="tr"><div class="tnm">${esc(t)}${cp?`<small>${esc(cp)}</small>`:''}</div><button class="st" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'★ Siguiendo':'☆ Seguir'}</button></div>`).join('')).join(''):'<div class="tr"><small>Sin resultados.</small></div>';
   $('sportsel').innerHTML=Object.entries(SPORTS).map(([k,v])=>`<label class="chk"><input type="checkbox" data-sport="${k}" ${P.hideSports.includes(k)?'':'checked'}><i class="dot" style="background:${v[1]}"></i>${v[0]}</label>`).join('');
   $('compsel').innerHTML=Object.entries(SPORTS).map(([k,v])=>{
     const cs=COMPS.filter(e=>e.s===k);if(!cs.length)return '';

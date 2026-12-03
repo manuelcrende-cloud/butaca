@@ -1,0 +1,2 @@
+https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4408&s=2026-2027
+200 text/html; charset=UTF-8

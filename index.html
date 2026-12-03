@@ -894,7 +894,6 @@ const EV=[
 
 // Catálogo de equipos por competencia (para seguir equipos aunque no jueguen ese día)
 const CAT={
- 'futbol|LaLiga Hypermotion':[],
  'basquet|EuroLeague':[],
  'futbol|Copa Libertadores':[],
  'futbol|Champions League':[],
@@ -926,8 +925,8 @@ const CAT={
  'rugby|URBA Top 14':['Alumni','Atlético del Rosario','Belgrano Athletic','Buenos Aires C&RC','CASI','Champagnat','CUBA','Hindú','La Plata','Los Matreros','Los Tilos','Newman','Regatas Bella Vista','SIC']
 };
 const REG={ar:['Argentina','ar'],sa:['Sudamérica',''],int:['Selecciones y mundiales',''],eu:['Copas de Europa',''],eng:['Inglaterra','gb-eng'],es:['España','es'],it:['Italia','it'],de:['Alemania','de'],fr:['Francia','fr'],pt:['Portugal','pt'],br:['Brasil','br'],mx:['México','mx'],us:['Estados Unidos','us'],uy:['Uruguay','uy'],co:['Colombia','co'],cc:['Concacaf',''],ot:['Otros','']};
-const CREG={'Torneo Clausura':'ar','Copa Argentina':'ar','Primera Nacional':'ar','Trofeo de Campeones':'ar','Copa Libertadores':'sa','Copa Sudamericana':'sa','Recopa Sudamericana':'sa','Eliminatorias Conmebol':'int','Amistosos internacionales':'int','Mundial de Clubes':'int','Copa Intercontinental':'int','UEFA Nations League':'int','Champions League':'eu','Europa League':'eu','Conference League':'eu','Premier League':'eng','FA Cup':'eng','Carabao Cup':'eng','LaLiga':'es','Copa del Rey':'es','LaLiga Hypermotion':'es','Supercopa de España':'es','Serie A':'it','Coppa Italia':'it','Bundesliga':'de','DFB Pokal':'de','Ligue 1':'fr','Copa de Francia':'fr','Primeira Liga':'pt','Brasileirão':'br','Copa do Brasil':'br','Liga MX':'mx','MLS':'us','Liga Uruguaya':'uy','Liga BetPlay':'co','Concacaf Champions':'cc'};
-const HIDDEF=new Set(['Conference League','Concacaf Champions','UEFA Nations League','FA Cup','Carabao Cup','Copa del Rey','LaLiga Hypermotion','Supercopa de España','Coppa Italia','DFB Pokal','Copa de Francia','Primeira Liga','Copa do Brasil','Liga Uruguaya','Liga BetPlay'].map(c=>'futbol|'+c));
+const CREG={'Torneo Clausura':'ar','Copa Argentina':'ar','Primera Nacional':'ar','Trofeo de Campeones':'ar','Copa Libertadores':'sa','Copa Sudamericana':'sa','Recopa Sudamericana':'sa','Eliminatorias Conmebol':'int','Amistosos internacionales':'int','Mundial de Clubes':'int','Copa Intercontinental':'int','UEFA Nations League':'int','Champions League':'eu','Europa League':'eu','Conference League':'eu','Premier League':'eng','FA Cup':'eng','Carabao Cup':'eng','LaLiga':'es','Copa del Rey':'es','Supercopa de España':'es','Serie A':'it','Coppa Italia':'it','Bundesliga':'de','DFB Pokal':'de','Ligue 1':'fr','Copa de Francia':'fr','Primeira Liga':'pt','Brasileirão':'br','Copa do Brasil':'br','Liga MX':'mx','MLS':'us','Liga Uruguaya':'uy','Liga BetPlay':'co','Concacaf Champions':'cc'};
+const HIDDEF=new Set(['Conference League','Concacaf Champions','UEFA Nations League','FA Cup','Carabao Cup','Copa del Rey','Supercopa de España','Coppa Italia','DFB Pokal','Copa de Francia','Primeira Liga','Copa do Brasil','Liga Uruguaya','Liga BetPlay'].map(c=>'futbol|'+c));
 const compHidden=k=>(HIDDEF.has(k)&&!(P.shown||[]).includes(k)&&!(P.pins||[]).includes(k))||((P.hideRegs||[]).includes(regOf(k))&&!(P.pins||[]).includes(k));
 const regOf=k=>{const [sp,c]=String(k).split('|');return sp==='futbol'?(CREG[c]||'ot'):''};
 const cflag=k=>{const r=regOf(k);const f=r&&REG[r][1];return f?`<img class="cfl" src="https://flagcdn.com/w40/${f}.png" alt="${esc(REG[r][0])}" title="${esc(REG[r][0])}" loading="lazy" onerror="this.remove()">`:''};
@@ -1662,7 +1661,6 @@ const LIVE={
     {comp:'FA Cup',s:'futbol',p:'soccer/eng.fa',tier:3},
     {comp:'Carabao Cup',s:'futbol',p:'soccer/eng.league_cup',tier:3},
     {comp:'Copa del Rey',s:'futbol',p:'soccer/esp.copa_del_rey',tier:3},
-    {comp:'LaLiga Hypermotion',s:'futbol',p:'soccer/esp.2',tier:2,st:'esp.2'},
     {comp:'Supercopa de España',s:'futbol',p:'soccer/esp.super_cup',tier:3},
     {comp:'Coppa Italia',s:'futbol',p:'soccer/ita.coppa_italia',tier:3},
     {comp:'DFB Pokal',s:'futbol',p:'soccer/ger.dfb_pokal',tier:3},

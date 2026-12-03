@@ -398,6 +398,8 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .sdr{display:flex;align-items:center;position:relative}.sdr .sdh{flex:1;justify-content:flex-start;text-align:left}
 .pinh{color:#b37a00;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:12px 12px 4px}
 .dnh{color:var(--mut)}
+.sdh.secx{justify-content:flex-start;text-align:left;cursor:default}button.sdh.secx{cursor:pointer}.sdh.secx .car{margin:0;width:10px}.sdh.secx .semo{color:var(--mut)}
+.colh span[title]{cursor:help}
 .nvr.dn .nv{opacity:.55}
 .sehint{font-size:11px;color:var(--mut);margin:2px 12px 6px;line-height:1.3}
 .llf{width:16px;height:16px;margin-right:5px;flex:none;vertical-align:-3px}
@@ -598,17 +600,17 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 <body>
 <header class="top">
   <div class="wrap hrow">
-    <button class="ib mb" id="menu" aria-label="Ver torneos" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="ib mb" id="menu" aria-label="Ver torneos" title="Ver deportes y torneos" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <button class="brand" data-go="agenda" aria-label="Butaca, ir a la agenda"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ffb000"/><path d="M9 8.5h14a2 2 0 0 1 2 2V17H7v-6.5a2 2 0 0 1 2-2z" fill="#0f1115"/><rect x="5.5" y="17" width="21" height="4" rx="1.6" fill="#0f1115"/><rect x="8.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/><rect x="20.5" y="21" width="3" height="4.5" rx="1" fill="#0f1115"/></svg><span>butaca</span></button>
     <div class="ht"><h1 id="htitle"></h1><p class="sub1" id="hsub"></p></div>
-    <button class="ib" id="spoil" aria-pressed="false" aria-label="Modo sin spoilers" title="Sin spoilers: oculta los resultados"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg><span class="ibl">Sin spoilers</span></button>
-    <button class="ib acct" id="acct" aria-label="Ingresar con Google"></button>
-    <button class="ib" id="open" aria-haspopup="dialog" aria-label="Personalizar" title="Personalizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="ibl">Personalizar</span></button>
+    <button class="ib" id="spoil" aria-pressed="false" aria-label="Modo sin spoilers" title="Sin spoilers: tocá para ocultar los resultados y verlos solo cuando quieras"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/></svg><span class="ibl">Sin spoilers</span></button>
+    <button class="ib acct" id="acct" aria-label="Ingresar con Google" title="Ingresá con Google para guardar tus favoritos y avisos en todos tus dispositivos"></button>
+    <button class="ib" id="open" aria-haspopup="dialog" aria-label="Personalizar" title="Personalizar: país, horario, deportes y avisos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="ibl">Personalizar</span></button>
   </div>
 </header>
 <div class="sov" id="sov"></div>
 <div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
-<button class="fab" id="ask" aria-label="Preguntale al Profe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">Preguntale al Profe</span></button>
+<button class="fab" id="ask" aria-label="Preguntale al Profe" title="Preguntale al Profe: cuándo juega tu equipo, dónde verlo, resultados…"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">Preguntale al Profe</span></button>
 <div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>El Profe</b><small class="askst">Sabe todo lo que hay en Butaca</small><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p>¡Hola! Soy el Profe. Preguntame lo que quieras de la agenda.</p><p class="hint">Por ejemplo: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq" id="aqrep">¿Dónde veo la repetición del último partido?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
 <div class="lay">
   <nav class="side" id="side" aria-label="Torneos"></nav>
@@ -1115,7 +1117,7 @@ function row(e,showComp,withDay,pfx){
   if(setsTxt){const n=e.sets.length,wa=post&&e.sa>e.sb,wb=post&&e.sb>e.sa;const ln=(nm,sw,k,w)=>`<span class="tnr${w?' tw':''}" style="--n:${n}"><span class="tnp">${teamTxt(nm)}</span><b class="tns">${esc(sw)}</b>${e.sets.map(x=>`<i class="${!x[2]?'cur':''}${x[k]>x[1-k]&&x[2]?' sw':''}">${x[k]}</i>`).join('')}</span>`;m=`<span class="tnb" title="Sets ganados y games por set">${ln(e.a,e.sa,0,wa)}${ln(e.b,e.sb,1,wb)}</span>`}
   const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
-  const acts=(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener">＋ Calendario</a>`:'')
+  const acts=(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}" title="Te avisamos antes de que empiece (elegí cuánto antes en Personalizar)">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener" title="Agregá este partido a tu Google Calendar">＋ Calendario</a>`:'')
     
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
@@ -1151,11 +1153,11 @@ function standHTML(k){
   }
   return h+'</div>';
 }
-const COLHD='<div class="colh" aria-hidden="true"><span></span><span></span><span></span><span>Dónde verlo</span><span>Repetición</span></div>';
+const COLHD='<div class="colh"><span></span><span></span><span></span><span title="Canal o plataforma en vivo según tu país">Dónde verlo</span><span title="Dónde ver el partido completo después">Repetición</span></div>';
 function group(key,title,color,evs,cls,showComp,sk){
   const col=P.collapsed.includes(key);const tk=sk&&STAND[sk]?sk:null;const op=tk&&openTab===key;
   return `<section class="grp${col?' gcol':''}"><div class="gh ${cls||''}"><button class="tg ghb" data-col="${esc(key)}" aria-expanded="${!col}" aria-label="${col?'Expandir':'Contraer'} ${esc(title.replace(/<[^>]+>/g,''))}"><svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${color?`<i class="dot" style="background:${color}"></i>`:''}<b>${title}</b><small>${evs.length||''}</small></button>
-    ${sk&&COMPKEYS.includes(sk)?`<button class="gl" data-go="${esc(sk)}">Tabla y fixture</button>`:''}</div>
+    ${sk&&COMPKEYS.includes(sk)?`<button class="gl" data-go="${esc(sk)}" title="Ver posiciones, fixture y estadísticas del torneo">Tabla y fixture</button>`:''}</div>
     ${col?'':(evs.length?COLHD+evs.map(e=>row(e,showComp)).join(''):'<div class="nm">No juega este día.</div>')}</section>`;
 }
 const teamComp=t=>{for(const k in CAT)if(CAT[k].includes(t))return k;const e=EV.find(e=>e.a===t||e.b===t);return e?tkey(e):null};
@@ -1163,14 +1165,14 @@ function visible(){
   return EV.filter(e=>keyOf(e.t)===DAY&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)));
 }
 function renderSports(){
-  const list=[['all','Todos',null],['arg','Argentinos','arg']].concat(Object.entries(SPORTS).filter(([k])=>!P.hideSports.includes(k)).map(([k,v])=>[k,v[0],v[1]]));
+  const list=[['all','Todos',null],['arg','Siguiendo argentinos','arg']].concat(Object.entries(SPORTS).filter(([k])=>!P.hideSports.includes(k)).map(([k,v])=>[k,v[0],v[1]]));
   if(sport!=='all'&&sport!=='arg'&&P.hideSports.includes(sport))sport='all';
-  $('sports').innerHTML=list.map(([k,n,c])=>`<button class="sp${k==='arg'?' argc':''}" data-s="${k}" aria-pressed="${k===sport}">${c==='arg'?'<img class="cr fl" src="https://flagcdn.com/w40/ar.png" alt="">':c?`<span class="semo" aria-hidden="true">${SEMO[k]||''}</span>`:''}${n}</button>`).join('');
+  $('sports').innerHTML=list.map(([k,n,c])=>`<button class="sp${k==='arg'?' argc':''}" data-s="${k}" aria-pressed="${k===sport}" title="${k==='all'?'Ver todos los deportes':k==='arg'?'Solo partidos donde juegan argentinos: jugadores, pilotos, tenistas y la Selección':'Ver solo '+esc(n)}">${c==='arg'?'<img class="cr fl" src="https://flagcdn.com/w40/ar.png" alt="">':c?`<span class="semo" aria-hidden="true">${SEMO[k]||''}</span>`:''}${n}</button>`).join('');
 }
 const byTime=(a,b)=>a.t.localeCompare(b.t);
 const dlabel=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
 function renderDays(){
-  $('days').innerHTML=DAYS.map(k=>{const d=new Date(k+'T12:00:00Z');const w=k===TODAY?'Hoy':d.toLocaleDateString('es',{weekday:'short',timeZone:'UTC'}).replace('.','');return `<button class="sp dt${k===TODAY?' today':''}" data-day="${k}" aria-pressed="${k===DAY}"><small>${esc(w)}</small><b>${d.getUTCDate()}</b></button>`}).join('');
+  $('days').innerHTML=DAYS.map(k=>{const d=new Date(k+'T12:00:00Z');const w=k===TODAY?'Hoy':d.toLocaleDateString('es',{weekday:'short',timeZone:'UTC'}).replace('.','');return `<button class="sp dt${k===TODAY?' today':''}" data-day="${k}" title="Ver la agenda de este día" aria-pressed="${k===DAY}"><small>${esc(w)}</small><b>${d.getUTCDate()}</b></button>`}).join('');
 }
 let VIEW='agenda',TAB='fixture';
 const COMPKEYS=[];
@@ -1184,14 +1186,18 @@ function renderSide(){
   const ctl=(k,mode)=>`<span class="sct">${mode==='down'?`<button data-sact="up1" data-k="${esc(k)}" title="Volver a la lista" aria-label="Volver ${esc(nm(k))} a la lista">＋</button>`:`<button data-sact="pin" data-k="${esc(k)}" aria-pressed="${mode==='pin'}" title="${mode==='pin'?'Quitar de Fijados':'Fijar arriba'}" aria-label="Fijar ${esc(nm(k))}">${mode==='pin'?'★':'☆'}</button><button data-sact="mv" data-d="-1" data-k="${esc(k)}" title="Subir" aria-label="Subir ${esc(nm(k))}">▲</button><button data-sact="mv" data-d="1" data-k="${esc(k)}" title="Bajar" aria-label="Bajar ${esc(nm(k))}">▼</button><button data-sact="down" data-k="${esc(k)}" title="Mandar al fondo" aria-label="Mandar ${esc(nm(k))} al fondo">−</button>`}</span>`;
   const item=(k,mode,full)=>{const [sp]=k.split('|');return `<div class="nvr${mode==='down'?' dn':''}"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(full?(nm(k)==='Temporada'?SPORTS[sp][0]:nm(k)):nm(k))}</span></button>${ctl(k,mode)}</div>`};
   let h=`<button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda</button><button class="nv mic" data-go="mical" aria-current="${VIEW==='mical'}">★ Mi calendario${P.favs.length?` <small>${P.favs.length}</small>`:''}</button><p class="sehint">Ordená con ▲▼, fijá arriba con ☆ y mandá al fondo con −.</p>`;
-  if(pins.length)h+=`<div class="sdh pinh">★ Fijados</div>`+pins.map(k=>item(k,'pin',true)).join('');
+  if(pins.length)h+=secH('Fijados',IC.pin)+pins.map(k=>item(k,'pin',true)).join('');
+  const secH=(lbl,ic,tog,open)=>`<div class="sdr"><${tog?'button':'div'} class="sdh secx"${tog?` data-sidetog="${tog}" aria-expanded="${open}"`:''}><span class="car">${tog?(open?'▾':'▸'):''}</span><span class="semo" aria-hidden="true">${ic}</span>${lbl}</${tog?'button':'div'}></div>`;
+  const IC={pin:'<svg viewBox="0 0 24 24" width="18" height="18" fill="#d99a00"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>',down:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v12M6 13l6 6 6-6"/></svg>',more:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',hid:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.5M6.6 6.6A17 17 0 0 0 3 12s4 6 9 6a9 9 0 0 0 4.2-1"/></svg>'};
   const subReg=g=>{const by={};g.forEach(k=>{const r=regOf(k);(by[r]=by[r]||[]).push(k)});return Object.keys(by).sort((a,b)=>relOf(by[a][0])-relOf(by[b][0])).map(r=>`<div class="sdsub">${REG[r][1]?`<img class="cfl" src="https://flagcdn.com/w40/${REG[r][1]}.png" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(REG[r][0])}</div>`+by[r].map(k=>item(k,'')).join('')).join('')};
   const sports=Object.keys(SPORTS).filter(s=>all.some(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k))).sort((a,b)=>sportIdx(a)-sportIdx(b)||0);
   sports.forEach((s,si)=>{const v=SPORTS[s];const g=all.filter(k=>k.startsWith(s+'|')&&!pins.includes(k)&&!down.includes(k)).sort((x,y)=>relOf(x)-relOf(y));
     const cl=!SIDEOPEN.has(s);
-    h+=`<div class="sdr"><button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><span class="car">${cl?'▸':'▾'}</span><span class="semo" aria-hidden="true">${SEMO[s]||'•'}</span>${esc(v[0])}</button><span class="sct"><button data-sact="smv" data-d="-1" data-k="${s}" title="Subir deporte" aria-label="Subir ${esc(v[0])}" ${si===0?'disabled':''}>▲</button><button data-sact="smv" data-d="1" data-k="${s}" title="Bajar deporte" aria-label="Bajar ${esc(v[0])}" ${si===sports.length-1?'disabled':''}>▼</button></span></div>`+(cl?'':(s==='futbol'?subReg(g):g.map(k=>item(k,'')).join('')))});
-  if(down.length)h+=`<div class="sdh pinh dnh">Al fondo</div>`+down.map(k=>item(k,'down',true)).join('');
-  if(more.length){const mo=SIDEOPEN.has('_more');h+=`<button class="sdh pinh dnh" data-sidetog="_more" aria-expanded="${mo}"><span class="car">${mo?'▾':'▸'}</span>Más torneos (${more.length})</button>`+(mo?`<p class="sehint">Tocá ＋ para sumarlos a tu agenda.</p>`+more.sort((x,y)=>relOf(x)-relOf(y)).map(k=>`<div class="nvr dn"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(nm(k))}</span>${cflag(k)}</button><span class="sct" style="display:flex"><button data-sact="show" data-k="${esc(k)}" title="Sumar a la agenda" aria-label="Sumar ${esc(nm(k))} a la agenda">＋</button></span></div>`).join(''):'')}
+    h+=`<div class="sdr"><button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><span class="car">${cl?'▸':'▾'}</span><span class="semo" aria-hidden="true">${SEMO[s]||'•'}</span>${esc(v[0])}</button><span class="sct"><button data-sact="smv" data-d="-1" data-k="${s}" title="Subir deporte" aria-label="Subir ${esc(v[0])}" ${si===0?'disabled':''}>▲</button><button data-sact="smv" data-d="1" data-k="${s}" title="Bajar deporte" aria-label="Bajar ${esc(v[0])}" ${si===sports.length-1?'disabled':''}>▼</button><button data-sact="shide" data-k="${s}" title="Ocultar ${esc(v[0])} de la agenda (lo recuperás abajo, en Ocultos)" aria-label="Ocultar ${esc(v[0])}">−</button></span></div>`+(cl?'':(s==='futbol'?subReg(g):g.map(k=>item(k,'')).join('')))});
+  if(down.length)h+=secH('Al fondo',IC.down)+down.map(k=>item(k,'down',true)).join('');
+  if(more.length){const mo=SIDEOPEN.has('_more');h+=secH(`Más torneos (${more.length})`,IC.more,'_more',mo)+(mo?`<p class="sehint">Tocá ＋ para sumarlos a tu agenda.</p>`+more.sort((x,y)=>relOf(x)-relOf(y)).map(k=>`<div class="nvr dn"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(nm(k))}</span>${cflag(k)}</button><span class="sct" style="display:flex"><button data-sact="show" data-k="${esc(k)}" title="Sumar a la agenda" aria-label="Sumar ${esc(nm(k))} a la agenda">＋</button></span></div>`).join(''):'')}
+  const hs=(P.hideSports||[]).filter(x=>SPORTS[x]);
+  if(hs.length)h+=secH('Ocultos',IC.hid)+hs.map(x=>`<div class="nvr dn"><span class="nv" style="cursor:default"><span class="semo" aria-hidden="true">${SEMO[x]||'•'}</span><span class="nvt">${esc(SPORTS[x][0])}</span></span><span class="sct" style="display:flex"><button data-sact="sshow" data-k="${x}" title="Volver a mostrar ${esc(SPORTS[x][0])}" aria-label="Mostrar ${esc(SPORTS[x][0])}">＋</button></span></div>`).join('');
   $('side').innerHTML=h;
 }
 function sideAct(b){
@@ -1199,6 +1205,8 @@ function sideAct(b){
   if(a==='pin'){if(P.pins.includes(k))P.pins=P.pins.filter(x=>x!==k);else{P.pins.push(k);P.down=P.down.filter(x=>x!==k)}}
   else if(a==='down'){P.pins=P.pins.filter(x=>x!==k);P.down=P.down.filter(x=>x!==k);if(HIDDEF.has(k))P.shown=(P.shown||[]).filter(x=>x!==k);else P.down.push(k)}
   else if(a==='up1'){P.down=P.down.filter(x=>x!==k)}
+  else if(a==='shide'){P.hideSports=(P.hideSports||[]).filter(x=>x!==k).concat(k);if(sport===k)sport='all'}
+  else if(a==='sshow'){P.hideSports=(P.hideSports||[]).filter(x=>x!==k)}
   else if(a==='show'){P.shown=(P.shown||[]).filter(x=>x!==k).concat(k);P.down=P.down.filter(x=>x!==k)}
   else if(a==='smv'){const so=(P.sportOrder&&P.sportOrder.length?P.sportOrder.slice():Object.keys(SPORTS));Object.keys(SPORTS).forEach(x=>{if(!so.includes(x))so.push(x)});const i=so.indexOf(k),j=i+(+b.dataset.d);if(j>=0&&j<so.length){[so[i],so[j]]=[so[j],so[i]];P.sportOrder=so}}
   else if(a==='mv'){const d=+b.dataset.d;if(P.pins.includes(k)){const i=P.pins.indexOf(k),j=i+d;if(j>=0&&j<P.pins.length)[P.pins[i],P.pins[j]]=[P.pins[j],P.pins[i]]}

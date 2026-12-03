@@ -90,6 +90,23 @@ async function probe(now) {
   }
 }
 
+// EuroLeague (API oficial pública): calendario completo + tabla, en un archivo liviano
+async function euroleague(now) {
+  try {
+    const season = 'E' + (now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
+    const H = { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)', Accept: 'application/json' } };
+    const g = await (await fetch(`https://api-live.euroleague.net/v2/competitions/E/seasons/${season}/games`, H)).json();
+    const side = x => ({ n: x.club.name, ab: x.club.abbreviatedName, ed: x.club.editorialName, crest: x.club.images && x.club.images.crest, s: x.score });
+    const games = (g.data || []).map(x => ({ id: x.identifier, round: x.round, phase: x.phaseType && x.phaseType.name, utc: x.utcDate, played: x.played, status: x.gameStatus, h: side(x.local), a: side(x.road), venue: x.venue && x.venue.name }));
+    const xml = await (await fetch(`https://api-live.euroleague.net/v1/standings?seasonCode=${season}`, H)).text();
+    const tag = (t, n) => { const m = t.match(new RegExp(`<${n}>([^<]*)</${n}>`)); return m ? m[1] : ''; };
+    const grp = (xml.match(/<group [\s\S]*?<\/group>/) || [''])[0];
+    const standings = [...grp.matchAll(/<team>([\s\S]*?)<\/team>/g)].map(m => ({ name: tag(m[1], 'name'), code: tag(m[1], 'code'), rank: +tag(m[1], 'ranking'), g: +tag(m[1], 'totalgames'), w: +tag(m[1], 'wins'), l: +tag(m[1], 'losses'), pf: +tag(m[1], 'ptsfavour'), pa: +tag(m[1], 'ptsagainst'), dif: +tag(m[1], 'difference') }));
+    const f = path.join(OUT, 'u', 'euroleague.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), season, games, standings }));
+  } catch (e) { console.error('falló euroleague', e.message); }
+}
+
 async function extras(now) {
   let ok = 0, fail = 0;
   for (const url of extraUrls(now)) {
@@ -221,7 +238,8 @@ function publish() {
   do {
     const t0 = Date.now();
     await pass(n);
-    if (n % 15 === 1) { await extras(new Date()); if (n === 1) await probe(new Date()); }
+    if (n % 15 === 1) await extras(new Date());
+    if (n % 3 === 0) await euroleague(new Date());
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();

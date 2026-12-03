@@ -108,8 +108,8 @@ async function euroleague(now) {
 // Necesita el secreto APISPORTS_KEY. Presupuesto: temporada cada 3 h, tabla cada 6 h, en vivo cada 15 min solo con partidos en juego.
 const AS_KEY = process.env.APISPORTS_KEY || '';
 const AS = { last: {}, ids: null };
-async function asGet(q) {
-  const r = await fetch('https://v1.basketball.api-sports.io/' + q, { headers: { 'x-apisports-key': AS_KEY } });
+async function asGet(q, host = 'basketball') {
+  const r = await fetch(`https://v1.${host}.api-sports.io/` + q, { headers: { 'x-apisports-key': AS_KEY } });
   const j = await r.json();
   if (j.errors && Object.keys(j.errors).length) throw new Error(JSON.stringify(j.errors).slice(0, 200));
   return j;
@@ -140,6 +140,38 @@ async function basket(now) {
       if (changed) { cur._at = now.toISOString(); cur.season = season; cur.league = L; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(cur)); }
     }
   } catch (e) { console.error('falló básquet', e.message); }
+}
+
+// Vóley (API-Sports): ligas argentinas
+async function volley(now) {
+  if (!AS_KEY) return;
+  const due = (k, ms) => { if (Date.now() - (AS.last[k] || 0) < ms) return false; AS.last[k] = Date.now(); return true; };
+  try {
+    const idf = path.join(OUT, 'u', 'apisports_volley_ids.json');
+    if (!AS.vids) { try { AS.vids = JSON.parse(fs.readFileSync(idf, 'utf8')); } catch (_) {} }
+    if (!AS.vids) {
+      const j = await asGet('leagues?country=Argentina', 'volleyball');
+      const all = (j.response || []).map(x => ({ id: x.id, name: x.name, type: x.type, logo: x.logo, seasons: (x.seasons || []).map(z => ({ s: z.season, cur: !!z.current, start: z.start, end: z.end })) }));
+      const pick = re => all.find(x => re.test(x.name)) || null;
+      AS.vids = { all, lva: pick(/^(?!.*(wom|fem)).*(Liga|Serie A|A1)/i), lvaf: pick(/(Liga|Serie A|A1).*(wom|fem)|(wom|fem).*(Liga|Serie A|A1)/i) };
+      fs.mkdirSync(path.dirname(idf), { recursive: true }); fs.writeFileSync(idf, JSON.stringify(AS.vids));
+    }
+    for (const slug of ['lva', 'lvaf']) {
+      const L = AS.vids[slug]; if (!L) continue;
+      const cs = (L.seasons || []).find(z => z.cur) || (L.seasons || []).slice(-1)[0]; if (!cs) continue;
+      const season = cs.s;
+      const f = path.join(OUT, 'u', `volley_${slug}.json`);
+      let cur = {}; try { cur = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {}
+      const num = v => v == null ? null : typeof v === 'object' ? (v.total != null ? v.total : null) : v;
+      const slimG = g => ({ id: g.id, ts: g.timestamp, st: g.status && g.status.short, stage: g.stage || '', week: g.week || '', h: { id: g.teams.home.id, n: g.teams.home.name, logo: g.teams.home.logo, s: num(g.scores && g.scores.home) }, a: { id: g.teams.away.id, n: g.teams.away.name, logo: g.teams.away.logo, s: num(g.scores && g.scores.away) }, p: g.periods ? Object.values(g.periods).filter(x => x && x.home != null).map(x => [x.home, x.away]) : [] });
+      let changed = false;
+      if (due('vg' + slug, 3 * 3600e3)) { const j = await asGet(`games?league=${L.id}&season=${season}`, 'volleyball'); cur.games = (j.response || []).map(slimG); changed = true; }
+      if (due('vs' + slug, 6 * 3600e3)) { const j = await asGet(`standings?league=${L.id}&season=${season}`, 'volleyball'); cur.standings = (j.response || []).map(gr => (Array.isArray(gr) ? gr : [gr]).map(x => ({ pos: x.position, group: x.group && x.group.name, n: x.team && x.team.name, logo: x.team && x.team.logo, pts: x.points, pj: x.games && x.games.played, w: x.games && x.games.win && x.games.win.total, l: x.games && x.games.lose && x.games.lose.total }))); changed = true; }
+      const live = (cur.games || []).some(g => g.ts * 1000 < Date.now() && Date.now() - g.ts * 1000 < 3 * 3600e3 && !/^(FT|CANC|POST|AWD|ABD)$/.test(g.st || ''));
+      if (live && due('vl' + slug, 15 * 60e3)) { const j = await asGet(`games?league=${L.id}&season=${season}&date=${now.toISOString().slice(0, 10)}`, 'volleyball'); const upd = new Map((j.response || []).map(g => [g.id, slimG(g)])); cur.games = (cur.games || []).map(g => upd.get(g.id) || g); changed = true; }
+      if (changed) { cur._at = now.toISOString(); cur.season = season; cur.league = { id: L.id, name: L.name, logo: L.logo }; fs.writeFileSync(f, JSON.stringify(cur)); }
+    }
+  } catch (e) { console.error('falló vóley', e.message); }
 }
 
 // Natación: World Aquatics (competencias en curso). Guarda el índice y el detalle de cada prueba.
@@ -462,6 +494,7 @@ function publish() {
     if (n % 3 === 1) await aquatics(new Date());
     if (n % 2 === 0) await extras(new Date(), FREQ);
     await basket(new Date());
+    await volley(new Date());
     await flushPush();
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();

@@ -2,9 +2,11 @@
 // Corre en GitHub Actions y guarda los scoreboards en la rama "data".
 // Así la app no depende de que ESPN responda a cada usuario (evita bloqueos por IP).
 // Uso: node scripts/fetch-espn.js <carpeta> [--loop <minutos>]
-//  - Con --loop repite cada 2 minutos hasta cumplir los minutos indicados y publica cada vez.
-//  - Ligas con partidos en vivo o por empezar: cada vuelta. Resto: cada 5 vueltas (~10 min).
-//  - Ventana completa (-3..+6 días): al inicio y una vez por hora.
+//  - Con --loop repite cada 60 s hasta cumplir los minutos indicados y publica cada vez.
+//  - Liga+día con partidos en vivo o por empezar: cada vuelta (≤ 1 min de demora).
+//  - Todas las ligas, ayer/hoy/mañana: cada 3 vueltas.
+//  - Resto de la ventana (-3..+10 días): un día por vuelta, rotando (cada ~17 min).
+//  - Además escribe day/<fecha>.json: qué ligas tienen partidos ese día (la app baja solo esas).
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -17,45 +19,70 @@ const leagues = [...new Set([...html.matchAll(/[{,]\s*p:'((?:soccer|rugby|basket
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const hot = new Set(); // ligas con partidos en vivo o cercanos
+const hot = new Set(); // "liga|fecha" con partidos en vivo o cercanos
+const idx = {};        // fecha -> { liga: {n, logo} }
 
 function isHot(j, now) {
   return (j.events || []).some(e => {
     const st = e.status && e.status.type && e.status.type.state;
     if (st === 'in') return true;
     const t = Date.parse(e.date);
-    return st === 'pre' && t - now < 40 * 60e3 && t - now > -4 * 3600e3;
+    return st === 'pre' && t - now < 30 * 60e3 && t - now > -4 * 3600e3;
   });
 }
+function note(p, d, j) {
+  const lg = (j.leagues || [])[0] || {};
+  (idx[d] = idx[d] || {})[p] = { n: (j.events || []).length, logo: (lg.logos && lg.logos[0] && lg.logos[0].href) || '' };
+}
+// cargar lo que ya existe para que el índice esté completo desde el arranque
+try {
+  for (const dir of fs.readdirSync(path.join(OUT, 'sb'))) {
+    const p = dir.replace('_', '/');
+    for (const f of fs.readdirSync(path.join(OUT, 'sb', dir))) {
+      try { note(p, f.replace('.json', ''), JSON.parse(fs.readFileSync(path.join(OUT, 'sb', dir, f), 'utf8'))); } catch (_) {}
+    }
+  }
+} catch (_) {}
 
+async function get(p, d, now) {
+  const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  isHot(j, now.getTime()) ? hot.add(p + '|' + d) : hot.delete(p + '|' + d);
+  j._at = now.toISOString();
+  const f = path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(j));
+  note(p, d, j);
+}
+
+const FAR = [-3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+let farI = 0;
 async function pass(n) {
   const now = new Date();
-  const full = n === 0 || now.getUTCMinutes() < 2;
-  const range = full ? [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6] : [-1, 0, 1];
-  const dates = range.map(o => ymd(new Date(now.getTime() + o * 864e5)));
-  let ok = 0, fail = 0, done = 0;
-  for (const p of leagues) {
-    if (!full && n % 5 !== 0 && !hot.has(p)) continue;
-    let h = false;
-    for (const d of dates) {
-      try {
-        const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
-        if (!r.ok) throw new Error(r.status);
-        const j = await r.json();
-        if (isHot(j, now.getTime())) h = true;
-        j._at = now.toISOString();
-        const f = path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json');
-        fs.mkdirSync(path.dirname(f), { recursive: true });
-        fs.writeFileSync(f, JSON.stringify(j));
-        ok++;
-      } catch (e) { fail++; console.error('falló', p, d, e.message); }
-      await sleep(120);
-    }
-    h ? hot.add(p) : hot.delete(p);
-    done++;
+  const day = o => ymd(new Date(now.getTime() + o * 864e5));
+  const jobs = [];
+  const seen = new Set();
+  const add = (p, d) => { const k = p + '|' + d; if (!seen.has(k)) { seen.add(k); jobs.push([p, d]); } };
+  for (const k of hot) { const [p, d] = k.split('|'); add(p, d); }
+  let what;
+  if (n % 3 === 0) { what = 'ayer/hoy/mañana'; for (const p of leagues) for (const o of [-1, 0, 1]) add(p, day(o)); }
+  else { const o = FAR[farI++ % FAR.length]; what = 'día ' + (o > 0 ? '+' : '') + o; for (const p of leagues) add(p, day(o)); }
+  const range = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  let ok = 0, fail = 0;
+  for (const [p, d] of jobs) {
+    try { await get(p, d, now); ok++; } catch (e) { fail++; console.error('falló', p, d, e.message); }
+    await sleep(100);
   }
-  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify({ at: now.toISOString(), ok, fail, leagues: leagues.length, fetched: done, hot: [...hot], full }));
-  console.log(`${now.toISOString()} vuelta ${n}: ${done} ligas, ${ok} ok, ${fail} fallas, en vivo: ${[...hot].join(' ') || '-'}`);
+  const keep = new Set(range.map(day));
+  for (const d of Object.keys(idx)) {
+    if (!keep.has(d)) continue;
+    const f = path.join(OUT, 'day', d + '.json');
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), leagues: idx[d] }));
+  }
+  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify({ at: now.toISOString(), ok, fail, leagues: leagues.length, jobs: jobs.length, what, hot: [...hot] }));
+  console.log(`${now.toISOString()} vuelta ${n} (${what}): ${jobs.length} pedidos, ${ok} ok, ${fail} fallas, en vivo: ${[...hot].join(' ') || '-'}`);
 }
 
 function publish() {
@@ -78,7 +105,7 @@ function publish() {
     await pass(n);
     if (LOOP_MIN) publish();
     n++;
-    const wait = 120e3 - (Date.now() - t0);
-    if (LOOP_MIN && Date.now() + Math.max(wait, 0) < end) await sleep(Math.max(wait, 5e3)); else break;
+    const wait = 60e3 - (Date.now() - t0);
+    if (LOOP_MIN && Date.now() + Math.max(wait, 0) < end) await sleep(Math.max(wait, 3e3)); else break;
   } while (true);
 })();

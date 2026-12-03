@@ -1196,6 +1196,8 @@ async function loadVolleyAS(slug,comp){
     const list=(j.games||[]).filter(g=>g.ts&&Math.abs(g.ts*1000-now)<45*864e5&&!/^(CANC|POST|AWD|ABD)$/.test(g.st||'')).map(g=>{[g.h,g.a].forEach(x=>{if(x.logo&&!LOGO[canon(x.n)])LOGO[canon(x.n)]=x.logo});
       const st=FN.test(g.st)?'fin':LV.test(g.st)?'live':'prog';
       return {real:1,id:'av'+slug+g.id,s:'voley',comp,t:new Date(g.ts*1000).toISOString(),a:canon(g.h.n),b:canon(g.a.n),st,sa:st!=='prog'&&g.h.s!=null?String(g.h.s):null,sb:st!=='prog'&&g.a.s!=null?String(g.a.s):null,stage:g.week?('Fecha '+g.week):(g.stage||''),tier:3,note:(g.p||[]).length?'Sets: '+g.p.map(x=>x[0]+'-'+x[1]).join(', '):''}});
+    if(!list.length&&!(j.standings||[]).some(x=>x.length))return;
+    if(!SPORTS.voley)SPORTS.voley=['Vóley','#d97706'];
     LIVE.cache.set('av|'+slug,list);
     if(list.length&&!COMPS.some(c=>c.s==='voley'&&c.comp===comp))COMPS.push({s:'voley',comp});
     const gr=(j.standings||[]).filter(x=>x.length);
@@ -2152,7 +2154,7 @@ function setupRugbyComps(){
 }
 /* ---------- golf, combate, automovilismo y olímpicos ---------- */
 function setupMore(){
-  Object.assign(SPORTS,{voley:['Vóley','#d97706'],golf:['Golf','#2e7d32'],motor:['Automovilismo','#b5361b'],combate:['Combate','#8b1e3f'],olimp:['Olímpicos','#1f6fd1']});
+  Object.assign(SPORTS,{golf:['Golf','#2e7d32'],motor:['Automovilismo','#b5361b'],combate:['Combate','#8b1e3f'],olimp:['Olímpicos','#1f6fd1']});
   Object.assign(SVGI,{voley:'<circle cx="12" cy="12" r="9.2"/><path d="M12 2.8c-1 4.6.6 8.4 4.6 11.2M3.6 9.2c4.4-1.4 8.5-.6 11.6 2.8M7 19.6c.6-4.6 3.2-7.8 7.7-9.5"/>',golf:'<path d="M8 21V3l9 3.5-9 3.5"/><path d="M4 21h9"/>',motor:'<circle cx="7" cy="16.5" r="2.6"/><circle cx="17.5" cy="16.5" r="2.6"/><path d="M2.5 16.5V12l3-4h8l4 4h3.5v4.5"/><path d="M9.6 16.5h5.3"/>',combate:'<path d="M7 4.5h7.5a3.5 3.5 0 0 1 3.5 3.5v4a5 5 0 0 1-5 5H9a4 4 0 0 1-4-4V6.5a2 2 0 0 1 2-2z"/><path d="M9 17v3.5h6V17M5 10h5"/>',olimp:'<circle cx="5.5" cy="10" r="3"/><circle cx="12" cy="10" r="3"/><circle cx="18.5" cy="10" r="3"/><circle cx="8.8" cy="13.6" r="3"/><circle cx="15.2" cy="13.6" r="3"/>'});
   Object.assign(SICO,{voley:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 2.5c-1 4.8.6 8.7 4.8 11.6M3.3 9c4.6-1.5 8.8-.6 12 2.9M6.8 20c.6-4.8 3.3-8 8-9.8" stroke="#fff" stroke-width="1.4" fill="none"/>',golf:'<rect x="2" y="2" width="20" height="20" rx="10" fill="currentColor"/><path d="M10 18V6l6 2.5-6 2.5" stroke="#fff" stroke-width="1.6" fill="none"/>',motor:'<rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><circle cx="8" cy="15" r="2" fill="#fff"/><circle cx="16" cy="15" r="2" fill="#fff"/><path d="M5 15v-3l2.5-3h6.5l3 3H19v3" stroke="#fff" stroke-width="1.4" fill="none"/>',combate:'<rect x="2" y="2" width="20" height="20" rx="10" fill="currentColor"/><path d="M8 7h6a3 3 0 0 1 3 3v2a4 4 0 0 1-4 4h-3a3 3 0 0 1-3-3V8z" fill="#fff"/>',olimp:'<rect x="2" y="2" width="20" height="20" rx="10" fill="currentColor"/><g stroke="#fff" stroke-width="1.3" fill="none"><circle cx="7.5" cy="10.5" r="2.4"/><circle cx="12" cy="10.5" r="2.4"/><circle cx="16.5" cy="10.5" r="2.4"/><circle cx="9.7" cy="13.5" r="2.4"/><circle cx="14.3" cy="13.5" r="2.4"/></g>'});
   Object.assign(SPW,{voley:/voley|volley|voleibol/,golf:/golf|pga|grillo|tosti/,motor:/automovil|indy|turismo carretera|\btc\b|tc2000|fierro/,combate:/ufc|boxeo|mma|pfl|combate|pelea/,olimp:/olimpic|natacion|nadador|atletismo|hein/});
@@ -2164,6 +2166,7 @@ function setupMore(){
     {id:'t2k261213',comp:'TC2000',t:'2026-12-13T12:00:00Z',one:'TC2000 · última fecha del año',stage:'Final del campeonato'}];
   M.forEach(x=>{const e=Object.assign({real:1,s:'motor',st:Date.parse(x.t)+20*3600e3<Date.now()?'fin':'prog',allday:1,tier:x.final?4:3,c:['AR']},x);STATIC.push(e);EV.push(e)});
   ['Turismo Carretera','TC2000'].forEach(c=>COMPS.push({s:'motor',comp:c}));
+  STV['motor|Turismo Carretera']=[{id:'tabla',label:'Copa de Oro',tables:[{title:'Copa de Oro · los 4 primeros tras Río Cuarto (15/11)',cols:[CL,{h:'Piloto',tm:1},{h:'Pts',pt:1}],rows:[[1,'Julián Santero',146],[2,'Agustín Canapino',136],[3,'Otto Fritzler',124],[4,'Matías Rossi',123]],zones:[],legend:[]}]}];
 }
 const ARGF=x=>x&&x.athlete&&x.athlete.flag&&x.athlete.flag.alt==='Argentina';
 const pnm=x=>(x.athlete&&(x.athlete.displayName||x.athlete.fullName))||'';

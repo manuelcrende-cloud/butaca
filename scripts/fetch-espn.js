@@ -55,7 +55,7 @@ function extraUrls(now) {
   for (const p of leagues) if (p.startsWith('soccer/')) { u.push(`${S}${p}/standings?lang=es&region=ar`, `${BASE}${p}/statistics`); }
   u.push(`${S}basketball/nba/standings?lang=es&region=ar`, `${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`, `${S}racing/f1/standings`);
   for (const id of [270559, 267979, 271937, 270557]) u.push(`${S}rugby/${id}/standings?season=${RY}`);
-  u.push(`${S}rugby/242041/standings`);
+  u.push(`${S}rugby/242041/standings`, `${S}rugby/271937/standings?season=${RY - 1}`);
   for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
   u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
   u.push('https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders', 'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders');
@@ -79,6 +79,15 @@ function slim(url, j) {
     return { _at: j._at, rankings: (j.rankings || []).slice(0, 1).map(r => ({ name: r.name, ranks: (r.ranks || []).slice(0, 300).map(x => ({ current: x.current, previous: x.previous, points: x.points, athlete: x.athlete && { displayName: x.athlete.displayName, flag: x.athlete.flag, flagAltText: x.athlete.flagAltText } })) })) };
   }
   return j;
+}
+
+// Sondeo de fuentes para básquet (ACB, Liga Nacional, EuroLeague): guarda la respuesta cruda para evaluarlas
+async function probe(now) {
+  const urls = ['https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4408', 'https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4408', 'https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4408&s=2026-2027', 'https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=Argentina&s=Basketball', 'https://api-live.euroleague.net/v1/results?seasonCode=E2026', 'https://api-live.euroleague.net/v1/standings?seasonCode=E2026', 'https://api-live.euroleague.net/v2/competitions/E/seasons/E2026/games'];
+  for (const [i, u] of urls.entries()) {
+    try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)', Accept: 'application/json' } }); const t = await r.text(); fs.mkdirSync(path.join(OUT, 'probe'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'probe', i + '.txt'), `${u}\n${r.status} ${r.headers.get('content-type')}\n` + t.slice(0, 200000)); } catch (e) { console.error('sondeo', u, e.message); }
+    await sleep(300);
+  }
 }
 
 async function extras(now) {
@@ -212,7 +221,7 @@ function publish() {
   do {
     const t0 = Date.now();
     await pass(n);
-    if (n % 15 === 1) await extras(new Date());
+    if (n % 15 === 1) { await extras(new Date()); if (n === 1) await probe(new Date()); }
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();

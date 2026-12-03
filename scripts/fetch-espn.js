@@ -107,6 +107,43 @@ async function euroleague(now) {
   } catch (e) { console.error('falló euroleague', e.message); }
 }
 
+// Liga Nacional (Argentina) y Liga ACB (España) vía API-Sports (plan gratis: 100 pedidos/día).
+// Necesita el secreto APISPORTS_KEY. Presupuesto: temporada cada 3 h, tabla cada 6 h, en vivo cada 15 min solo con partidos en juego.
+const AS_KEY = process.env.APISPORTS_KEY || '';
+const AS = { last: {}, ids: null };
+async function asGet(q) {
+  const r = await fetch('https://v1.basketball.api-sports.io/' + q, { headers: { 'x-apisports-key': AS_KEY } });
+  const j = await r.json();
+  if (j.errors && Object.keys(j.errors).length) throw new Error(JSON.stringify(j.errors).slice(0, 200));
+  return j;
+}
+async function basket(now) {
+  if (!AS_KEY) return;
+  const due = (k, ms) => { if (Date.now() - (AS.last[k] || 0) < ms) return false; AS.last[k] = Date.now(); return true; };
+  try {
+    const idf = path.join(OUT, 'u', 'apisports_ids.json');
+    if (!AS.ids) { try { AS.ids = JSON.parse(fs.readFileSync(idf, 'utf8')); } catch (_) {} }
+    if (!AS.ids) {
+      const find = async (country, re) => { const j = await asGet('leagues?country=' + encodeURIComponent(country)); const L = (j.response || []).find(x => re.test(x.name)); return L ? { id: L.id, name: L.name, logo: L.logo, seasons: (L.seasons || []).map(s => s.season) } : null; };
+      AS.ids = { lnb: await find('Argentina', /^(Liga A|LNB|Liga Nacional)/i), acb: await find('Spain', /^ACB$|Liga ACB|Liga Endesa/i) };
+      fs.mkdirSync(path.dirname(idf), { recursive: true }); fs.writeFileSync(idf, JSON.stringify(AS.ids));
+    }
+    const season = now.getUTCMonth() >= 6 ? `${now.getUTCFullYear()}-${now.getUTCFullYear() + 1}` : `${now.getUTCFullYear() - 1}-${now.getUTCFullYear()}`;
+    for (const [slug, L] of Object.entries(AS.ids || {})) {
+      if (!L) continue;
+      const f = path.join(OUT, 'u', `basket_${slug}.json`);
+      let cur = {}; try { cur = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {}
+      const slimG = g => ({ id: g.id, ts: g.timestamp, st: g.status && g.status.short, timer: g.status && g.status.timer, stage: g.stage, week: g.week, h: { n: g.teams.home.name, logo: g.teams.home.logo, s: g.scores.home.total }, a: { n: g.teams.away.name, logo: g.teams.away.logo, s: g.scores.away.total } });
+      let changed = false;
+      if (due('g' + slug, 3 * 3600e3)) { const j = await asGet(`games?league=${L.id}&season=${season}`); cur.games = (j.response || []).map(slimG); changed = true; }
+      if (due('s' + slug, 6 * 3600e3)) { const j = await asGet(`standings?league=${L.id}&season=${season}`); cur.standings = (j.response || []).map(gr => gr.map(x => ({ pos: x.position, group: x.group && x.group.name, n: x.team.name, logo: x.team.logo, pj: x.games.played, w: x.games.win.total, l: x.games.lose.total, pf: x.points.for, pa: x.points.against }))); changed = true; }
+      const live = (cur.games || []).some(g => g.ts * 1000 < Date.now() && Date.now() - g.ts * 1000 < 3 * 3600e3 && !/^(FT|AOT|CANC|POST|AWD|ABD)$/.test(g.st || ''));
+      if (live && due('l' + slug, 15 * 60e3)) { const j = await asGet(`games?league=${L.id}&season=${season}&date=${now.toISOString().slice(0, 10)}`); const upd = new Map((j.response || []).map(g => [g.id, slimG(g)])); cur.games = (cur.games || []).map(g => upd.get(g.id) || g); changed = true; }
+      if (changed) { cur._at = now.toISOString(); cur.season = season; cur.league = L; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(cur)); }
+    }
+  } catch (e) { console.error('falló básquet', e.message); }
+}
+
 async function extras(now) {
   let ok = 0, fail = 0;
   for (const url of extraUrls(now)) {
@@ -239,8 +276,9 @@ function publish() {
     const t0 = Date.now();
     await pass(n);
     if (n % 15 === 1) await extras(new Date());
-    if (n % 3 === 0) await euroleague(new Date());
     else if (n % 5 === 3) await quickStand(new Date());
+    if (n % 3 === 0) await euroleague(new Date());
+    await basket(new Date());
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();
     n++;

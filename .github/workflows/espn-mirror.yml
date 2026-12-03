@@ -25,6 +25,8 @@ jobs:
           git fetch origin data:data || true
           if git show-ref --quiet refs/heads/data; then git worktree add out data; else git worktree add --detach out && cd out && git checkout --orphan data && git rm -rf . >/dev/null 2>&1 || true; fi
       - name: Descargar y publicar resultados cada 2 minutos (50 min)
+        env:
+          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
         run: node scripts/fetch-espn.js out --loop 50
       - name: Encadenar la próxima vuelta
         if: always()

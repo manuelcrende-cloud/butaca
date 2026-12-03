@@ -6,6 +6,7 @@
 //  - Liga+día con partidos en vivo o por empezar: cada vuelta (≤ 1 min de demora).
 //  - Todas las ligas, ayer/hoy/mañana: cada 3 vueltas.
 //  - Resto de la ventana (-3..+10 días): un día por vuelta, rotando (cada ~17 min).
+//  - Cada ~15 min: tablas, rankings y estadísticas en u/.
 //  - Además escribe day/<fecha>.json: qué ligas tienen partidos ese día (la app baja solo esas).
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +44,36 @@ try {
     }
   }
 } catch (_) {}
+
+
+// Tablas, rankings y estadísticas (mismas URLs que pide la app; la app las lee de acá primero)
+const ukey = u => u.replace(/^https?:\/\//, '').replace(/[^A-Za-z0-9.]+/g, '_') + '.json';
+function extraUrls(now) {
+  const S = 'https://site.api.espn.com/apis/v2/sports/';
+  const Y = now.getUTCFullYear(), RY = Y + (now.getUTCMonth() >= 7 ? 1 : 0);
+  const u = [];
+  for (const p of leagues) if (p.startsWith('soccer/')) { u.push(`${S}${p}/standings?lang=es&region=ar`, `${BASE}${p}/statistics`); }
+  u.push(`${S}basketball/nba/standings?lang=es&region=ar`, `${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`, `${S}racing/f1/standings`);
+  for (const id of [270559, 267979, 271937, 270557]) u.push(`${S}rugby/${id}/standings?season=${RY}`);
+  u.push(`${S}rugby/242041/standings`);
+  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
+  u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
+  u.push('https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders', 'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders');
+  return u;
+}
+async function extras(now) {
+  let ok = 0, fail = 0;
+  for (const url of extraUrls(now)) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); j._at = now.toISOString();
+      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
+    } catch (e) { fail++; console.error('falló extra', url, e.message); }
+    await sleep(100);
+  }
+  console.log(`tablas/rankings: ${ok} ok, ${fail} fallas`);
+}
 
 async function get(p, d, now) {
   const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
@@ -103,6 +134,7 @@ function publish() {
   do {
     const t0 = Date.now();
     await pass(n);
+    if (n % 15 === 1) await extras(new Date());
     if (LOOP_MIN) publish();
     n++;
     const wait = 60e3 - (Date.now() - t0);

@@ -139,7 +139,7 @@ async function basket(now) {
       if (changed) detectBasket('as' + slug, (cur.games || []).filter(g => Math.abs(g.ts * 1000 - Date.now()) < 864e5), L.name || slug, g => ['asb:' + g.h.id, 'asb:' + g.a.id]);
       if (changed) { cur._at = now.toISOString(); cur.season = season; cur.league = L; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(cur)); }
     }
-  } catch (e) { console.error('falló básquet', e.message); }
+  } catch (e) { console.error('falló básquet', e.message); try { fs.writeFileSync(path.join(OUT, 'u', 'apisports_err.json'), JSON.stringify({ at: now.toISOString(), basket: e.message })); } catch (_) {} }
 }
 
 // Vóley (API-Sports): ligas argentinas
@@ -153,7 +153,7 @@ async function volley(now) {
       const j = await asGet('leagues?country=Argentina', 'volleyball');
       const all = (j.response || []).map(x => ({ id: x.id, name: x.name, type: x.type, logo: x.logo, seasons: (x.seasons || []).map(z => ({ s: z.season, cur: !!z.current, start: z.start, end: z.end })) }));
       const pick = re => all.find(x => re.test(x.name)) || null;
-      AS.vids = { all, lva: pick(/^(?!.*(wom|fem)).*(Liga|Serie A|A1)/i), lvaf: pick(/(Liga|Serie A|A1).*(wom|fem)|(wom|fem).*(Liga|Serie A|A1)/i) };
+      AS.vids = { all, lva: pick(/^LVA$|^(?!.*(wom|fem)).*(Liga|Serie A|A1)/i), lvaf: pick(/(Liga|Serie A|A1).*(wom|fem)|(wom|fem).*(Liga|Serie A|A1)/i) };
       fs.mkdirSync(path.dirname(idf), { recursive: true }); fs.writeFileSync(idf, JSON.stringify(AS.vids));
     }
     for (const slug of ['lva', 'lvaf']) {
@@ -171,7 +171,7 @@ async function volley(now) {
       if (live && due('vl' + slug, 15 * 60e3)) { const j = await asGet(`games?league=${L.id}&season=${season}&date=${now.toISOString().slice(0, 10)}`, 'volleyball'); const upd = new Map((j.response || []).map(g => [g.id, slimG(g)])); cur.games = (cur.games || []).map(g => upd.get(g.id) || g); changed = true; }
       if (changed) { cur._at = now.toISOString(); cur.season = season; cur.league = { id: L.id, name: L.name, logo: L.logo }; fs.writeFileSync(f, JSON.stringify(cur)); }
     }
-  } catch (e) { console.error('falló vóley', e.message); }
+  } catch (e) { console.error('falló vóley', e.message); try { fs.writeFileSync(path.join(OUT, 'u', 'apisports_err_v.json'), JSON.stringify({ at: now.toISOString(), volley: e.message })); } catch (_) {} }
 }
 
 // Natación: World Aquatics (competencias en curso). Guarda el índice y el detalle de cada prueba.

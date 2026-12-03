@@ -911,7 +911,7 @@ const padelHit=(e,n)=>{if(e.s!=='padel')return false;const sur=String(n).split('
 const isFav=e=>!!(P.favs.length&&((e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)))||P.favs.some(n=>padelHit(e,n))||(e.s==='f1'&&P.favs.some(n=>F1D.has(n)))||argOf(e).some(n=>P.favs.includes(n))));
 const tkey=e=>e.s+'|'+e.comp;
 
-const REL=["futbol|Torneo Clausura", "futbol|Copa Libertadores", "futbol|Copa Sudamericana", "futbol|Champions League", "f1|Fórmula 1", "rugby|Nations Championship", "futbol|Premier League", "futbol|LaLiga", "tenis|Copa Davis", "tenis|Grand Slams", "basquet|NBA", "tenis|ATP", "futbol|MLS", "futbol|Serie A", "padel|Premier Padel", "rugby|URBA Top 14", "rugby|Circuito Seven", "futbol|Brasileirão", "futbol|Bundesliga", "futbol|Ligue 1", "rugby|Top 14 Francia", "rugby|Premiership", "rugby|Champions Cup", "rugby|Súper Rugby Américas", "rugby|United Rugby Championship", "rugby|Seis Naciones", "rugby|Rugby Championship", "rugby|Super Rugby Pacific", "tenis|WTA", "futbol|Liga MX", "nfl|NFL"];
+const REL=["futbol|Torneo Clausura", "futbol|Copa Argentina", "futbol|Eliminatorias Conmebol", "futbol|Amistosos internacionales", "futbol|Copa Libertadores", "futbol|Copa Sudamericana", "futbol|Champions League", "futbol|Copa Intercontinental", "futbol|Mundial de Clubes", "futbol|Primera Nacional", "futbol|Recopa Sudamericana", "f1|Fórmula 1", "rugby|Nations Championship", "futbol|Premier League", "futbol|LaLiga", "futbol|Europa League", "tenis|Copa Davis", "tenis|Grand Slams", "basquet|NBA", "tenis|ATP", "futbol|MLS", "futbol|Serie A", "padel|Premier Padel", "rugby|URBA Top 14", "rugby|Circuito Seven", "futbol|Brasileirão", "futbol|Bundesliga", "futbol|Ligue 1", "futbol|Conference League", "futbol|Copa del Rey", "futbol|FA Cup", "futbol|Coppa Italia", "futbol|Supercopa de España", "futbol|Carabao Cup", "futbol|DFB Pokal", "futbol|Copa de Francia", "futbol|Copa do Brasil", "futbol|Primeira Liga", "futbol|Liga Uruguaya", "futbol|Liga BetPlay", "futbol|UEFA Nations League", "futbol|Concacaf Champions", "rugby|Top 14 Francia", "rugby|Premiership", "rugby|Champions Cup", "rugby|Súper Rugby Américas", "rugby|United Rugby Championship", "rugby|Seis Naciones", "rugby|Rugby Championship", "rugby|Super Rugby Pacific", "tenis|WTA", "futbol|Liga MX", "nfl|NFL"];
 const relBase=k=>{const L=(P.relOrder&&P.relOrder.length)?P.relOrder:REL;const i=L.indexOf(k);return i<0?(L===REL?99:200+REL.indexOf(k)):i};
 const sportIdx=s=>{const so=(P.sportOrder&&P.sportOrder.length)?P.sportOrder:[];const i=so.indexOf(s);if(i>=0)return i;const ks=Object.keys(SPORTS);return 50+ks.indexOf(s)};
 const relOf=k=>{if(!k)return 1e6;const pi=(P.pins||[]).indexOf(k);if(pi>=0)return pi;const di=(P.down||[]).indexOf(k);if(di>=0)return 100000+di;return 1000+relBase(k)};
@@ -1251,7 +1251,7 @@ const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 let DEFERRED=null;
 const instSeen=()=>{try{return +localStorage.getItem('bt-inst')||0}catch(e){return 0}};
 function showInst(force){if(STANDALONE)return;if(!force&&Date.now()-instSeen()<7*864e5)return;
-  if(IOS){$('insttx').innerHTML='En Safari tocá <b>Compartir</b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> y después <b>“Agregar a inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}
+  if(IOS){const SH='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';if(/CriOS/.test(navigator.userAgent)){$('insttx').innerHTML='En Chrome tocá <b>Compartir</b> '+SH+' (arriba a la derecha, en la barra de direcciones) y después <b>“Agregar a pantalla de inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}$('insttx').innerHTML='En Safari tocá <b>Compartir</b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> y después <b>“Agregar a inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}
   if(DEFERRED){$('instgo').hidden=false;$('instb').hidden=false}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e;setTimeout(()=>showInst(false),4000);const b=$('instset');if(b)b.hidden=false});
 window.addEventListener('appinstalled',()=>{$('instb').hidden=true;DEFERRED=null;toast('¡Listo! Butaca quedó instalada')});
@@ -1451,6 +1451,29 @@ const LIVE={
     {comp:'Torneo Clausura',s:'futbol',p:'soccer/arg.1',tier:5,c:['AR']},
     {comp:'Copa Libertadores',s:'futbol',p:'soccer/conmebol.libertadores',tier:5,c:['AR','UY','PE','CO','CL']},
     {comp:'Champions League',s:'futbol',p:'soccer/uefa.champions',tier:5},
+    {comp:'Copa Sudamericana',s:'futbol',p:'soccer/conmebol.sudamericana',tier:5,c:['AR','UY','PE','CO','CL']},
+    {comp:'Copa Argentina',s:'futbol',p:'soccer/arg.copa',tier:5,c:['AR']},
+    {comp:'Primera Nacional',s:'futbol',p:'soccer/arg.2',tier:3,c:['AR']},
+    {comp:'Amistosos internacionales',s:'futbol',p:'soccer/fifa.friendly',tier:4},
+    {comp:'Eliminatorias Conmebol',s:'futbol',p:'soccer/fifa.worldq.conmebol',tier:5},
+    {comp:'Europa League',s:'futbol',p:'soccer/uefa.europa',tier:4},
+    {comp:'Conference League',s:'futbol',p:'soccer/uefa.europa.conf',tier:3},
+    {comp:'Mundial de Clubes',s:'futbol',p:'soccer/fifa.cwc',tier:5},
+    {comp:'Copa Intercontinental',s:'futbol',p:'soccer/fifa.intercontinental_cup',tier:5},
+    {comp:'Recopa Sudamericana',s:'futbol',p:'soccer/conmebol.recopa',tier:4},
+    {comp:'Concacaf Champions',s:'futbol',p:'soccer/concacaf.champions',tier:3},
+    {comp:'UEFA Nations League',s:'futbol',p:'soccer/uefa.nations',tier:3},
+    {comp:'FA Cup',s:'futbol',p:'soccer/eng.fa',tier:3},
+    {comp:'Carabao Cup',s:'futbol',p:'soccer/eng.league_cup',tier:3},
+    {comp:'Copa del Rey',s:'futbol',p:'soccer/esp.copa_del_rey',tier:3},
+    {comp:'Supercopa de España',s:'futbol',p:'soccer/esp.super_cup',tier:3},
+    {comp:'Coppa Italia',s:'futbol',p:'soccer/ita.coppa_italia',tier:3},
+    {comp:'DFB Pokal',s:'futbol',p:'soccer/ger.dfb_pokal',tier:3},
+    {comp:'Copa de Francia',s:'futbol',p:'soccer/fra.coupe_de_france',tier:3},
+    {comp:'Primeira Liga',s:'futbol',p:'soccer/por.1',tier:3,st:'por.1'},
+    {comp:'Copa do Brasil',s:'futbol',p:'soccer/bra.copa_do_brazil',tier:3},
+    {comp:'Liga Uruguaya',s:'futbol',p:'soccer/uru.1',tier:3,st:'uru.1'},
+    {comp:'Liga BetPlay',s:'futbol',p:'soccer/col.1',tier:3,st:'col.1'},
     {comp:'Premier League',s:'futbol',p:'soccer/eng.1',tier:4,st:'eng.1'},
     {comp:'LaLiga',s:'futbol',p:'soccer/esp.1',tier:4,st:'esp.1'},
     {comp:'Serie A',s:'futbol',p:'soccer/ita.1',tier:4,st:'ita.1'},

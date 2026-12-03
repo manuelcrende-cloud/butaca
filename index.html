@@ -1252,7 +1252,7 @@ function renderSide(){
     const cl=!SIDEOPEN.has(s);
     h+=`<div class="sdr"><button class="sdh" data-sidetog="${s}" aria-expanded="${!cl}"><span class="car">${cl?'▸':'▾'}</span><span class="semo" aria-hidden="true">${SEMO[s]||'•'}</span>${esc(v[0])}</button><span class="sct"><button data-sact="smv" data-d="-1" data-k="${s}" title="Subir deporte" aria-label="Subir ${esc(v[0])}" ${si===0?'disabled':''}>▲</button><button data-sact="smv" data-d="1" data-k="${s}" title="Bajar deporte" aria-label="Bajar ${esc(v[0])}" ${si===sports.length-1?'disabled':''}>▼</button><button data-sact="shide" data-k="${s}" title="Ocultar ${esc(v[0])} de la agenda (lo recuperás abajo, en Ocultos)" aria-label="Ocultar ${esc(v[0])}">−</button></span></div>`+(cl?'':(s==='futbol'?subReg(g):g.map(k=>item(k,'')).join('')))});
   if(down.length)h+=secH('Al fondo',IC.down)+down.map(k=>item(k,'down',true)).join('');
-  if(more.length){const mo=SIDEOPEN.has('_more');h+=secH(`Más torneos (${more.length})`,IC.more,'_more',mo)+(mo?`<p class="sehint">Tocá ＋ para sumarlos a tu agenda.</p>`+more.sort((x,y)=>relOf(x)-relOf(y)).map(k=>`<div class="nvr dn"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(nm(k))}</span>${cflag(k)}</button><span class="sct" style="display:flex"><button data-sact="show" data-k="${esc(k)}" title="Sumar a la agenda" aria-label="Sumar ${esc(nm(k))} a la agenda">＋</button></span></div>`).join(''):'')}
+  if(more.length){const mo=SIDEOPEN.has('_more');h+=secH(`Más torneos (${more.length})`,IC.more,'_more',mo)+(mo?`<p class="sehint">Tocá ＋ para sumarlos a tu agenda.</p>`+(()=>{const bySp={};more.forEach(k=>{const sp=k.split('|')[0];(bySp[sp]=bySp[sp]||[]).push(k)});return Object.keys(bySp).sort((a,b)=>Object.keys(SPORTS).indexOf(a)-Object.keys(SPORTS).indexOf(b)).map(sp=>`<div class="sdsub"><span class="semo" aria-hidden="true">${SEMO[sp]||''}</span>${esc(SPORTS[sp][0])}</div>`+bySp[sp].sort((x,y)=>relOf(x)-relOf(y)).map(k=>`<div class="nvr dn"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(nm(k))}</span>${cflag(k)}</button><span class="sct" style="display:flex"><button data-sact="show" data-k="${esc(k)}" title="Sumar a la agenda" aria-label="Sumar ${esc(nm(k))} a la agenda">＋</button></span></div>`).join('')).join('')})():'')}
   const hs=(P.hideSports||[]).filter(x=>SPORTS[x]);const hr=(P.hideRegs||[]).filter(x=>REG[x]);
   if(hs.length||hr.length)h+=secH('Ocultos',IC.hid)+hr.map(r=>`<div class="nvr dn"><span class="nv" style="cursor:default"><span class="semo" aria-hidden="true">${REG[r][1]?`<img class="cfl" src="https://flagcdn.com/w40/${REG[r][1]}.png" alt="" loading="lazy" onerror="this.remove()">`:SEMO.futbol}</span><span class="nvt">Fútbol · ${esc(REG[r][0])}</span></span><span class="sct" style="display:flex"><button data-sact="rshow" data-k="${r}" title="Volver a mostrar ${esc(REG[r][0])}" aria-label="Mostrar ${esc(REG[r][0])}">＋</button></span></div>`).join('')+hs.map(x=>`<div class="nvr dn"><span class="nv" style="cursor:default"><span class="semo" aria-hidden="true">${SEMO[x]||'•'}</span><span class="nvt">${esc(SPORTS[x][0])}</span></span><span class="sct" style="display:flex"><button data-sact="sshow" data-k="${x}" title="Volver a mostrar ${esc(SPORTS[x][0])}" aria-label="Mostrar ${esc(SPORTS[x][0])}">＋</button></span></div>`).join('');
   $('side').innerHTML=h;
@@ -1296,7 +1296,8 @@ function loadSeason(k){if(SEASON.has(k))return;SEASON.add(k);const [s,c]=k.split
   getJSON(`${LIVE.base}${L.p}/scoreboard?dates=${seasonRange()}&limit=900&lang=es&region=ar`).then(j=>{const list=(j.events||[]).map(ev=>{try{return fromESPN(ev,L)}catch(_){return null}}).filter(Boolean);if(!list.length)return;LIVE.cache.set(L.p+'|season',list);merge();if(VIEW===k)render()}).catch(()=>{})}
 // Vistas fijas verificadas (ediciones terminadas, acumulados)
 const SV_CUM=['Fiji','Argentina','Sudáfrica','Francia','Nueva Zelanda','España','Australia','Estados Unidos'];
-const XV={
+const XV={};
+function setupXV(){Object.assign(XV,{
  'rugby|Champions Cup':[
   {id:'cc26',label:'Cuadro 2025-26',bracketData:[
    ['Octavos · 3 al 5 de abril',[{a:'Northampton',b:'Castres',sa:'49',sb:'41',w:'a'},{a:'Bath',b:'Saracens',sa:'31',sb:'22',w:'a'},{a:'Toulon',b:'Stormers',sa:'28',sb:'27',w:'a'},{a:'Glasgow Warriors',b:'Bulls',sa:'25',sb:'21',w:'a'},{a:'Toulouse',b:'Bristol Bears',sa:'59',sb:'26',w:'a'},{a:'Harlequins',b:'Sale Sharks',sa:'17',sb:'26',w:'b'},{a:'Bordeaux-Bègles',b:'Leicester Tigers',sa:'64',sb:'14',w:'a'},{a:'Leinster',b:'Edinburgh',sa:'49',sb:'31',w:'a'}]],
@@ -1311,7 +1312,7 @@ const XV={
    ['Final · 29 de noviembre',[{a:'Fiji',b:'Argentina',sa:'21',sb:'14',w:'a',info:'Los Pumas 7s, subcampeones invictos hasta la final'}]],
    ['5° y 7° puesto',[{a:'Nueva Zelanda',b:'España',w:'a',info:'5° Nueva Zelanda'},{a:'Australia',b:'Estados Unidos',w:'a',info:'7° Australia'}]]],title:'Seven de Dubái · 28 y 29 de noviembre'},
   {id:'t2526',label:'Temporada 2025-26',tables:[{title:'Circuito Mundial masculino 2025-26 (fase regular)',cols:[CL,CT,{h:'Dub',sm:1},{h:'CT',sm:1},{h:'Sin',sm:1},{h:'Per',sm:1},{h:'Van',sm:1},{h:'NY',sm:1},{h:'Pts',pt:1}],rows:[[1,'Sudáfrica',12,20,14,20,20,20,106],[2,'Fiji',16,16,20,18,16,18,104],[3,'Australia',18,8,12,16,14,14,82],[4,'Nueva Zelanda',20,12,16,14,8,10,80],[5,'Francia',14,14,18,8,10,12,76],[6,'Argentina',6,18,8,12,12,16,72],[7,'España',10,6,10,10,18,8,64],[8,'Gran Bretaña',8,10,6,6,6,6,42]],zones:[],legend:[],foot:'Después vino el Campeonato Mundial (Hong Kong, Valladolid y Burdeos), que ganó Sudáfrica.'}]}]
-};
+})}
 const NEXTUP={'tenis|ATP':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); Brisbane y Hong Kong empiezan el 4 de enero y el Abierto de Australia, el 17.','tenis|WTA':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); el Abierto de Australia empieza el 17 de enero.','tenis|Copa Davis':'La edición 2027 arranca con los Qualifiers de primera ronda, la semana del 1 de febrero.'};
 function renderComp(k){
   const [s,c]=k.split('|');const sp=SPORTS[s];
@@ -2049,6 +2050,7 @@ function setupPadel(){
 
 setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);
 setTimeout(loadRugbyESPN,2500);
+setupXV();
 window.__bt={COMPS,tkey,render,go:(v,t)=>{VIEW=v;TAB=t;render()},LIVE};
 setInterval(()=>{if(document.hidden)return;LIVE.standDone=false;loadStandings();loadSTV()},5*60e3);
 const _today=()=>{const n=new Date();return `${n.getFullYear()}-${_p(n.getMonth()+1)}-${_p(n.getDate())}`};

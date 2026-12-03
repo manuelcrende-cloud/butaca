@@ -1,17 +1,18 @@
 name: Espejo de resultados (ESPN)
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: espn-mirror
   cancel-in-progress: false
 jobs:
   mirror:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,18 +20,14 @@ jobs:
           node-version: 20
       - name: Traer rama data
         run: |
+          git config --global user.name "butaca-bot"
+          git config --global user.email "butaca-bot@users.noreply.github.com"
           git fetch origin data:data || true
           if git show-ref --quiet refs/heads/data; then git worktree add out data; else git worktree add --detach out && cd out && git checkout --orphan data && git rm -rf . >/dev/null 2>&1 || true; fi
-      - name: Descargar resultados
-        run: node scripts/fetch-espn.js out
-      - name: Publicar en rama data
-        run: |
-          cd out
-          git config user.name "butaca-bot"
-          git config user.email "butaca-bot@users.noreply.github.com"
-          git add -A
-          git commit -q -m "datos $(date -u +%FT%TZ)" || exit 0
-          # una sola versión para no inflar el repo
-          root=$(git rev-list --max-parents=0 HEAD | tail -1)
-          if [ "$(git rev-list --count HEAD)" -gt 1 ]; then git reset -q --soft "$root" && git commit -q --amend -m "datos $(date -u +%FT%TZ)"; fi
-          git push -q -f origin HEAD:data
+      - name: Descargar y publicar resultados cada 2 minutos (50 min)
+        run: node scripts/fetch-espn.js out --loop 50
+      - name: Encadenar la próxima vuelta
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run espn-mirror.yml --ref main || true

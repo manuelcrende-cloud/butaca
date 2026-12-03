@@ -1,1 +1,20 @@
-{"name":"Butaca","short_name":"Butaca","start_url":"./","display":"standalone","background_color":"#0f1115","theme_color":"#0f1115","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}
+{
+  "name": "Butaca · Agenda deportiva",
+  "short_name": "Butaca",
+  "description": "Qué se juega hoy, dónde verlo y la repetición. Fútbol, F1, tenis, rugby, básquet, NFL y pádel.",
+  "id": "./",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["sports", "news"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

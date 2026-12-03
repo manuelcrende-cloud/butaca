@@ -140,6 +140,28 @@ async function basket(now) {
   } catch (e) { console.error('falló básquet', e.message); }
 }
 
+// Natación: World Aquatics (competencias en curso). Guarda el índice y el detalle de cada prueba.
+const WA = [5052];
+const waDone = {};
+async function aquatics(now) {
+  for (const cid of WA) {
+    try {
+      const get = async u => { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } }); if (!r.ok) throw new Error(r.status); return r.json(); };
+      const comp = await get(`https://api.worldaquatics.com/fina/competitions/${cid}/events`);
+      const live = comp.IsLive || (Date.parse(comp.From) - now < 864e5 && now - Date.parse(comp.To) < 864e5);
+      const dir = path.join(OUT, 'u', 'wa', String(cid)); fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ _at: now.toISOString(), ...comp }));
+      for (const sp of comp.Sports || []) for (const d of sp.DisciplineList || []) {
+        const fin = (d.HeatList || []).length && (d.HeatList || []).every(h => h.ResultStatus === 'OFFICIAL');
+        if (fin && waDone[d.Id]) continue;
+        if (!live && waDone[d.Id]) continue;
+        try { const j = await get(`https://api.worldaquatics.com/fina/events/${d.Id}`); j._at = now.toISOString(); fs.writeFileSync(path.join(dir, d.Id + '.json'), JSON.stringify(j)); if (fin) waDone[d.Id] = 1; else waDone[d.Id] = waDone[d.Id] || 0; } catch (e) { console.error('falló WA', d.Id, e.message); }
+        await sleep(120);
+      }
+    } catch (e) { console.error('falló WA', cid, e.message); }
+  }
+}
+
 async function extras(now) {
   let ok = 0, fail = 0;
   for (const url of extraUrls(now)) {
@@ -419,6 +441,7 @@ function publish() {
     if (n % 15 === 1) await extras(new Date());
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 3 === 0) await euroleague(new Date());
+    if (n % 3 === 1) await aquatics(new Date());
     await basket(new Date());
     await flushPush();
     if (n % 60 === 2) await seasons(new Date());

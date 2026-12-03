@@ -3,7 +3,7 @@
 // Así la app no depende de que ESPN responda a cada usuario (evita bloqueos por IP).
 // Uso: node scripts/fetch-espn.js <carpeta> [--loop <minutos>]
 //  - Con --loop repite cada 60 s hasta cumplir los minutos indicados y publica cada vez.
-//  - Liga+día con partidos en vivo o por empezar: cada vuelta (≤ 1 min de demora).
+//  - Liga+día con partidos en vivo o por empezar: vuelta propia cada ~40 s.
 //  - Todas las ligas, ayer/hoy/mañana: cada 3 vueltas.
 //  - Resto de la ventana (-3..+10 días): un día por vuelta, rotando (cada ~17 min).
 //  - Cada ~15 min: tablas, rankings y estadísticas en u/.
@@ -61,13 +61,33 @@ function extraUrls(now) {
   u.push('https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders', 'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders');
   return u;
 }
+// Archivos livianos para el celular: el calendario anual de tenis pesa 20+ MB; dejamos solo lo necesario y los campeones ya calculados
+function slim(url, j) {
+  if (/tennis\/(atp|wta)\/scoreboard\?dates=\d{4}$/.test(url)) {
+    return { _at: j._at, events: (j.events || []).map(e => {
+      const champ = {};
+      for (const G of e.groupings || []) {
+        const g = G.grouping && G.grouping.displayName; if (!g) continue;
+        const f = (G.competitions || []).find(c => /^Final$/i.test((c.round && c.round.displayName) || ''));
+        const W = f && (f.competitors || []).find(x => x.winner);
+        if (W) champ[g] = (W.athlete || W.roster || {}).displayName || '';
+      }
+      return { id: e.id, name: e.name, shortName: e.shortName, date: e.date, endDate: e.endDate, major: e.major, venue: e.venue, champ };
+    }) };
+  }
+  if (/tennis\/(atp|wta)\/rankings$/.test(url)) {
+    return { _at: j._at, rankings: (j.rankings || []).slice(0, 1).map(r => ({ name: r.name, ranks: (r.ranks || []).slice(0, 300).map(x => ({ current: x.current, previous: x.previous, points: x.points, athlete: x.athlete && { displayName: x.athlete.displayName, flag: x.athlete.flag, flagAltText: x.athlete.flagAltText } })) })) };
+  }
+  return j;
+}
+
 async function extras(now) {
   let ok = 0, fail = 0;
   for (const url of extraUrls(now)) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); j._at = now.toISOString();
+      let j = await r.json(); j._at = now.toISOString(); j = slim(url, j);
       const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
     } catch (e) { fail++; console.error('falló extra', url, e.message); }
     await sleep(100);
@@ -137,7 +157,6 @@ async function pass(n) {
   const jobs = [];
   const seen = new Set();
   const add = (p, d) => { const k = p + '|' + d; if (!seen.has(k)) { seen.add(k); jobs.push([p, d]); } };
-  for (const k of hot) { const [p, d] = k.split('|'); add(p, d); }
   let what;
   if (n % 3 === 0) { what = 'ayer/hoy/mañana'; for (const p of leagues) for (const o of [-1, 0, 1]) add(p, day(o)); }
   else { const o = FAR[farI++ % FAR.length]; what = 'día ' + (o > 0 ? '+' : '') + o; for (const p of leagues) add(p, day(o)); }
@@ -147,15 +166,31 @@ async function pass(n) {
     try { await get(p, d, now); ok++; } catch (e) { fail++; console.error('falló', p, d, e.message); }
     await sleep(100);
   }
-  const keep = new Set(range.map(day));
+  writeIndex(now, { ok, fail, jobs: jobs.length, what });
+  console.log(`${now.toISOString()} vuelta ${n} (${what}): ${jobs.length} pedidos, ${ok} ok, ${fail} fallas, en vivo: ${[...hot].join(' ') || '-'}`);
+}
+
+function writeIndex(now, st) {
+  const day = o => ymd(new Date(now.getTime() + o * 864e5));
+  const keep = new Set([-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(day));
   for (const d of Object.keys(idx)) {
     if (!keep.has(d)) continue;
     const f = path.join(OUT, 'day', d + '.json');
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), leagues: idx[d] }));
   }
-  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify({ at: now.toISOString(), ok, fail, leagues: leagues.length, jobs: jobs.length, what, hot: [...hot] }));
-  console.log(`${now.toISOString()} vuelta ${n} (${what}): ${jobs.length} pedidos, ${ok} ok, ${fail} fallas, en vivo: ${[...hot].join(' ') || '-'}`);
+  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot] }, st)));
+}
+
+// En vivo: vuelta propia cada ~40 s, independiente de las tareas largas
+async function hotLoop(end) {
+  while (Date.now() < end) {
+    const t0 = Date.now(), now = new Date();
+    let ok = 0;
+    for (const k of [...hot]) { const [p, d] = k.split('|'); try { await get(p, d, now); ok++; } catch (e) { console.error('falló en vivo', k, e.message); } await sleep(80); }
+    if (ok) { writeIndex(now, { what: 'en vivo', jobs: ok }); publish(); }
+    await sleep(Math.max(40e3 - (Date.now() - t0), 3e3));
+  }
 }
 
 function publish() {
@@ -172,6 +207,7 @@ function publish() {
 
 (async () => {
   const end = Date.now() + LOOP_MIN * 60e3;
+  if (LOOP_MIN) hotLoop(end - 30e3);
   let n = 0;
   do {
     const t0 = Date.now();

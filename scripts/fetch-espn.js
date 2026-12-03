@@ -35,15 +35,6 @@ function note(p, d, j) {
   const lg = (j.leagues || [])[0] || {};
   (idx[d] = idx[d] || {})[p] = { n: (j.events || []).length, logo: (lg.logos && lg.logos[0] && lg.logos[0].href) || '' };
 }
-// cargar lo que ya existe para que el índice esté completo desde el arranque
-try {
-  for (const dir of fs.readdirSync(path.join(OUT, 'sb'))) {
-    const p = dir.replace('_', '/');
-    for (const f of fs.readdirSync(path.join(OUT, 'sb', dir))) {
-      try { note(p, f.replace('.json', ''), JSON.parse(fs.readFileSync(path.join(OUT, 'sb', dir, f), 'utf8'))); } catch (_) {}
-    }
-  }
-} catch (_) {}
 
 
 // Tablas, rankings y estadísticas (mismas URLs que pide la app; la app las lee de acá primero)
@@ -200,11 +191,85 @@ async function quickStand(now) {
   }
 }
 
+// ---- Avisos push por equipo: inicio, goles (fútbol) y final. Necesita el secreto FIREBASE_SA. ----
+let PUSH = null; const PREV = new Map(); const QUEUE = []; let SUBS = { at: 0, list: [] };
+async function pushInit() {
+  if (PUSH !== null) return PUSH; PUSH = false;
+  if (!process.env.FIREBASE_SA) return PUSH;
+  try {
+    const admin = require('firebase-admin'); const webpush = require('web-push');
+    admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
+    const db = admin.firestore(); const ref = db.doc('config/vapid');
+    let v = (await ref.get()).data();
+    if (!v || !v.privateKey) { const k = webpush.generateVAPIDKeys(); v = { publicKey: k.publicKey, privateKey: k.privateKey }; await ref.set(v); }
+    webpush.setVapidDetails('mailto:butaca-bot@users.noreply.github.com', v.publicKey, v.privateKey);
+    fs.mkdirSync(path.join(OUT, 'u'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'u', 'vapid.json'), JSON.stringify({ publicKey: v.publicKey }));
+    PUSH = { db, webpush, admin };
+  } catch (e) { console.error('push: no se pudo iniciar', e.message); }
+  return PUSH;
+}
+function evState(e) {
+  const c = (e.competitions || [])[0]; if (!c) return null;
+  const h = (c.competitors || []).find(x => x.homeAway === 'home'), a = (c.competitors || []).find(x => x.homeAway === 'away');
+  if (!h || !a || !h.team || !a.team) return null;
+  return { c, h, a, st: e.status && e.status.type && e.status.type.state, sh: +h.score || 0, sa: +a.score || 0 };
+}
+function seed(p, j) { for (const e of j.events || []) { const s = evState(e); if (s) PREV.set(e.id, { st: s.st, sh: s.sh, sa: s.sa }); } }
+function detect(p, j) {
+  const sport = p.split('/')[0];
+  for (const e of j.events || []) {
+    const s = evState(e); if (!s) continue;
+    const prev = PREV.get(e.id); PREV.set(e.id, { st: s.st, sh: s.sh, sa: s.sa });
+    if (!prev) continue;
+    const H = s.h.team.shortDisplayName || s.h.team.displayName, A = s.a.team.shortDisplayName || s.a.team.displayName;
+    const teams = [sport + ':' + s.h.team.id, sport + ':' + s.a.team.id];
+    const lg = ((j.leagues || [])[0] || {}).name || '';
+    const url = './?ev=espn' + e.id;
+    if (prev.st === 'pre' && s.st === 'in') QUEUE.push({ teams, d: { title: `▶️ Empezó ${H} - ${A}`, body: lg, tag: 'ini' + e.id, url } });
+    if (s.st === 'in' && sport === 'soccer' && (s.sh > prev.sh || s.sa > prev.sa)) {
+      const det = (s.c.details || []).filter(d => d.scoringPlay); const last = det[det.length - 1];
+      const who = last && last.athletesInvolved && last.athletesInvolved[0] ? last.athletesInvolved[0].shortName || last.athletesInvolved[0].displayName : '';
+      const min = last && last.clock ? last.clock.displayValue : '';
+      const side = s.sh > prev.sh ? H : A;
+      QUEUE.push({ teams, d: { title: `⚽ Gol de ${side}`, body: `${H} ${s.sh}-${s.sa} ${A}` + (who || min ? ` · ${min} ${who}`.trimEnd() : ''), tag: 'gol' + e.id + '-' + s.sh + '-' + s.sa, url } });
+    }
+    if (prev.st === 'in' && s.st === 'post') QUEUE.push({ teams, d: { title: `🏁 Final: ${H} ${s.sh}-${s.sa} ${A}`, body: lg, tag: 'fin' + e.id, url } });
+  }
+}
+async function flushPush() {
+  if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
+  try {
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), subs: (d.data().push || {}).subs || {} })) }; }
+    const items = QUEUE.splice(0);
+    for (const u of SUBS.list) for (const it of items) {
+      if (!it.teams.some(t => u.teams.has(t))) continue;
+      for (const [h, sub] of Object.entries(u.subs)) {
+        try { await P.webpush.sendNotification(sub, JSON.stringify(it.d), { TTL: 3600 }); }
+        catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } else console.error('push', e.statusCode || e.message); }
+      }
+    }
+    console.log(`avisos enviados: ${items.length} eventos`);
+  } catch (e) { console.error('push: error', e.message); }
+}
+
+// cargar lo que ya existe para que el índice esté completo desde el arranque
+function loadExisting() {
+try {
+  for (const dir of fs.readdirSync(path.join(OUT, 'sb'))) {
+    const p = dir.replace('_', '/');
+    for (const f of fs.readdirSync(path.join(OUT, 'sb', dir))) {
+      try { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', dir, f), 'utf8')); note(p, f.replace('.json', ''), j); seed(p, j); } catch (_) {}
+    }
+  }
+} catch (_) {}
+}
+
 async function get(p, d, now) {
   const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
   isHot(j, now.getTime()) ? hot.add(p + '|' + d) : hot.delete(p + '|' + d);
+  try { detect(p, j); } catch (_) {}
   j._at = now.toISOString();
   const f = path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json');
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -252,6 +317,7 @@ async function hotLoop(end) {
     let ok = 0;
     for (const k of [...hot]) { const [p, d] = k.split('|'); try { await get(p, d, now); ok++; } catch (e) { console.error('falló en vivo', k, e.message); } await sleep(80); }
     if (ok) { writeIndex(now, { what: 'en vivo', jobs: ok }); publish(); }
+    await flushPush();
     await sleep(Math.max(40e3 - (Date.now() - t0), 3e3));
   }
 }
@@ -269,6 +335,8 @@ function publish() {
 }
 
 (async () => {
+  loadExisting();
+  await pushInit();
   const end = Date.now() + LOOP_MIN * 60e3;
   if (LOOP_MIN) hotLoop(end - 30e3);
   let n = 0;
@@ -279,6 +347,7 @@ function publish() {
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 3 === 0) await euroleague(new Date());
     await basket(new Date());
+    await flushPush();
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();
     n++;

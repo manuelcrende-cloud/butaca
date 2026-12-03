@@ -56,7 +56,7 @@ function extraUrls(now) {
   u.push(`${S}basketball/nba/standings?lang=es&region=ar`, `${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`, `${S}racing/f1/standings`);
   for (const id of [270559, 267979, 271937, 270557]) u.push(`${S}rugby/${id}/standings?season=${RY}`);
   u.push(`${S}rugby/242041/standings`);
-  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
+  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
   u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
   u.push('https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders', 'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders');
   return u;
@@ -73,6 +73,29 @@ async function extras(now) {
     await sleep(100);
   }
   console.log(`tablas/rankings: ${ok} ok, ${fail} fallas`);
+}
+
+// Temporada (±4 meses) de cada liga de fútbol: para mostrar la próxima fecha y la última jugada aunque caigan fuera de los 10 días
+function seasonRange(now) {
+  const a = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1)), b = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 5, 0));
+  return ymd(a) + '-' + ymd(b);
+}
+async function seasons(now) {
+  let ok = 0, fail = 0;
+  const rg = seasonRange(now);
+  for (const p of leagues) {
+    if (!p.startsWith('soccer/')) continue;
+    const url = `${BASE}${p}/scoreboard?dates=${rg}&limit=900&lang=es&region=ar`;
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); j._at = now.toISOString();
+      for (const e of j.events || []) { const c = (e.competitions || [])[0]; if (c) { delete c.details; delete c.headlines; delete c.odds; delete c.statistics; for (const t of c.competitors || []) { delete t.statistics; delete t.leaders; delete t.records; } } }
+      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
+    } catch (e) { fail++; console.error('falló temporada', p, e.message); }
+    await sleep(150);
+  }
+  console.log(`temporadas: ${ok} ok, ${fail} fallas`);
 }
 
 async function get(p, d, now) {
@@ -135,6 +158,7 @@ function publish() {
     const t0 = Date.now();
     await pass(n);
     if (n % 15 === 1) await extras(new Date());
+    if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();
     n++;
     const wait = 60e3 - (Date.now() - t0);

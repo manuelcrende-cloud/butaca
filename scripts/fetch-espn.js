@@ -50,8 +50,7 @@ function extraUrls(now) {
   for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
   u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
   u.push('https://api.worldaquatics.com/fina/competitions/5052/events');
-  for (const p of ['racing/irl', 'racing/nascar-premier', 'mma/ufc', 'mma/pfl', 'boxing/boxing', 'volleyball/fivb', 'volleyball/womens-college-volleyball']) u.push(`${BASE}${p}/scoreboard`);
-  for (const g of ['pga', 'lpga', 'eur', 'liv']) u.push(`${BASE}golf/${g}/scoreboard`, `${BASE}golf/${g}/scoreboard?dates=${Y}`);
+  for (const p of ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl']) u.push(`${BASE}${p}/scoreboard?dates=${Y}`);
   u.push('https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders', 'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders');
   return u;
 }
@@ -152,6 +151,7 @@ async function aquatics(now) {
       const live = comp.IsLive || (Date.parse(comp.From) - now < 864e5 && now - Date.parse(comp.To) < 864e5);
       const dir = path.join(OUT, 'u', 'wa', String(cid)); fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ _at: now.toISOString(), ...comp }));
+      const slimD = [];
       for (const sp of comp.Sports || []) for (const d of sp.DisciplineList || []) {
         const fin = (d.HeatList || []).length && (d.HeatList || []).every(h => h.ResultStatus === 'OFFICIAL');
         if (fin && waDone[d.Id]) continue;
@@ -159,13 +159,28 @@ async function aquatics(now) {
         try { const j = await get(`https://api.worldaquatics.com/fina/events/${d.Id}`); j._at = now.toISOString(); fs.writeFileSync(path.join(dir, d.Id + '.json'), JSON.stringify(j)); if (fin) waDone[d.Id] = 1; else waDone[d.Id] = waDone[d.Id] || 0; } catch (e) { console.error('falló WA', d.Id, e.message); }
         await sleep(120);
       }
+      for (const sp of comp.Sports || []) for (const d of sp.DisciplineList || []) {
+        let j = null; try { j = JSON.parse(fs.readFileSync(path.join(dir, d.Id + '.json'), 'utf8')); } catch (_) { continue; }
+        const heats = [];
+        for (const h of j.Heats || []) {
+          const R = h.Results || [];
+          const isSum = /Summary|^Final$/i.test(h.Name || '');
+          const hasArg = R.some(x => x.NAT === 'ARG');
+          if (!isSum && !hasArg) continue;
+          const keep = R.filter((x, i) => /^Final$/i.test(h.Name) || x.NAT === 'ARG' || (x.Rank && x.Rank <= 8) || (!x.Rank && i < 8));
+          heats.push({ n: h.Name, ph: h.PhaseName, t: h.UtcDateTime ? h.UtcDateTime + 'Z' : null, sum: isSum, r: keep.map(x => ({ k: x.Rank, h: x.HeatRank, n: x.FullName || (x.Competitors || []).map(c => c.FullName).join(', ') || x.TeamName || x.NAT, nat: x.NAT, tm: x.Time, m: x.MedalTag || '', q: x.Qualified || x.QualificationTag || '', rec: x.RecordType || '' })) });
+        }
+        slimD.push({ id: d.Id, n: d.DisciplineName || j.DisciplineName, g: d.Gender, st: (d.HeatList || []).map(h => [h.Phase, h.ResultStatus]), heats });
+      }
+      fs.writeFileSync(path.join(OUT, 'u', `wa_${cid}.json`), JSON.stringify({ _at: now.toISOString(), id: cid, name: comp.Name, city: comp.City, from: comp.From, to: comp.To, live: !!comp.IsLive, d: slimD }));
     } catch (e) { console.error('falló WA', cid, e.message); }
   }
 }
 
-async function extras(now) {
+const FREQ = ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl'].map(p => `${BASE}${p}/scoreboard`);
+async function extras(now, list) {
   let ok = 0, fail = 0;
-  for (const url of extraUrls(now)) {
+  for (const url of list || extraUrls(now)) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
@@ -443,6 +458,7 @@ function publish() {
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 3 === 0) await euroleague(new Date());
     if (n % 3 === 1) await aquatics(new Date());
+    if (n % 2 === 0) await extras(new Date(), FREQ);
     await basket(new Date());
     await flushPush();
     if (n % 60 === 2) await seasons(new Date());

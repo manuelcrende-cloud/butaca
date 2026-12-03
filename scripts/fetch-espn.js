@@ -98,6 +98,25 @@ async function seasons(now) {
   console.log(`temporadas: ${ok} ok, ${fail} fallas`);
 }
 
+// Tablas de las ligas que jugaron hoy/ayer: cada 5 min (ESPN actualiza la tabla unos minutos después del final)
+async function quickStand(now) {
+  const S = 'https://site.api.espn.com/apis/v2/sports/';
+  const ds = [-1, 0].map(o => ymd(new Date(now.getTime() + o * 864e5)));
+  const ps = leagues.filter(p => p.startsWith('soccer/') && ds.some(d => idx[d] && idx[d][p] && idx[d][p].n > 0));
+  const extra = [];
+  if (ds.some(d => idx[d] && idx[d]['basketball/nba'] && idx[d]['basketball/nba'].n > 0)) extra.push(`${S}basketball/nba/standings?lang=es&region=ar`);
+  if (ds.some(d => idx[d] && idx[d]['football/nfl'] && idx[d]['football/nfl'].n > 0)) extra.push(`${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`);
+  for (const url of ps.map(p => `${S}${p}/standings?lang=es&region=ar`).concat(extra)) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); j._at = now.toISOString();
+      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j));
+    } catch (e) { console.error('falló tabla', url, e.message); }
+    await sleep(100);
+  }
+}
+
 async function get(p, d, now) {
   const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
   if (!r.ok) throw new Error(r.status);
@@ -158,6 +177,7 @@ function publish() {
     const t0 = Date.now();
     await pass(n);
     if (n % 15 === 1) await extras(new Date());
+    else if (n % 5 === 3) await quickStand(new Date());
     if (n % 60 === 2) await seasons(new Date());
     if (LOOP_MIN) publish();
     n++;

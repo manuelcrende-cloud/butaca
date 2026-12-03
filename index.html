@@ -1273,6 +1273,8 @@ function render(){
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
+  const stl=!liveDown()&&LIVE.src&&LIVE.src.old&&isFinite(LIVE.src.old)?Math.round((Date.now()-LIVE.src.old)/60e3):0;
+  if(stl>=8&&evs.some(e=>e.st==='live'))html=`<div class="warnb">⚠️ Los resultados en vivo son de hace ${stl} min y pueden haber cambiado. Reintentamos automáticamente.</div>`+html;
   if(liveDown())html='<div class="warnb">⚠️ No pudimos traer los resultados en vivo. Lo que ves puede estar desactualizado; reintentamos automáticamente.</div>'+html;
   $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
@@ -1564,10 +1566,10 @@ async function getSB(L,d){
   const mir=`${MIRROR}${L.p.replace(/\//g,'_')}/${d}.json`;
   let mj=null;
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(mir,{signal:ctl.signal,cache:'no-cache'});clearTimeout(to);if(r.ok)mj=await r.json()}catch(_){}
-  const fresh=mj&&mj._at&&(Date.now()-Date.parse(mj._at)<25*60e3);
-  if(mj&&fresh){LIVE.src.mirror++;if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;try{harvest(mj,0)}catch(_){};return mj}
+  const fresh=mj&&mj._at&&(Date.now()-Date.parse(mj._at)<8*60e3);
+  if(mj&&fresh){LIVE.src.mirror++;LIVE.src.old=Math.min(LIVE.src.old||Infinity,Date.parse(mj._at));if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;try{harvest(mj,0)}catch(_){};return mj}
   try{const j=await getJSON(direct);LIVE.src.direct++;LIVE.src.at=new Date().toISOString();return j}catch(e){
-    if(mj){LIVE.src.mirror++;if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;return mj}
+    if(mj){LIVE.src.mirror++;LIVE.src.old=Math.min(LIVE.src.old||Infinity,Date.parse(mj._at));if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;return mj}
     LIVE.src.fail++;throw e}
 }
 async function loadDates(keys,force){

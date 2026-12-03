@@ -536,6 +536,44 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .sic{width:16px;height:16px;flex:none;vertical-align:-3px}
 .semo{width:18px;display:inline-flex;align-items:center;justify-content:center}
 .sp .semo{margin-right:3px}
+
+/* ---- mobile v2 ---- */
+.more.mob{display:none}
+@media (max-width:760px){
+ .ev>summary,.grp .ev>summary{grid-template-columns:46px minmax(0,1fr) auto!important;gap:8px!important;padding:9px 12px!important;min-height:44px}
+ .ev>summary>.sg,.rpq,.colh{display:none!important}
+ .tvq{grid-column:auto!important;margin:0!important;max-width:118px;justify-content:flex-end;font-size:11.5px}
+ .tvq .tvn .sep,.tvq .tvn .sep~*{display:none}
+ .more.dsk{display:none}.more.mob{display:inline-block}
+ .ev .mt{white-space:normal;line-height:1.25}
+ .ev .mm{display:block}
+ .grp{border-radius:12px;margin:0 0 10px}
+ .grp .gl{font-size:0;padding:6px}.grp .gl::after{content:'›';font-size:18px;line-height:1;color:var(--mut)}
+ .ghb small{display:none}
+ .dx{padding:0 12px 12px 66px!important}
+ .sets{display:block;margin:3px 0 0;font-size:11px}
+}
+@media (max-width:420px){
+ .ev>summary,.grp .ev>summary{grid-template-columns:42px minmax(0,1fr) auto!important;padding:8px 10px!important}
+ .tvq{max-width:96px}
+ .tvq .ch img{display:none}
+ .dx{padding-left:10px!important}
+}
+
+.tnb{display:grid;gap:2px;min-width:0}
+.tnr{display:grid;grid-template-columns:minmax(0,1fr) 18px repeat(var(--n),15px);align-items:center;column-gap:4px;font-variant-numeric:tabular-nums}
+.tnp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tns{text-align:center;font-weight:800;color:var(--ink)}
+.tnr i{font-style:normal;text-align:center;font-size:12px;color:var(--mut)}
+.tnr i.sw{color:var(--ink);font-weight:600}
+.tnr i.cur{color:#d4343a;font-weight:700}
+.tnr.tw .tnp{font-weight:700}
+.ev .mt:has(.tnb){white-space:normal}
+.gls{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;max-width:520px}
+.gls>div{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.gls small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:2px}
+.gls small img{display:none}
+.gls .ng{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -582,7 +620,9 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
       <button data-order="horario">Horario</button>
     </div>
 
-    <select id="country" hidden></select>
+    <h3><label for="country">Dónde lo ves</label></h3>
+    <p class="hint">Elegí tu país para ver los canales y plataformas de ahí.</p>
+    <select id="country"></select>
 
     <h3><label for="tzsel">Tu horario</label></h3>
     <p class="hint">Por defecto usamos la hora de tu dispositivo. Si estás de viaje o querés ver otra, elegila.</p>
@@ -619,7 +659,8 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 const COUNTRIES=[
  ['AR','Argentina','America/Argentina/Buenos_Aires'],['MX','México','America/Mexico_City'],
  ['CO','Colombia','America/Bogota'],['CL','Chile','America/Santiago'],
- ['UY','Uruguay','America/Montevideo'],['PE','Perú','America/Lima']];
+ ['UY','Uruguay','America/Montevideo'],['PE','Perú','America/Lima'],
+ ['ES','España','Europe/Madrid'],['US','Estados Unidos','America/New_York'],['AU','Australia','Australia/Sydney']];
 const SPORTS={futbol:['Fútbol','#14883e'],tenis:['Tenis','#c48a00'],f1:['Fórmula 1','#e10600'],rugby:['Rugby','#6a3fd1'],basquet:['Básquet','#e5621b'],nfl:['NFL','#2a6fb0']};
 const _p=n=>String(n).padStart(2,'0');const _n=new Date();
 const TODAY=`${_n.getFullYear()}-${_p(_n.getMonth()+1)}-${_p(_n.getDate())}`;
@@ -817,7 +858,8 @@ const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
 try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();
 {const _t=new Date();const _d=_t.getFullYear()+'-'+(_t.getMonth()+1)+'-'+_t.getDate();if(P.colDay!==_d){P.collapsed=[];P.colDay=_d}}
-P.country='AR';
+if(!localStorage.getItem('ag-prefs')){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){};P.country=/^Australia\//.test(z)?'AU':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Tijuana|Mazatlan|Matamoros|Bahia_Banderas)$/.test(z)?'MX':/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.*|Kentucky\/.*)|Pacific\/Honolulu)$/.test(z)?'US':'AR'}
+if(!['AR','MX','ES','US','AU'].includes(P.country))P.country='AR';
 function migrateP(){if(!P.v3){P.relOrder=[];P.sportOrder=[];P.v3=1}if(P.hideComps&&P.hideComps.length){P.down=(P.down||[]).concat(P.hideComps.filter(k=>!(P.down||[]).includes(k)));P.hideComps=[]}}
 const save=()=>{try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};if(window.btOnSave)window.btOnSave(P)};
 window.btGetPrefs=()=>P;
@@ -894,29 +936,33 @@ function gcal(e){
 const BELL='<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg>';
 const hasAlert=e=>P.alertEv.includes(EV.indexOf(e))||(P.alertBefore&&isFav(e)&&e.st!=='fin');
 const WATCH={
- 'Premier League':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max']},
- 'LaLiga':{sur:['ESPN · Disney+ Premium o DSPORTS · DGO','Disney+ Premium o DGO'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports']},
- 'Serie A':{all:['ESPN · Disney+ Premium','Disney+ Premium']},
- 'Bundesliga':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One']},
- 'Ligue 1':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One']},
+ 'Premier League':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max'],ES:['DAZN','A confirmar'],US:['NBC · Peacock · USA Network','A confirmar'],AU:['Stan Sport','A confirmar']},
+ 'LaLiga':{sur:['ESPN · Disney+ Premium o DSPORTS · DGO','Disney+ Premium o DGO'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports'],ES:['Movistar+ · DAZN (según el partido)','A confirmar'],US:['ESPN · ESPN+','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Serie A':{all:['ESPN · Disney+ Premium','Disney+ Premium'],ES:['DAZN','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Bundesliga':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['USA Network · Fandango','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Ligue 1':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['beIN Sports','A confirmar']},
  'Brasileirão':{AR:['Fanatiz','Fanatiz']},
- 'MLS':{all:['Apple TV','Apple TV']},
- 'WTA':{all:['Disney+ Premium · WTA TV','A confirmar']},
- 'Champions League':{AR:['ESPN · Fox Sports','A confirmar']},
- 'Torneo Clausura':{AR:['ESPN Premium o TNT Sports','ESPN Premium o TNT Sports']},
- 'Liga MX':{MX:['Según el partido: Canal 5 · TUDN · ViX / Azteca 7 · FOX','ViX'],sur:['ESPN · Disney+ Premium','Disney+ Premium']},
- 'Copa Libertadores':{all:['ESPN · Disney+ Premium','Disney+ Premium']},
- 'Fórmula 1':{AR:['Fox Sports · Disney+ Premium','Disney+ Premium · F1 TV Pro'],sur:['ESPN · Disney+ Premium','Disney+ Premium · F1 TV Pro'],MX:['Sky Sports F1 · Televisa','F1 TV Pro']},
- 'NFL':{all:['ESPN · Disney+ Premium','NFL Game Pass (DAZN)']},
- 'NBA':{all:['ESPN · Disney+ Premium','NBA League Pass']},
+ 'MLS':{all:['Apple TV','Apple TV'],ES:['Apple TV','Apple TV'],US:['Apple TV','Apple TV'],AU:['Apple TV','Apple TV']},
+ 'ATP':{AR:['ESPN · Disney+ Premium','Disney+ Premium'],ES:['Movistar+','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Copa Davis':{ES:['Movistar+','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'WTA':{all:['Disney+ Premium · WTA TV','A confirmar'],ES:['DAZN','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Champions League':{AR:['ESPN · Fox Sports','A confirmar'],ES:['Movistar+','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['Stan Sport','A confirmar']},
+ 'Torneo Clausura':{AR:['ESPN Premium o TNT Sports','ESPN Premium o TNT Sports'],ES:['Movistar+ · Fanatiz','A confirmar'],US:['TyC Sports Internacional · Fanatiz','A confirmar'],MX:['Disney+ Premium · Fanatiz','A confirmar']},
+ 'Liga MX':{MX:['Según el partido: Canal 5 · TUDN · ViX / Azteca 7 · FOX','ViX'],sur:['ESPN · Disney+ Premium','Disney+ Premium'],US:['TUDN · ViX · FOX (según el partido)','A confirmar']},
+ 'Copa Libertadores':{all:['ESPN · Disney+ Premium','Disney+ Premium'],US:['beIN Sports · Fanatiz','A confirmar']},
+ 'Fórmula 1':{AR:['Fox Sports · Disney+ Premium','Disney+ Premium · F1 TV Pro'],sur:['ESPN · Disney+ Premium','Disney+ Premium · F1 TV Pro'],MX:['Sky Sports F1 · Televisa','F1 TV Pro'],ES:['DAZN','A confirmar'],US:['Apple TV','A confirmar'],AU:['Kayo · Foxtel','A confirmar']},
+ 'NFL':{all:['ESPN · Disney+ Premium','NFL Game Pass (DAZN)'],ES:['DAZN','A confirmar'],US:['CBS · FOX · NBC · ESPN · Prime Video (según el partido)','A confirmar'],AU:['ESPN (Disney+ · Kayo) · 7plus','Disney+ (72 h)']},
+ 'NBA':{all:['ESPN · Disney+ Premium','NBA League Pass'],ES:['DAZN · Prime Video','A confirmar'],US:['ESPN · Prime Video · NBA League Pass','A confirmar'],AU:['ESPN (Disney+ · Kayo) · Prime Video','NBA League Pass']},
  'Nations Championship':{AR:['ESPN · Disney+ Premium','A confirmar']},
  'Circuito Seven':{sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['RugbyPass TV (gratis)','RugbyPass TV (gratis)']}
 };
 const TVI='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M3 5h18v12H3zM8 20h8v1.5H8z"/></svg>';
+const STRICT=['ES','US','AU'];
 function tvFor(e){
-  if(e.tv){const v=e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all;if(v)return {v,own:1}}
+  const st=STRICT.includes(P.country);
+  if(e.tv){const v=st?e.tv[P.country]:(e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all);if(v)return {v,own:1}}
   const W=WATCH[e.comp];if(!W)return null;
-  const v=W[P.country]||(P.country==='MX'?W.MX:W.sur)||W.all;return v?{v,own:0}:null;
+  const v=st?W[P.country]:(W[P.country]||(P.country==='MX'?W.MX:W.sur)||W.all);return v?{v,own:0}:null;
 }
 function tvLine(e){
   const t=tvFor(e);const post=e.st==='fin';
@@ -956,11 +1002,11 @@ async function loadRugbyESPN(){
 }
 function scorers(e){
   if(e.goals&&e.goals.length){const side=s=>{const m=new Map();e.goals.filter(g=>g.side===s).forEach(g=>{const k=g.who+(g.red?'#r':'');if(!m.has(k))m.set(k,{who:g.who,red:g.red,mins:[]});m.get(k).mins.push(g.min+(g.pen?' (p)':'')+(g.og?' (ec)':''))});return [...m.values()].map(x=>`${x.red?'<i class="rc"></i>':'⚽'} ${esc(x.who)} ${esc(x.mins.join(', '))}`).join(' · ')};
-    const a=side('a'),b=side('b');return `<span class="scr"><span>${a}</span><span>${b}</span></span>`}
+    const a=side('a'),b=side('b');return `<div class="gls"><div><small>${teamTxt(e.a)}</small>${a?a.split(' · ').map(x=>`<span>${x}</span>`).join(''):'<span class="ng">—</span>'}</div><div><small>${teamTxt(e.b)}</small>${b?b.split(' · ').map(x=>`<span>${x}</span>`).join(''):'<span class="ng">—</span>'}</div></div>`}
   if(e.leaders){const f=x=>x?`${esc(x.who)} ${esc(x.val)} ${esc(x.cat.toLowerCase())}`:'';return `<span class="scr"><span>${f(e.leaders.a)}</span><span>${f(e.leaders.b)}</span></span>`}
   return '';
 }
-const CHD=[['NBA League Pass','nba.com'],['NFL Game Pass','nfl.com'],['RugbyPass TV','rugbypass.tv'],['ESPN Premium','espn.com'],['Disney+ Premium','disneyplus.com'],['Disney+','disneyplus.com'],['TNT Sports','tntsports.com.ar'],['Fox Sports','foxsports.com'],['FOX One','foxone.com'],['FOX','fox.com'],['DSPORTS','directvsports.com'],['DGO','www.directvgo.com'],['Fanatiz','fanatiz.com'],['Flow','www.flow.com.ar'],['HBO Max','hbomax.com'],['Prime Video','primevideo.com'],['Sky Sports F1','skysports.com'],['Sky Sports','skysports.com'],['F1 TV Pro','formula1.com'],['F1 TV','formula1.com'],['DAZN','dazn.com'],['TUDN','tudn.com'],['Televisa','televisa.com'],['ViX','vix.com'],['Azteca 7','tvazteca.com'],['Canal 5','televisa.com'],['TyC Sports','tycsports.com'],['TV Pública','tvpublica.com.ar'],['Telefe','telefe.com'],['Apple TV','tv.apple.com'],['YouTube','youtube.com'],['Paramount+','paramountplus.com'],['ESPN','espn.com']];
+const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarplus.es'],['ESPN+','plus.espn.com'],['Peacock','peacocktv.com'],['USA Network','usanetwork.com'],['NBC','nbc.com'],['CBS','cbs.com'],['beIN Sports','beinsports.com'],['Fandango','fandango.com'],['Stan Sport','stan.com.au'],['Kayo','kayosports.com.au'],['Foxtel','foxtel.com.au'],['7plus','7plus.com.au'],['Tennis Channel','tennischannel.com'],['WTA TV','wtatv.com'],['NBA League Pass','nba.com'],['NFL Game Pass','nfl.com'],['RugbyPass TV','rugbypass.tv'],['ESPN Premium','espn.com'],['Disney+ Premium','disneyplus.com'],['Disney+','disneyplus.com'],['TNT Sports','tntsports.com.ar'],['Fox Sports','foxsports.com'],['FOX One','foxone.com'],['FOX','fox.com'],['DSPORTS','directvsports.com'],['DGO','www.directvgo.com'],['Fanatiz','fanatiz.com'],['Flow','www.flow.com.ar'],['HBO Max','hbomax.com'],['Prime Video','primevideo.com'],['Sky Sports F1','skysports.com'],['Sky Sports','skysports.com'],['F1 TV Pro','formula1.com'],['F1 TV','formula1.com'],['DAZN','dazn.com'],['TUDN','tudn.com'],['Televisa','televisa.com'],['ViX','vix.com'],['Azteca 7','tvazteca.com'],['Canal 5','televisa.com'],['TyC Sports','tycsports.com'],['TV Pública','tvpublica.com.ar'],['Telefe','telefe.com'],['Apple TV','tv.apple.com'],['YouTube','youtube.com'],['Paramount+','paramountplus.com'],['ESPN','espn.com']];
 const CHRE=new RegExp('('+CHD.map(x=>x[0].replace(/[+]/g,'\\+')).join('|')+')','g');
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
 const F1L=[[/mercedes/i,'mercedes'],[/ferrari/i,'ferrari'],[/mclaren/i,'mclaren'],[/red ?bull/i,'redbullracing'],[/williams/i,'williams'],[/alpine/i,'alpine'],[/aston/i,'astonmartin'],[/haas/i,'haasf1team'],[/racing bulls|^rb\b|visa/i,'racingbulls'],[/audi|sauber/i,'audi'],[/cadillac/i,'cadillac']];
@@ -978,10 +1024,10 @@ const SICO={
 function sico(sp){const c=(SPORTS[sp]||['','#888'])[1];return `<svg class="ll llf" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${SICO[sp]||SICO.futbol}</svg>`}
 window.sico=sico;
 function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');const sp=String(k).split('|')[0];return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML=sico('${sp}')">`:sico(sp)}
-const CHRANK=['TV Pública','Telefe','TyC Sports','ESPN Premium','TNT Sports','ESPN','Fox Sports','Disney+ Premium','Disney+','DSPORTS','DGO','Apple TV','Fanatiz','NBA League Pass','NFL Game Pass','F1 TV Pro','WTA TV','RugbyPass TV','Flow'];
+const CHRANK=['Movistar+','DAZN','NBC','Peacock','ESPN+','Paramount+','CBS','Stan Sport','beIN Sports','Kayo','7plus','Tennis Channel','TyC Sports Internacional','TV Pública','Telefe','TyC Sports','ESPN Premium','TNT Sports','ESPN','Fox Sports','Disney+ Premium','Disney+','DSPORTS','DGO','Apple TV','Fanatiz','NBA League Pass','NFL Game Pass','F1 TV Pro','WTA TV','RugbyPass TV','Flow'];
 function chList(str){return String(str||'').replace(/\([^)]*\)/g,'').split(/ · | o | \/ |, /).map(x=>x.trim()).filter(x=>x&&!/^según el partido:?$/i.test(x)).map(x=>x.replace(/^Según el partido: /i,'')).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>{const ra=CHRANK.findIndex(c=>a.startsWith(c)),rb=CHRANK.findIndex(c=>b.startsWith(c));return (ra<0?99:ra)-(rb<0?99:rb)})}
 const CHS={'Disney+ Premium':'Disney+'};
-function chShort(str,max){const l=chList(str);if(!l.length)return '';return `<span class="tvn">${l.slice(0,max).map(x=>chHTML(CHS[x]||x)).join('<span class="sep"> · </span>')}</span>`+(l.length>max?`<span class="more" title="${esc(l.join(', '))}">+${l.length-max}</span>`:'')}
+function chShort(str,max){const l=chList(str);if(!l.length)return '';return `<span class="tvn">${l.slice(0,max).map(x=>chHTML(CHS[x]||x)).join('<span class="sep"> · </span>')}</span>`+(l.length>max?`<span class="more dsk" title="${esc(l.join(', '))}">+${l.length-max}</span>`:'')+(l.length>1?`<span class="more mob">+${l.length-1}</span>`:'')}
 function tvQ(e){const t=tvFor(e);const v=t&&t.v;const rep=v&&v[1]&&v[1]!=='A confirmar'?v[1]:'';return `<span class="tvq" title="${v?'TV: '+esc(v[0])+(rep?' · Repetición: '+esc(rep):''):'TV a confirmar'}">${v?chShort(v[0],2):'<em>TV a confirmar</em>'}</span><span class="rpq">${rep?'<i>↺</i>'+chShort(rep,1):''}</span>`}
 function tvQ_old(e){const t=tvFor(e);return `<span class="tvq" title="${t&&t.v?'TV: '+esc(t.v[0])+(t.v[1]?' · Repetición: '+esc(t.v[1]):''):'TV a confirmar'}">${t&&t.v?chHTML(t.v[0]):'<em>TV a confirmar</em>'}</span>`}
 function tvBlock(e){
@@ -1011,11 +1057,11 @@ function row(e,showComp,withDay,pfx){
   const pend=e.st==='prog'&&!e.allday&&Date.parse(e.t)<Date.now()-3*3600e3;
   const stg=stageShow(e);
   const setsTxt=e.sets&&e.sets.length&&!hide?e.sets.map(x=>x[0]+'-'+x[1]).join('  '):'';
-  if(setsTxt)m+=` <span class="sets" title="Games por set">${e.sets.map((x,i)=>`<i class="${!x[2]?'cur':''}">${x[0]}-${x[1]}</i>`).join('')}</span>`;
+  if(setsTxt){const n=e.sets.length,wa=post&&e.sa>e.sb,wb=post&&e.sb>e.sa;const ln=(nm,sw,k,w)=>`<span class="tnr${w?' tw':''}" style="--n:${n}"><span class="tnp">${teamTxt(nm)}</span><b class="tns">${esc(sw)}</b>${e.sets.map(x=>`<i class="${!x[2]?'cur':''}${x[k]>x[1-k]&&x[2]?' sw':''}">${x[k]}</i>`).join('')}</span>`;m=`<span class="tnb" title="Sets ganados y games por set">${ln(e.a,e.sa,0,wa)}${ln(e.b,e.sb,1,wb)}</span>`}
   const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
   const acts=(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener">＋ Calendario</a>`:'')
-    +(e.a?[e.a,e.b].map(t=>`<button class="pa" data-fav="${esc(t)}" aria-pressed="${P.favs.includes(t)}">${P.favs.includes(t)?'★':'☆'} ${esc(t)}</button>`).join(''):'')
+    
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
     <div class="dx">${(!hide&&shown)?scorers(e):''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div></div></details>`;
@@ -1315,7 +1361,7 @@ function closeSide(){$('side').classList.remove('on');$('sov').classList.remove(
 function openSheet(){renderSettings();$('ov').classList.add('on');$('close').focus()}
 function closeSheet(){$('ov').classList.remove('on');$('open').focus()}
 
-$('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('country').innerHTML=COUNTRIES.filter(c=>['AR','MX','ES','US','AU'].includes(c[0])).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 $('country').addEventListener('change',e=>{P.country=e.target.value;save();render()});
 $('open').addEventListener('click',openSheet);
 $('spoil').addEventListener('click',()=>{P.noSpoil=!P.noSpoil;revealed.clear();save();render();toast(P.noSpoil?'Resultados ocultos':'Resultados visibles')});
@@ -1457,7 +1503,8 @@ async function refreshLive(force){
 }
 
 /* ---------- más deportes en vivo ---------- */
-const NAME={'Atlético-MG':'Atlético Mineiro','Atletico-MG':'Atlético Mineiro','RB Bragantino':'Red Bull Bragantino','Bragantino':'Red Bull Bragantino','Athletico-PR':'Athletico Paranaense','Vasco':'Vasco da Gama','AFC Bournemouth':'Bournemouth','Newcastle United':'Newcastle','Brighton & Hove Albion':'Brighton','Wolverhampton Wanderers':'Wolves','Tottenham Hotspur':'Tottenham','Internazionale':'Inter','AS Roma':'Roma','Atlético Madrid':'Atlético de Madrid','Inter Miami CF':'Inter Miami','Paris Saint-Germain':'PSG','Bayern Munich':'Bayern Múnich'};const canon=n=>NAME[n]||n;
+const NAME0={'Atlético-MG':'Atlético Mineiro','Atletico-MG':'Atlético Mineiro','RB Bragantino':'Red Bull Bragantino','Bragantino':'Red Bull Bragantino','Athletico-PR':'Athletico Paranaense','Vasco':'Vasco da Gama','AFC Bournemouth':'Bournemouth','Newcastle United':'Newcastle','Brighton & Hove Albion':'Brighton','Wolverhampton Wanderers':'Wolves','Tottenham Hotspur':'Tottenham','Internazionale':'Inter','AS Roma':'Roma','Atlético Madrid':'Atlético de Madrid','Inter Miami CF':'Inter Miami','Paris Saint-Germain':'PSG','Bayern Munich':'Bayern Múnich'};const NAME=NAME0;const canon=n=>NAME[n]||n;
+EV.forEach(e=>{if(e.a)e.a=canon(e.a);if(e.b)e.b=canon(e.b)});
 const RUGBY=[[/^Nations Championship/,'Nations Championship',5,['AR']],[/^Men's Sevens Series/,'Circuito Seven',4,['AR'],1],[/^Men's Internationals/,'Test matches',4,['AR']]];
 const PAIS={'Germany':'Alemania','Russia':'Rusia','Kazakhstan':'Kazajistán','Czechia':'Chequia','Czech Republic':'Chequia','Poland':'Polonia','Belarus':'Bielorrusia','Ukraine':'Ucrania','Norway':'Noruega','Denmark':'Dinamarca','Greece':'Grecia','Switzerland':'Suiza','Netherlands':'Países Bajos','Belgium':'Bélgica','Croatia':'Croacia','Serbia':'Serbia','Bulgaria':'Bulgaria','China':'China','Brazil':'Brasil','Chile':'Chile','Monaco':'Mónaco','Hungary':'Hungría','Romania':'Rumania','Latvia':'Letonia','Slovakia':'Eslovaquia','Austria':'Austria','Portugal':'Portugal','Sweden':'Suecia','Finland':'Finlandia','United States':'Estados Unidos','Tunisia':'Túnez','Philippines':'Filipinas','Mexico':'México','Colombia':'Colombia','Peru':'Perú','Paraguay':'Paraguay','Uruguay':'Uruguay','South Africa':'Sudáfrica','New Zealand':'Nueva Zelanda','England':'Inglaterra','France':'Francia','Ireland':'Irlanda','Scotland':'Escocia','Wales':'Gales','Italy':'Italia','Japan':'Japón','Spain':'España','USA':'Estados Unidos','Great Britain':'Gran Bretaña','Canada':'Canadá','Kenya':'Kenia','Germany':'Alemania','Portugal':'Portugal','Fiji':'Fiyi','Samoa':'Samoa','Tonga':'Tonga','Georgia':'Georgia','Uruguay':'Uruguay','Chile':'Chile','Australia':'Australia','Argentina':'Argentina','Romania':'Rumania','Belgium':'Bélgica','Netherlands':'Países Bajos'};
 const rTr=x=>String(x||'').replace(/(\d)(st|nd|rd|th) Pool ([A-D])/g,'$1° Grupo $3').replace(/Winner M(\d+)/g,'Ganador P$1').replace(/Loser M(\d+)/g,'Perdedor P$1').replace(/^Pool ([A-D])$/,'Grupo $1').replace(/Cup Semi Finals?/,'Semifinal de Copa').replace(/Cup Quarter Finals?/,'Cuartos de final').replace(/Cup Final/,'Final').replace(/(\d+)(st|nd|rd|th) Place Semi Finals?/,'Semifinal por el $1° puesto').replace(/(\d+)(st|nd|rd|th) Place Play-?Off/,'Por el $1° puesto').replace(/^League$/,'Fase regular').replace(/^Final$/,'Final');

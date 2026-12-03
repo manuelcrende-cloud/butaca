@@ -570,7 +570,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .tvx{font-style:normal;color:var(--mut);opacity:.6}
 .dh.dhl{display:flex;align-items:center;gap:7px;color:#d4343a}
 .lastr{margin-top:14px;border-top:1px solid var(--line)}
-.lastr>summary{cursor:pointer;list-style:none;padding:12px 16px;font:700 13px/1.2 Inter,system-ui,sans-serif;color:var(--mut);display:flex;gap:8px;align-items:baseline}
+.lastr>summary{cursor:pointer;list-style:none;padding:12px 16px;font:700 13px/1.3 Inter,system-ui,sans-serif;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;white-space:nowrap}
 .lastr>summary::before{content:'▸';font-size:10px}.lastr[open]>summary::before{content:'▾'}
 .lastr>summary small{font-weight:500}
 /* ---- mobile v2 ---- */
@@ -1281,10 +1281,10 @@ function renderComp(k){
   const views=(STV[k]||(STAND[k]?[{id:'tabla',label:STAND[k].rows?'Posiciones':'Cuadro',legacy:1}]:[])).slice();
   if(statSrc(k)){const ss=statSrc(k);if(ss.t==='rank')for(let i=views.length-1;i>=0;i--)if(/ranking/i.test(views[i].label))views.splice(i,1);views.push({id:'stats',label:ss.lbl||'Estadísticas'})}
   if(TAB==='tabla'&&!views.some(v=>v.id==='tabla')&&views.length)TAB=views[0].id;
-  if(TAB!=='fixture'&&!views.some(v=>v.id===TAB))TAB='fixture';
+  if(TAB&&TAB!=='fixture'&&!views.some(v=>v.id===TAB))TAB='fixture';
   const evs=EV.filter(e=>tkey(e)===k).sort(byTime);
   if(!evs.some(e=>keyOf(e.t)>=TODAY)||!evs.some(e=>keyOf(e.t)<TODAY))loadSeason(k);
-  if(TAB==='fixture'&&!evs.length&&views.length&&!NEXTUP[k])TAB=views[0].id;
+  if(!TAB)TAB=(!evs.length&&views.length&&!NEXTUP[k])?views[0].id:'fixture';
   let body='';
   if(TAB==='fixture'){
     if(!LIVE.updated&&!LIVE.gaveUp&&!evs.length)body+='<div class="empty">Actualizando…</div>';
@@ -1301,12 +1301,12 @@ function renderComp(k){
     if(lv.length)body+=sec('<i class="ldot"></i>En vivo','dhl')+lv.map(e=>row(e,false,false,'cl')).join('');
     if(td.length)body+=sec('Hoy · '+esc(dlabel(TODAY)))+td.map(e=>row(e,false)).join('');
     if(fut.length){const byDay=new Map();fut.forEach(e=>{const d=keyOf(e.t);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(e)});byDay.forEach((g,d)=>{body+=sec(esc(d===_shift(TODAY,1)?'Mañana · '+dlabel(d):dlabel(d)))+g.map(e=>row(e,false)).join('')})}
-    if(!lv.length&&!td.length&&!fut.length&&(LIVE.updated||LIVE.gaveUp))body+=`<div class="empty">No hay ${unit} programad${unit==='actividad'?'a':'os'} por ahora.</div>`;
+    if(!lv.length&&!td.length&&!fut.length&&!NEXTUP[k]&&(LIVE.updated||LIVE.gaveUp))body+=`<div class="empty">No hay ${unit} programad${unit==='actividad'?'a':'os'} por ahora.</div>`;
     if(past.length){const ld=keyOf(past[past.length-1].t);const lt=Date.parse(past[past.length-1].t);const show=s==='basquet'||s==='nfl'?past.filter(e=>keyOf(e.t)===ld):past.filter(e=>lt-Date.parse(e.t)<4*864e5);const open=!lv.length&&!td.length&&!fut.length;
       body+=`<details class="lastr"${open?' open':''}><summary>${s==='f1'?'Última carrera':s==='tenis'||s==='padel'?'Últimos resultados':'Últimos resultados'} <small>${esc(dlabel(keyOf(show[0].t)))}${show.length>1&&keyOf(show[show.length-1].t)!==keyOf(show[0].t)?' – '+esc(dlabel(ld)):''}</small></summary>${show.slice().reverse().map(e=>row(e,false,true)).join('')}</details>`}
   }else if(TAB==='stats'){body=statsHTML(k)}else{const v=views.find(x=>x.id===TAB);body=v.legacy?standHTML(k):tablesHTML(v)}
   if(NEXTUP[k]&&!evs.some(e=>keyOf(e.t)>=TODAY))body=`<div class="nxt"><b>Lo que viene</b> ${esc(NEXTUP[k])}</div>`+body;
-  $('list').innerHTML=`<div class="ct"><h2>${llogo(k)}${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${evs.length?' · '+unitFor(s,evs.length)+' en la semana':''}</p></div>
+  $('list').innerHTML=`<div class="ct"><h2>${llogo(k)}${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${(()=>{const n=evs.filter(e=>keyOf(e.t)>=TODAY&&keyOf(e.t)<=DAYS[DAYS.length-1]).length;return n?' · '+unitFor(s,n)+' en los próximos días':''})()}</p></div>
    <div class="tabs">${false?'':`<button data-tabv="fixture" aria-pressed="${TAB==='fixture'}">${['tenis','f1','padel'].includes(s)?'Calendario':'Fixture'}</button>`}${views.map(v=>`<button data-tabv="${v.id}" aria-pressed="${TAB===v.id}">${esc(v.label)}</button>`).join('')}</div>${body}`;
   $('htitle').textContent=c===sp[0]?sp[0]:c;$('hsub').textContent=`${sp[0]} · ${tzLabel()}`;
   $('days').hidden=true;$('sports').hidden=true;
@@ -1543,7 +1543,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#ordreset')){P.relOrder=[];save();render();renderSettings();toast('Orden sugerido restablecido');return}
   const sg=e.target.closest('[data-sidetog]');if(sg){const k=sg.dataset.sidetog;SIDEOPEN.has(k)?SIDEOPEN.delete(k):SIDEOPEN.add(k);renderSide();return}
   const ge=e.target.closest('[data-goev]');if(ge){e.preventDefault();const ev=EV[+ge.dataset.goev];if(ev){VIEW='agenda';DAY=keyOf(ev.t);P.collapsed=P.collapsed.filter(x=>x!==tkey(ev)&&x!==ev.s);P.hideComps=P.hideComps.filter(x=>x!==tkey(ev));closeSide();render();setTimeout(()=>{const el=document.getElementById('ev'+ge.dataset.goev);if(el){el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}},60)}return}
-  const go=e.target.closest('[data-go]');if(go){VIEW=go.dataset.go;TAB='fixture';closeSide();render();window.scrollTo(0,0);return}
+  const go=e.target.closest('[data-go]');if(go){VIEW=go.dataset.go;TAB='';closeSide();render();window.scrollTo(0,0);return}
   const tv=e.target.closest('[data-tabv]');if(tv&&!tv.disabled){TAB=tv.dataset.tabv;render();return}
   const dy=e.target.closest('[data-day]');if(dy){DAY=dy.dataset.day;render();refreshLive();return}
   const tb=e.target.closest('[data-tab]');if(tb){openTab=openTab===tb.dataset.tab?null:tb.dataset.tab;render();return}

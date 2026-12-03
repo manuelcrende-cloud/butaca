@@ -641,6 +641,32 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .instb .btn[hidden]{display:none}
 .instb .ib{color:#9aa0aa;font-size:20px;background:none;border:0;flex:none}
 @media (display-mode: standalone){header.top{padding-top:env(safe-area-inset-top)}}
+
+/* ---- UX: lectura y toques (feedback) ---- */
+details.ev:nth-of-type(even)>summary{background:color-mix(in srgb,var(--ink) 3.5%,var(--card,#fff))}
+details.ev>summary:hover{background:color-mix(in srgb,var(--ink) 7%,var(--card,#fff))!important}
+.ev>summary,.grp .ev>summary{padding-top:11px!important;padding-bottom:11px!important}
+.mx.la .mxa .mxn,.mx.lb .mxb .mxn{font-weight:800}
+.mx.la .msc b:first-child,.mx.lb .msc b:last-child{color:var(--live,#e5484d)}
+.mx.la .mxb .mxn,.mx.lb .mxa .mxn{opacity:.7}
+@media (max-width:760px){
+ .nv{min-height:46px!important;font-size:15px!important}
+ #days .sp.dt{height:56px!important;min-width:54px!important}
+ #days .sp.dt b{font-size:20px!important}
+ #sports .sp{min-height:40px!important;padding:0 16px!important;font-size:14px!important}
+}
+.coach{position:fixed;z-index:80;max-width:240px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:10px 32px 10px 12px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.coach::after{content:'';position:absolute;width:10px;height:10px;background:inherit;transform:rotate(45deg);top:-5px;left:var(--ax,18px)}
+.coach.up::after{top:auto;bottom:-5px}
+.coach button{position:absolute;top:4px;right:6px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:4px}
+.howto{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.howto[hidden]{display:none}
+.howto>div{background:var(--card,#fff);color:var(--ink);width:min(460px,100%);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.howto h3{margin:0 0 10px;font-size:18px}
+.howto ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.howto li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.howto li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:#ffb000;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center}
+.howto .btn{width:100%;margin-top:12px;min-height:46px;background:#ffb000;color:#111;border:0;font-weight:800;font-size:15px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -655,7 +681,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
   </div>
 </header>
 <div class="sov" id="sov"></div>
-<div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
+<div class="howto" id="howto" hidden><div><h3>Instalar Butaca en tu iPhone</h3><ol id="howtol"></ol><button class="btn" id="howtox">Entendido</button></div></div><div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
 <button class="fab" id="ask" aria-label="Preguntale al Profe" title="Preguntale al Profe: cuándo juega tu equipo, dónde verlo, resultados…"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">Preguntale al Profe</span></button>
 <div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>El Profe</b><small class="askst">Sabe todo lo que hay en Butaca</small><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p>¡Hola! Soy el Profe. Preguntame lo que quieras de la agenda.</p><p class="hint">Por ejemplo: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq" id="aqrep">¿Dónde veo la repetición del último partido?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
 <div class="lay">
@@ -1230,7 +1256,8 @@ const NSHORT={"Timberwolves": "T-Wolves", "Trail Blazers": "Blazers", "New Engla
 const shortN=n=>NSHORT[n]&&String(n).length>10?NSHORT[n]:String(n).length>12?(NSHORT[n]||(NSH[n]&&NSH[n].length<String(n).length?NSH[n]:n)):n;
 function mx(e,shown){const t=(n,r)=>{const f=P.favs.includes(n);const sn=shortN(n);const nm=`<span class="mxn"${sn!==n?` title="${esc(n)}"`:''}>${f?STAR:''}${esc(sn)}</span>`;return `<span class="${r?'mxa':'mxb'}${f?' f':''}">${r?nm+crest(n):crest(n)+nm}</span>`};
   const w=e.st==='fin'&&e.sa!=null&&e.sb!=null&&+e.sa!==+e.sb?(+e.sa>+e.sb?'a':'b'):'';
-  return `<span class="mx${w?' w'+w:''}">${t(e.a,1)}<span class="msc">${shown?`<b>${esc(e.sa)}</b><i>-</i><b>${esc(e.sb)}</b>`:'<i class="vs">vs</i>'}</span>${t(e.b,0)}</span>`}
+  const lw=e.st==='live'&&shown&&e.sa!=null&&e.sb!=null&&e.sa!==''&&+e.sa!==+e.sb?(+e.sa>+e.sb?' la':' lb'):'';
+  return `<span class="mx${w?' w'+w:''}${lw}">${t(e.a,1)}<span class="msc">${shown?`<b>${esc(e.sa)}</b><i>-</i><b>${esc(e.sb)}</b>`:'<i class="vs">vs</i>'}</span>${t(e.b,0)}</span>`}
 function row(e,showComp,withDay,pfx){
   const sc=score(e),id=EV.indexOf(e);
   const post=e.st==='fin',live=e.st==='live',shown=post||live;
@@ -1462,20 +1489,28 @@ function render(){
 
 
 /* ---------- app instalable ---------- */
+function howto(){const cri=/CriOS/.test(navigator.userAgent);const SH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
+  const steps=IOS?(cri?['Tocá el botón <b>Compartir</b> '+SH+' arriba a la derecha, en la barra de direcciones.','Elegí <b>“Agregar a pantalla de inicio”</b> (si no lo ves, deslizá hacia abajo o tocá <b>“Ver más”</b>).','Tocá <b>Agregar</b>.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']:['Tocá el botón <b>Compartir</b> '+SH+'. Está abajo en el centro; si no lo ves, tocá <b>•••</b> abajo a la derecha.','Deslizá hacia abajo y elegí <b>“Agregar a pantalla de inicio”</b> (a veces está dentro de <b>“Ver más”</b>).','Tocá <b>Agregar</b>, arriba a la derecha.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']):['Tocá el menú <b>⋮</b> del navegador (arriba a la derecha).','Elegí <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.','Confirmá con <b>Instalar</b>.'];
+  $('howtol').innerHTML=steps.map(x=>`<li><span>${x}</span></li>`).join('');$('howto').hidden=false}
+$('howtox').addEventListener('click',()=>{$('howto').hidden=true});$('howto').addEventListener('click',e=>{if(e.target.id==='howto')$('howto').hidden=true});
+function coach(id,key,txt,below){try{if(localStorage.getItem('bt-c-'+key))return false}catch(_){return false}const el=$(id);if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();const c=document.createElement('div');c.className='coach'+(below?'':' up');c.innerHTML=txt+'<button aria-label="Cerrar">×</button>';document.body.appendChild(c);const w=c.offsetWidth;const left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w+22));c.style.left=left+'px';c.style.setProperty('--ax',Math.max(10,Math.min(w-20,(r.left+r.width/2)-left-5))+'px');if(below)c.style.top=(r.bottom+10)+'px';else c.style.top=(r.top-c.offsetHeight-10)+'px';const close=()=>{c.remove();try{localStorage.setItem('bt-c-'+key,1)}catch(_){}};c.querySelector('button').onclick=close;setTimeout(close,9000);return true}
+setTimeout(()=>{if(!coach('spoil','spoil','👁 <b>Sin spoilers</b>: tocá el ojo para ocultar los resultados y verlos solo cuando quieras.',true))coach('ask','ask','🎙 <b>Preguntale al Profe</b>: cuándo juega tu equipo, dónde verlo o cómo salió.',false)},2500);
+$('spoil').addEventListener('click',()=>{if(innerWidth<760&&!document.querySelector('.coach'))coach('spoil','spoil2',P.noSpoil?'Resultados ocultos. Tocá <b>“Ver resultado”</b> en cada partido para verlo.':'Resultados visibles de nuevo.',true)});
+
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 let DEFERRED=null;
 const instSeen=()=>{try{return +localStorage.getItem('bt-inst')||0}catch(e){return 0}};
 function showInst(force){if(STANDALONE)return;if(!force&&Date.now()-instSeen()<7*864e5)return;
-  if(IOS){const SH='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';if(/CriOS/.test(navigator.userAgent)){$('insttx').innerHTML='En Chrome tocá <b>Compartir</b> '+SH+' (arriba a la derecha, en la barra de direcciones) y después <b>“Agregar a pantalla de inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}$('insttx').innerHTML='En Safari tocá <b>Compartir</b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> y después <b>“Agregar a inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}
+  if(IOS){const SH='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';{$('insttx').innerHTML='Tenela como app: abre al toque y te avisa de tus partidos.';$('instgo').textContent='Ver cómo';$('instgo').hidden=false;$('instgo').dataset.howto='1';$('instb').hidden=false;return}$('insttx').innerHTML='En Safari tocá <b>Compartir</b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> y después <b>“Agregar a inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}
   if(DEFERRED){$('instgo').hidden=false;$('instb').hidden=false}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e;setTimeout(()=>showInst(false),4000);const b=$('instset');if(b)b.hidden=false});
 window.addEventListener('appinstalled',()=>{$('instb').hidden=true;DEFERRED=null;toast('¡Listo! Butaca quedó instalada')});
-$('instgo').addEventListener('click',async()=>{if(!DEFERRED)return;DEFERRED.prompt();const r=await DEFERRED.userChoice.catch(()=>null);DEFERRED=null;$('instb').hidden=true;try{localStorage.setItem('bt-inst',Date.now())}catch(e){}});
+$('instgo').addEventListener('click',async()=>{if($('instgo').dataset.howto){howto();return}if(!DEFERRED)return;DEFERRED.prompt();const r=await DEFERRED.userChoice.catch(()=>null);DEFERRED=null;$('instb').hidden=true;try{localStorage.setItem('bt-inst',Date.now())}catch(e){}});
 $('instx').addEventListener('click',()=>{$('instb').hidden=true;try{localStorage.setItem('bt-inst',Date.now())}catch(e){}});
 if(IOS&&!STANDALONE&&/mobile/i.test(navigator.userAgent))setTimeout(()=>showInst(false),5000);
-document.addEventListener('click',e=>{if(e.target.closest('#instset')){$('close')&&$('close').click();showInst(true)}});
+document.addEventListener('click',e=>{if(e.target.closest('#instset')){$('close')&&$('close').click();if(IOS||!DEFERRED)howto();else showInst(true)}});
 
 /* ---------- avisos ---------- */
 let _mailSig='';

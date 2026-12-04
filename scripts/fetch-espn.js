@@ -270,6 +270,13 @@ async function quickStand(now) {
 
 // ---- Avisos push por equipo: inicio, goles (fútbol) y final. Necesita el secreto FIREBASE_SA. ----
 let PUSH = null; const PREV = new Map(); const QUEUE = []; let SUBS = { at: 0, list: [] };
+// Avisos ya enviados (persisten entre corridas del mirror para no repetir, p. ej. "Empezó" al reiniciar)
+const SENT_F = () => path.join(OUT, 'u', 'push_sent.json');
+let SENT = null;
+function sentLoad() { if (SENT) return SENT; SENT = new Map(); try { for (const [k, t] of Object.entries(JSON.parse(fs.readFileSync(SENT_F(), 'utf8')))) if (Date.now() - t < 48 * 3600e3) SENT.set(k, t); } catch (_) {} return SENT; }
+function sentSave() { try { fs.mkdirSync(path.join(OUT, 'u'), { recursive: true }); fs.writeFileSync(SENT_F(), JSON.stringify(Object.fromEntries(SENT))); } catch (_) {} }
+const RANK = { pre: 0, NS: 0, in: 1, post: 2 };
+const setSeed = (id, v) => { const o = PREV.get(id); if (o && (RANK[o.st] || 0) > (RANK[v.st] || 0)) return; PREV.set(id, v); };
 async function pushInit() {
   if (PUSH !== null) return PUSH; PUSH = false;
   if (!process.env.FIREBASE_SA) return PUSH;
@@ -304,9 +311,9 @@ const f1Name = x => (x && x.athlete && (x.athlete.shortName || x.athlete.display
 const SES = { FP1: 'Práctica 1', FP2: 'Práctica 2', FP3: 'Práctica 3', Qual: 'Clasificación', SS: 'Clasificación sprint', Sprint: 'Sprint', Race: 'Carrera' };
 function seed(p, j) {
   const sport = p.split('/')[0];
-  if (sport === 'tennis') { for (const { c } of tnComps(j)) PREV.set('tn' + c.id, { st: c.status && c.status.type && c.status.type.state, sets: Math.max(...(c.competitors || []).map(x => (x.linescores || []).length), 0) }); return; }
-  if (sport === 'racing') { for (const ev of j.events || []) for (const c of ev.competitions || []) PREV.set('f1' + c.id, { st: c.status && c.status.type && c.status.type.state, lead: f1Name(f1Order(c)[0]), lt: 0 }); return; }
-  for (const e of j.events || []) { const s = evState(e); if (s) PREV.set('espn' + e.id, { st: s.st, name: s.name, per: s.per, sh: s.sh, sa: s.sa, reds: s.reds }); }
+  if (sport === 'tennis') { for (const { c } of tnComps(j)) setSeed('tn' + c.id, { st: c.status && c.status.type && c.status.type.state, sets: Math.max(...(c.competitors || []).map(x => (x.linescores || []).length), 0) }); return; }
+  if (sport === 'racing') { for (const ev of j.events || []) for (const c of ev.competitions || []) setSeed('f1' + c.id, { st: c.status && c.status.type && c.status.type.state, lead: f1Name(f1Order(c)[0]), lt: 0 }); return; }
+  for (const e of j.events || []) { const s = evState(e); if (s) setSeed('espn' + e.id, { st: s.st, name: s.name, per: s.per, sh: s.sh, sa: s.sa, reds: s.reds }); }
 }
 function detect(p, j) {
   const sport = p.split('/')[0];
@@ -385,7 +392,8 @@ async function flushPush() {
   if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
   try {
     if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), subs: (d.data().push || {}).subs || {} })) }; }
-    const items = QUEUE.splice(0);
+    const S = sentLoad(); const items = QUEUE.splice(0).filter(it => { const k = it.d.tag; if (!k) return true; if (S.has(k)) return false; S.set(k, Date.now()); return true; }); sentSave();
+    if (!items.length) return;
     for (const u of SUBS.list) for (const it of items) {
       if (!it.teams.some(t => u.teams.has(t))) continue;
       for (const [h, sub] of Object.entries(u.subs)) {

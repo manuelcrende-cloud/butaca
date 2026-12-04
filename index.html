@@ -554,7 +554,8 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .mx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;width:100%}
 .mx .mxa,.mx .mxb{display:flex;align-items:center;gap:7px;min-width:0}
 .mx .mxa{justify-content:flex-end;text-align:right}
-.mx .mxn{line-height:1.2;overflow-wrap:normal;color:var(--ink)}
+.mx .mxn{line-height:1.2;overflow-wrap:normal;color:var(--ink);min-width:0}
+@media (max-width:760px){.mx .mxn{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}}
 .mx .mxn svg{width:11px;height:11px;color:var(--fav);margin-right:3px;vertical-align:-1px}
 .mx .f .mxn{color:var(--fav);font-weight:700}
 .mx .msc{display:flex;align-items:center;gap:6px;justify-content:center;min-width:46px}
@@ -707,7 +708,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
   </div>
 </header>
 <div class="sov" id="sov"></div>
-<div class="howto" id="howto" hidden><div><h3>Instalar Butaca en tu iPhone</h3><ol id="howtol"></ol><button class="btn" id="howtox">Entendido</button></div></div><div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
+<div class="howto" id="howto" hidden><div><h3 id="howtot">Instalar Butaca en tu iPhone</h3><ol id="howtol"></ol><button class="btn" id="howtox">Entendido</button></div></div><div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
 <button class="fab" id="ask" aria-label="Preguntale al Profe" title="Preguntale al Profe: cuándo juega tu equipo, dónde verlo, resultados…"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">Preguntale al Profe</span></button>
 <div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>El Profe</b><small class="askst">Sabe todo lo que hay en Butaca</small><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p>¡Hola! Soy el Profe. Preguntame lo que quieras de la agenda.</p><p class="hint">Por ejemplo: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq" id="aqrep">¿Dónde veo la repetición del último partido?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
 <div class="lay">
@@ -1541,7 +1542,7 @@ function render(){
 /* ---------- app instalable ---------- */
 function howto(){const cri=/CriOS/.test(navigator.userAgent);const SH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
   const steps=IOS?(cri?['Tocá el botón <b>Compartir</b> '+SH+' arriba a la derecha, en la barra de direcciones.','Elegí <b>“Agregar a pantalla de inicio”</b> (si no lo ves, deslizá hacia abajo o tocá <b>“Ver más”</b>).','Tocá <b>Agregar</b>.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']:['Tocá el botón <b>Compartir</b> '+SH+'. Está abajo en el centro; si no lo ves, tocá <b>•••</b> abajo a la derecha.','Deslizá hacia abajo y elegí <b>“Agregar a pantalla de inicio”</b> (a veces está dentro de <b>“Ver más”</b>).','Tocá <b>Agregar</b>, arriba a la derecha.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']):['Tocá el menú <b>⋮</b> del navegador (arriba a la derecha).','Elegí <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.','Confirmá con <b>Instalar</b>.'];
-  $('howtol').innerHTML=steps.map(x=>`<li><span>${x}</span></li>`).join('');$('howto').hidden=false}
+  $('howtot').textContent=IOS?'Instalar Butaca en tu iPhone':'Instalar Butaca en tu celular';$('howtol').innerHTML=steps.map(x=>`<li><span>${x}</span></li>`).join('');$('howto').hidden=false}
 $('howtox').addEventListener('click',()=>{$('howto').hidden=true});$('howto').addEventListener('click',e=>{if(e.target.id==='howto')$('howto').hidden=true});
 
 /* ---------- compartir partido ---------- */

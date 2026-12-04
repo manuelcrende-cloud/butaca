@@ -1825,7 +1825,8 @@ function fromESPN(ev,L){
   if(m){if(same(m.a,e.a)){if(m.a!==e.a)NAME[m.a]=e.a;if(m.b!==e.b)NAME[m.b]=e.b}else{if(m.a!==e.b)NAME[m.a]=e.b;if(m.b!==e.a)NAME[m.b]=e.a}['big','clasico','semi','final','nat','prev','tv','tier'].forEach(k=>{if(m[k]!=null)e[k]=m[k]});if(m.c)e.c=m.c;if(m.stage&&!notes)e.stage=m.stage;else if(m.stage&&notes&&!m.stage.includes(notes))e.stage=m.stage.split(' · ')[0]+' · '+notes;if(m.venue&&!e.venue)e.venue=m.venue}
   return e;
 }
-const MIRROR='https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/sb/';
+let MIRROR='https://datos.butacadeportes.com/sb/';const MIRROR_GH='https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/sb/';
+(async()=>{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);const r=await fetch('https://datos.butacadeportes.com/status.json?t='+Math.floor(Date.now()/30e3),{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const j=await r.json();if(Date.now()-Date.parse(j.at)>15*60e3)throw 0}catch(_){MIRROR=MIRROR_GH}})();
 const ukey=u=>u.replace(/^https?:\/\//,'').replace(/[^A-Za-z0-9.]+/g,'_')+'.json';
 async function getJSON(u){
   let mj=null;

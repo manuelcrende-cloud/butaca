@@ -1,5 +1,5 @@
 // Butaca service worker: abre rápido, funciona sin conexión y muestra avisos.
-const V = 'butaca-v2';
+const V = 'butaca-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './firebase-config.js'];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-const isData = u => /site\.api\.espn\.com|raw\.githubusercontent\.com\/manuelcrende-cloud\/butaca\/data/.test(u);
+const isData = u => /site\.api\.espn\.com|raw\.githubusercontent\.com\/manuelcrende-cloud\/butaca\/data|datos\.butacadeportes\.com/.test(u);
 
 self.addEventListener('fetch', e => {
   const req = e.request;

@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '37 10 * * *'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -14,6 +16,12 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/qa.py https://butacadeportes.com
+      - name: Publicar reporte en la rama qa
+        if: always()
+        run: |
+          cd qa && git init -q && git checkout -q -b qa && git add -A
+          git -c user.name=butaca-qa -c user.email=qa@butacadeportes.com commit -qm "Revisión $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa
       - uses: actions/upload-artifact@v4
         if: always()
         with:

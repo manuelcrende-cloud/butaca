@@ -16,6 +16,10 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/qa.py https://butacadeportes.com
+      - run: python scripts/stats.py
+        continue-on-error: true
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
       - name: Publicar reporte en la rama qa
         if: always()
         run: |

@@ -10,7 +10,7 @@ function init(out) {
   if (client !== null) return client;
   if (!KEY || !SECRET) { if (!warned) { console.log('r2: sin credenciales, no se sube'); warned = true; } client = false; return false; }
   try { S3 = require('@aws-sdk/client-s3'); } catch (e) { console.error('r2: falta @aws-sdk/client-s3'); client = false; return false; }
-  client = new S3.S3Client({ region: 'auto', endpoint: `https://${ACC}.r2.cloudflarestorage.com`, credentials: { accessKeyId: KEY, secretAccessKey: SECRET } });
+  client = new S3.S3Client({ region: 'auto', endpoint: `https://${ACC}.r2.cloudflarestorage.com`, credentials: { accessKeyId: KEY, secretAccessKey: SECRET }, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
   HF = path.join(out, '.r2hashes.json');
   try { HASH = JSON.parse(fs.readFileSync(HF, 'utf8')); } catch (_) { HASH = {}; }
   return client;
@@ -33,7 +33,7 @@ async function sync(out) {
       try {
         await c.send(new S3.PutObjectCommand({ Bucket: BUCKET, Key: rel, Body: buf, ContentType: rel.endsWith('.json') ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', CacheControl: /^(sb|day)\/|^status\.json$|^u\/(wa|basket|volley|euroleague)/.test(rel) ? 'public, max-age=15' : 'public, max-age=60' }));
         HASH[rel] = h; up++;
-      } catch (e) { fail++; if (fail < 4) console.error('r2: falló', rel, e.name || e.message); }
+      } catch (e) { fail++; if (fail < 4) console.error('r2: falló', rel, e.name, e.message, (e.stack || '').split('\n')[1] || ''); }
     }));
   }
   if (up) { try { fs.writeFileSync(HF, JSON.stringify(HASH)); } catch (_) {} }

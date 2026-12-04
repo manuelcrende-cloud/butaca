@@ -79,6 +79,12 @@ function buildAth(out, html, ev, WATCH, from, to) {
     for (let i = 0; i < 2; i++) { const k = tk.get(NZ(ps[i])); if (!k) continue; const o = A[k]; if (o.x.some(z => z.id === c.id)) continue;
       o.x.push({ id: c.id, t: c.date || e.date, s: 'tenis', c: e.name || e.shortName || dir.slice(7).toUpperCase(), h: FIX[ps[i]] || ps[i], a: FIX[ps[1 - i]] || ps[1 - i], st, tv: tvT ? [tvT[0], tvT[1]] : null, w: st === 'post' ? ((c.competitors[i].winner ? ps[i] : ps[1 - i])) : null }); }
   }
+  // Pádel (carga manual en la app): argentinos del ranking; el evento de Finals solo para los que ya están confirmados.
+  const PADEL_OK = new Set(['Agustín Tapia', 'Federico Chingotto', 'Leandro Augsburger']); // clasificados confirmados a las Finals 2026
+  const pad = []; for (const m of html.matchAll(/const PADEL_[MF]=(\[[^;]*\]);/g)) { try { JSON.parse(m[1].replace(/'/g, '"')).forEach(r => { if (r[1] === 'ARG') pad.push(r[0]); }); } catch (_) {} }
+  const pf = []; const fm = html.match(/\[((?:'\d{4}-\d\d-\d\d',?)+)\]\.forEach\(\(d,i\)=>\{const e=\{real:1,id:'pf'\+d,s:'padel'[^}]*one:'([^']+)',stage:\[([^\]]+)\]/);
+  if (fm) { const ds = fm[1].match(/\d{4}-\d\d-\d\d/g), sts = fm[3].match(/'([^']+)'/g).map(x => x.slice(1, -1)); ds.forEach((d, i) => { const t = d + 'T15:00:00Z', ms = Date.parse(t); if (ms >= from && ms <= to) pf.push({ id: 'pf' + d, t, ad: 1, s: 'padel', c: 'Premier Padel', h: fm[2], a: sts[i], st: ms + 864e5 < Date.now() ? 'post' : 'pre', tv: null, w: null }); }); }
+  for (const n of pad) { const o = add(n, 'padel', 'Premier Padel'); if (PADEL_OK.has(n)) o.x = pf.slice(); }
   for (const k in A) A[k].x.sort((x, y) => x.t.localeCompare(y.t));
   return A;
 }

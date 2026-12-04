@@ -4,7 +4,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const TZ = 'America/Argentina/Buenos_Aires';
 export const fecha = t => new Date(t).toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
 export const hora = t => new Date(t).toLocaleTimeString('es-AR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
-export const ICO = { futbol: '⚽', rugby: '🏉', basquet: '🏀', nfl: '🏈', f1: '🏎️', tenis: '🎾' };
+export const ICO = { futbol: '⚽', rugby: '🏉', basquet: '🏀', nfl: '🏈', f1: '🏎️', tenis: '🎾', padel: '🎾' };
 export async function loadIndex() {
   const r = await fetch(DATA, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!r.ok) throw new Error('datos ' + r.status);

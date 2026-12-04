@@ -691,6 +691,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .onb .onbc{display:flex;flex-wrap:wrap;gap:6px}.onb input{width:100%;box-sizing:border-box;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
 .onbt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px/1 inherit;cursor:pointer}.onbf{display:flex;gap:8px;margin-top:14px}.onbf button{flex:1;padding:12px;border-radius:12px;font:700 15px/1 inherit;cursor:pointer}.onbg{background:#ffb000;border:0;color:#111}.onbx{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .onbt[aria-pressed=true]{background:#ffb000;border-color:#ffb000;color:#111}
+.dvl{font-size:13px;color:var(--mut,#5b6270);margin-top:8px}.dvl a{color:inherit;font-weight:600}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1317,7 +1318,7 @@ function row(e,showComp,withDay,pfx){
     
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}${!post&&PUSHABLE(e)?(()=>{const on=(P.pushEvents||[]).some(x=>x.k==='ev:'+e.id);return `<button class="rb" data-pev="${esc(e.id)}" aria-pressed="${on}" title="${on?'Notificaciones activadas para este partido':'Avisarme de este partido: '+esc(PUSHWHAT[e.s]||'inicio y final')}" aria-label="Notificaciones de este partido">${BELL}</button>`})():''}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
-    <div class="dx">${(!hide&&shown)?scorers(e):''}${e.lines&&e.lines.length&&!hide?`<ul class="xl">${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div></div></details>`;
+    <div class="dx">${(!hide&&shown)?scorers(e):''}${e.lines&&e.lines.length&&!hide?`<ul class="xl">${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div>${dvLinks(e)}</div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
 let openTab=null;
@@ -1555,6 +1556,13 @@ async function shareEv(e){
   window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank','noopener');
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]');if(!b)return;ev.preventDefault();const e=EV[+b.dataset.share];if(e)shareEv(e)});
+
+/* ---------- links a las páginas "dónde ver" ---------- */
+let SEOK=null;
+(async()=>{for(const u of ['https://datos.butacadeportes.com/seo/index.json','https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/seo/index.json']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const k=new Set();(j.ev||[]).forEach(e=>{k.add(e.hs);k.add(e.as)});Object.keys(j.ath||{}).forEach(x=>k.add(x));SEOK=k;render();return}catch(_){}}})();
+function dvLinks(e){if(!SEOK)return'';const n=[];if(e.a&&['futbol','rugby','basquet','nfl'].includes(e.s))n.push(e.a,e.b);if(e.s==='f1')F1D.forEach(d=>n.push(d));if(e.s==='padel'){/* sin cuadro confirmado */}try{argOf(e).forEach(x=>n.push(x))}catch(_){}
+  const l=[...new Set(n)].filter(x=>SEOK.has(slugS(x))).slice(0,6);if(!l.length)return'';
+  return `<div class="dvl">Horarios y dónde ver: ${l.map(x=>`<a href="/donde-ver/${slugS(x)}">${esc(x)}</a>`).join(' · ')}</div>`}
 /* ---------- primera visita: ¿de qué equipo sos? ---------- */
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}

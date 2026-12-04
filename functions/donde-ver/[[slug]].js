@@ -36,6 +36,7 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
 ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${esc(nx.h)} vs ${esc(nx.a)}</div><div>${esc(fecha(nx.t))} · ${esc(hora(nx.t))} h</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}${nx.tv && nx.tv[1] && nx.tv[1] !== 'A confirmar' ? `<div class="d" style="margin-top:6px">Repetición: ${esc(nx.tv[1])}</div>` : ''}</div>` : `<p>No hay partidos de ${esc(name)} confirmados en los próximos días.</p>`}
 ${up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, 12).map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
+<a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">${isTeam ? `Seguí a ${esc(name)} en Butaca y recibí avisos` : 'Ver toda la agenda en Butaca'}</a>
 ${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}`;
   const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(ldEvent) } : null;

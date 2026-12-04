@@ -1559,14 +1559,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]')
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}
   if(!force&&(!$('howto').hidden||document.querySelector('.coach')))return setTimeout(()=>onboard(false),6000);
-  const POP=['Boca Juniors','River Plate','Argentina','Franco Colapinto','Francisco Cerundolo','Lionel Messi','Los Pumas','Racing Club','Racing','Independiente','San Lorenzo','Rosario Central','Talleres','Huracán'].filter(n=>TEAMS.some(x=>x[0]===n));
+  const POP=['Boca Juniors','River Plate','Argentina','Franco Colapinto','Francisco Cerundolo','Lionel Messi','Los Pumas','San Lorenzo','Independiente','Rosario Central','Talleres'].filter(n=>TEAMS.some(x=>x[0]===n));
   const m=document.createElement('div');m.className='howto onb';m.id='onb';
-  m.innerHTML=`<div role="dialog" aria-label="Elegí a quién seguir"><h3>¿A quién seguís?</h3><p class="hint" style="margin:0 0 10px">Tu equipo, Colapinto, Cerúndolo… Elegí uno o varios y Butaca te los muestra primero, con avisos si querés.</p><div class="onbc" id="onbc"></div><input id="onbq" type="search" placeholder="Buscar otro equipo, jugador o piloto…" autocomplete="off"><div class="onbc" id="onbr"></div><div class="onbf"><button id="onbno" class="onbx">Ahora no</button><button id="onbok" class="onbg">Listo</button></div></div>`;
+  m.innerHTML=`<div role="dialog" aria-label="Elegí a quién seguir"><h3>¿Qué equipos o deportistas seguís?</h3><p class="hint" style="margin:0 0 10px">Por ejemplo, tu club, Colapinto o Cerúndolo. Los vas a ver primero en la agenda.</p><div class="onbc" id="onbc"></div><input id="onbq" type="search" placeholder="Buscar otro equipo, jugador o piloto…" autocomplete="off"><div class="onbc" id="onbr"></div><div class="onbf"><button id="onbno" class="onbx">Ahora no</button><button id="onbok" class="onbg">Listo</button></div></div>`;
   document.body.appendChild(m);
   const chip=n=>`<button class="onbt" data-onb="${esc(n)}" aria-pressed="${P.favs.includes(n)}">${esc(n)}</button>`;
   const draw=()=>{$('onbc').innerHTML=POP.map(chip).join('');const q=NZ($('onbq').value);$('onbr').innerHTML=q.length<2?'':TEAMS.filter(x=>NZ(x[0]).includes(q)&&!POP.includes(x[0])).slice(0,8).map(x=>chip(x[0])).join('')};
   draw();$('onbq').addEventListener('input',draw);
-  const close=ok=>{try{localStorage.setItem('bt-onb',Date.now())}catch(_){}m.remove();if(ok&&P.favs.length)toast('¡Listo! Lo que seguís aparece primero')};
+  const close=ok=>{try{localStorage.setItem('bt-onb',Date.now())}catch(_){}m.remove();if(ok&&P.favs.length)toast('¡Listo! Ya los vas a ver primero')};
   m.addEventListener('click',ev=>{const b=ev.target.closest('[data-onb]');if(b){const n=b.dataset.onb;P.favs=P.favs.includes(n)?P.favs.filter(x=>x!==n):P.favs.concat(n);save();render();draw();return}if(ev.target.id==='onbok')close(true);else if(ev.target.id==='onbno'||ev.target.id==='onb')close(false)});
 }
 setTimeout(()=>onboard(false),7000);

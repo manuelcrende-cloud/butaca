@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ACC = process.env.R2_ACCOUNT_ID || '8fc24df59c310c3f7122ca8ee727d890';
 const BUCKET = process.env.R2_BUCKET || 'butaca-datos';
-const KEY = process.env.R2_ACCESS_KEY_ID, SECRET = process.env.R2_SECRET_ACCESS_KEY;
+const KEY = (process.env.R2_ACCESS_KEY_ID || '').replace(/\s+/g, ''), SECRET = (process.env.R2_SECRET_ACCESS_KEY || '').replace(/\s+/g, '');
 let S3 = null, client = null, HASH = null, HF = null, warned = false;
 const SKIP = /^(\.git|probe)(\/|$)|^u\/r2_hashes\.json$|^\.r2/;
 function init(out) {

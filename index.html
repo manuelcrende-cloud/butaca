@@ -667,6 +667,19 @@ details.ev>summary:hover{background:color-mix(in srgb,var(--ink) 7%,var(--card,#
 .howto li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
 .howto li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:#ffb000;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center}
 .howto .btn{width:100%;margin-top:12px;min-height:46px;background:#ffb000;color:#111;border:0;font-weight:800;font-size:15px;border-radius:12px}
+/* Animaciones: sidebar, carpetas y en vivo */
+@keyframes lvin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;background:color-mix(in srgb,#e5484d 14%,transparent)}to{opacity:1}}
+.livebox.lvin{animation:lvin .35s cubic-bezier(.2,.7,.2,1)}
+details.ev.rowin{animation:rowin .9s ease-out}
+.car,.chev{transition:transform .2s}
+@media(max-width:760px){
+ .side{display:block!important;position:fixed;inset:0 auto 0 0;width:min(280px,85vw);max-height:none;height:100%;z-index:9;transform:translateX(-105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s .28s;box-shadow:10px 0 40px rgba(0,0,0,.25);padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;padding-left:env(safe-area-inset-left)}
+ .side.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s}
+ .sov{display:block!important;position:fixed;inset:0;background:rgba(10,12,16,.4);z-index:8;opacity:0;pointer-events:none;transition:opacity .28s}
+ .sov.on{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion: reduce){.side,.sov,.car,.chev{transition:none!important}.livebox.lvin,details.ev.rowin{animation:none}}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -992,7 +1005,7 @@ const DEF={pushTeams:[],pushEvents:[],showHoy:true,hideRegs:[],shown:[],country:
 const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
 try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();
-{const _t=new Date();const _d=_t.getFullYear()+'-'+(_t.getMonth()+1)+'-'+_t.getDate();if(P.colDay!==_d){P.collapsed=[];P.colDay=_d}}
+
 if(!localStorage.getItem('ag-prefs')){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){};P.country=/^Australia\//.test(z)?'AU':/^Europe\/Rome$/.test(z)?'IT':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Tijuana|Mazatlan|Matamoros|Bahia_Banderas)$/.test(z)?'MX':/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.*|Kentucky\/.*)|Pacific\/Honolulu)$/.test(z)?'US':'AR'}
 if(!['AR','MX','ES','US','AU'].includes(P.country))P.country='AR';
 function migrateP(){P.order='deporte';P.shown=P.shown||[];if(!P.v3){P.relOrder=[];P.sportOrder=[];P.v3=1}if(P.hideComps&&P.hideComps.length){P.down=(P.down||[]).concat(P.hideComps.filter(k=>!(P.down||[]).includes(k)));P.hideComps=[]}}
@@ -1330,7 +1343,7 @@ function group(key,title,color,evs,cls,showComp,sk){
   const col=P.collapsed.includes(key);const tk=sk&&STAND[sk]?sk:null;const op=tk&&openTab===key;
   return `<section class="grp${col?' gcol':''}"><div class="gh ${cls||''}"><button class="tg ghb" data-col="${esc(key)}" aria-expanded="${!col}" aria-label="${col?'Expandir':'Contraer'} ${esc(title.replace(/<[^>]+>/g,''))}"><svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${color?`<i class="dot" style="background:${color}"></i>`:''}<b>${title}</b><small>${evs.length||''}</small></button>
     ${sk&&COMPKEYS.includes(sk)?`<button class="gl" data-go="${esc(sk)}" title="Ver posiciones, fixture y estadísticas del torneo">Tabla y fixture</button>`:''}</div>
-    ${col?'':(evs.length?COLHD+evs.map(e=>row(e,showComp)).join(''):'<div class="nm">No juega este día.</div>')}</section>`;
+    ${col?'':'<div class="gb">'+(evs.length?COLHD+evs.map(e=>row(e,showComp)).join(''):'<div class="nm">No juega este día.</div>')+'</div>'}</section>`;
 }
 const teamComp=t=>{for(const k in CAT)if(CAT[k].includes(t))return k;const e=EV.find(e=>e.a===t||e.b===t);return e?tkey(e):null};
 function visible(){
@@ -1349,7 +1362,7 @@ function renderDays(){
 let VIEW='agenda',TAB='fixture';
 const COMPKEYS=[];
 const compName=k=>k.split('|')[1];
-let SIDEEDIT=false;const SIDEOPEN=new Set();
+let SIDEEDIT=false;const SIDEOPEN=new Set((()=>{try{return JSON.parse(localStorage.getItem('ag-side')||'[]')}catch(_){return[]}})());const saveSide=()=>{try{localStorage.setItem('ag-side',JSON.stringify([...SIDEOPEN]))}catch(_){}};
 function renderSide(){
   COMPKEYS.length=0;COMPKEYS.push(...COMPS.map(tkey));
   const all0=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i&&!P.hideSports.includes(k.split('|')[0]));const all=all0.filter(k=>!compHidden(k));const more=all0.filter(k=>compHidden(k));
@@ -1371,6 +1384,7 @@ function renderSide(){
   const hs=(P.hideSports||[]).filter(x=>SPORTS[x]);const hr=(P.hideRegs||[]).filter(x=>REG[x]);
   if(hs.length||hr.length)h+=secH('Ocultos',IC.hid)+hr.map(r=>`<div class="nvr dn"><span class="nv" style="cursor:default"><span class="semo" aria-hidden="true">${REG[r][1]?`<img class="cfl" src="https://flagcdn.com/w40/${REG[r][1]}.png" alt="" loading="lazy" onerror="this.remove()">`:SEMO.futbol}</span><span class="nvt">Fútbol · ${esc(REG[r][0])}</span></span><span class="sct" style="display:flex"><button data-sact="rshow" data-k="${r}" title="Volver a mostrar ${esc(REG[r][0])}" aria-label="Mostrar ${esc(REG[r][0])}">＋</button></span></div>`).join('')+hs.map(x=>`<div class="nvr dn"><span class="nv" style="cursor:default"><span class="semo" aria-hidden="true">${SEMO[x]||'•'}</span><span class="nvt">${esc(SPORTS[x][0])}</span></span><span class="sct" style="display:flex"><button data-sact="sshow" data-k="${x}" title="Volver a mostrar ${esc(SPORTS[x][0])}" aria-label="Mostrar ${esc(SPORTS[x][0])}">＋</button></span></div>`).join('');
   $('side').innerHTML=h;
+  $('side').querySelectorAll('[data-sidetog][aria-expanded="true"]').forEach(b=>{const r=b.closest('.sdr');const w=document.createElement('div');w.className='sgb';w.dataset.sgb=b.dataset.sidetog;let n=r.nextElementSibling;while(n&&!n.querySelector(':scope>.sdh')){const nx=n.nextElementSibling;w.appendChild(n);n=nx}r.after(w)});
 }
 function sideAct(b){
   const a=b.dataset.sact,k=b.dataset.k;P.pins=P.pins||[];P.down=P.down||[];
@@ -1388,7 +1402,7 @@ function sideAct(b){
       const g=base.filter(x=>x.startsWith(sp+'|')&&!P.pins.includes(x)&&!P.down.includes(x)&&all.includes(x));const i=g.indexOf(k),j=i+d;if(j>=0&&j<g.length){const a1=base.indexOf(g[i]),a2=base.indexOf(g[j]);[base[a1],base[a2]]=[base[a2],base[a1]];P.relOrder=base}}}
   save();render();
 }
-document.addEventListener('click',e=>{if(e.target.closest('#lvtog')){P.liveHide=!P.liveHide;save();render();return}});
+document.addEventListener('click',e=>{if(e.target.closest('#lvtog')){const was=P.liveHide;const body=()=>document.querySelector('.livebox>.gb');const apply=()=>{P.liveHide=!was;save();render();if(was)slide(body(),true)};was?apply():slide(body(),false,apply);return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b){e.preventDefault();e.stopPropagation();sideAct(b)}},true);
 const STATS={};
 function statSrc(k){const [s,c]=k.split('|');if(s==='tenis'&&(c==='ATP'||c==='WTA'))return {t:'rank',u:`https://site.api.espn.com/apis/site/v2/sports/tennis/${c.toLowerCase()}/rankings`,lbl:'Ranking'};const L=LIVE.leagues.find(l=>l.s===s&&l.comp===c&&!l.kind);if(!L)return null;if(/^soccer\//.test(L.p)&&(L.st||['Copa Libertadores','Champions League','Torneo Clausura'].includes(c)))return {t:'soc',u:`${LIVE.base}${L.p}/statistics`};if(L.p==='basketball/nba')return {t:'us',u:'https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders',cats:[['pointsPerGame','Puntos por partido'],['reboundsPerGame','Rebotes por partido'],['assistsPerGame','Asistencias por partido'],['3PointsMadePerGame','Triples por partido'],['stealsPerGame','Robos por partido'],['blocksPerGame','Tapas por partido']]};if(L.p==='football/nfl')return {t:'us',u:'https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders',cats:[['passingYards','Yardas por pase'],['passingTouchdowns','Touchdowns de pase'],['rushingYards','Yardas por tierra'],['receivingYards','Yardas por recepción'],['sacks','Sacks'],['interceptions','Intercepciones']]};return null}
@@ -1464,6 +1478,10 @@ function renderComp(k){
   $('htitle').textContent=c===sp[0]?sp[0]:c;$('hsub').textContent=`${sp[0]} · ${tzLabel()}`;
   $('days').hidden=true;$('sports').hidden=true;
 }
+const RMO=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
+function slide(el,open,done){if(!el||RMO()||!el.animate){done&&done();return}const h=el.scrollHeight;el.style.overflow='hidden';const a=el.animate(open?[{height:'0px',opacity:0},{height:h+'px',opacity:1}]:[{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:open?260:200,easing:'cubic-bezier(.2,.7,.2,1)'});const end=()=>{el.style.overflow='';done&&done()};a.onfinish=end;a.oncancel=end}
+const LVSEEN=new Set();let LVBOX=false;
+function liveEnter(){const box=document.querySelector('.livebox');if(!box){LVBOX=false;return}const ds=box.querySelectorAll('details.ev');if(!LVBOX){LVBOX=true;box.classList.add('lvin');ds.forEach(d=>LVSEEN.add(d.id));return}ds.forEach(d=>{if(!LVSEEN.has(d.id)){d.classList.add('rowin');LVSEEN.add(d.id)}})}
 function render(){
   renderSide();
   $('spoil').setAttribute('aria-pressed',P.noSpoil);
@@ -1491,7 +1509,7 @@ function render(){
   const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
   if(lv.length){const lg=new Map();lv.forEach(e=>{const k=tkey(e);if(!lg.has(k))lg.set(k,[]);lg.get(k).push(e)});
     const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(relOf(x[0])-relOf(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];return `<div class="lvg">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}</div>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
-    html=`<section class="livebox grp"><div class="gh"><button class="lvt" id="lvtog" aria-expanded="${!P.liveHide}" title="${P.liveHide?'Mostrar':'Ocultar'} los partidos en vivo"><span class="car">${P.liveHide?'▸':'▾'}</span><b class="lvh"><i class="ldot"></i>En vivo</b></button><small>${lv.length}</small></div>${P.liveHide?'':COLHD+body}</section>`+html}
+    html=`<section class="livebox grp"><div class="gh"><button class="lvt" id="lvtog" aria-expanded="${!P.liveHide}" title="${P.liveHide?'Mostrar':'Ocultar'} los partidos en vivo"><span class="car">${P.liveHide?'▸':'▾'}</span><b class="lvh"><i class="ldot"></i>En vivo</b></button><small>${lv.length}</small></div>${P.liveHide?'':'<div class="gb">'+COLHD+body+'</div>'}</section>`+html}
   if(evs.length<5){
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
@@ -1703,13 +1721,13 @@ document.addEventListener('click',e=>{
   const ey=e.target.closest('[data-eye]');if(ey){const k=ey.dataset.eye,sp=k.split('|')[0];if(P.hideSports.includes(sp)){P.hideSports=P.hideSports.filter(x=>x!==sp);P.hideComps=P.hideComps.concat(COMPS.map(tkey).filter(x=>x.startsWith(sp+'|')&&x!==k))}else P.hideComps=P.hideComps.includes(k)?P.hideComps.filter(x=>x!==k):P.hideComps.concat(k);save();render();renderSide();return}
   const mv=e.target.closest('[data-mv]');if(mv){const ks=COMPS.map(tkey).filter((k,i,a)=>a.indexOf(k)===i).sort((x,y)=>relOf(x)-relOf(y));const i=ks.indexOf(mv.dataset.mv),j=i+(+mv.dataset.d);if(j>=0&&j<ks.length){[ks[i],ks[j]]=[ks[j],ks[i]];P.relOrder=ks;save();render();renderSettings();if(SIDEEDIT)renderSide();const nb=document.querySelector(`[data-mv="${CSS.escape(mv.dataset.mv)}"][data-d="${mv.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus()}return}
   if(e.target.closest('#ordreset')){P.relOrder=[];save();render();renderSettings();toast('Orden sugerido restablecido');return}
-  const sg=e.target.closest('[data-sidetog]');if(sg){const k=sg.dataset.sidetog;SIDEOPEN.has(k)?SIDEOPEN.delete(k):SIDEOPEN.add(k);renderSide();return}
+  const sg=e.target.closest('[data-sidetog]');if(sg){const k=sg.dataset.sidetog,was=SIDEOPEN.has(k);const body=()=>[...$('side').querySelectorAll('.sgb')].find(x=>x.dataset.sgb===k);const apply=()=>{was?SIDEOPEN.delete(k):SIDEOPEN.add(k);saveSide();renderSide();if(!was)slide(body(),true)};was?slide(body(),false,apply):apply();return}
   const ge=e.target.closest('[data-goev]');if(ge){e.preventDefault();const ev=EV[+ge.dataset.goev];if(ev){VIEW='agenda';DAY=keyOf(ev.t);P.collapsed=P.collapsed.filter(x=>x!==tkey(ev)&&x!==ev.s);P.hideComps=P.hideComps.filter(x=>x!==tkey(ev));closeSide();render();setTimeout(()=>{const el=document.getElementById('ev'+ge.dataset.goev);if(el){el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}},60)}return}
   const go=e.target.closest('[data-go]');if(go){VIEW=go.dataset.go;TAB='';closeSide();render();window.scrollTo(0,0);return}
   const tv=e.target.closest('[data-tabv]');if(tv&&!tv.disabled){TAB=tv.dataset.tabv;render();return}
   const dy=e.target.closest('[data-day]');if(dy){DAY=dy.dataset.day;render();refreshLive();return}
   const tb=e.target.closest('[data-tab]');if(tb){openTab=openTab===tb.dataset.tab?null:tb.dataset.tab;render();return}
-  const c=e.target.closest('[data-col]');if(c){const k=c.dataset.col;P.collapsed=P.collapsed.includes(k)?P.collapsed.filter(x=>x!==k):P.collapsed.concat(k);save();render();return}
+  const c=e.target.closest('[data-col]');if(c){const k=c.dataset.col,was=P.collapsed.includes(k);const body=()=>{const b=[...document.querySelectorAll('[data-col]')].find(x=>x.dataset.col===k);return b&&b.closest('section').querySelector(':scope>.gb')};const apply=()=>{P.collapsed=was?P.collapsed.filter(x=>x!==k):P.collapsed.concat(k);save();render();if(was)slide(body(),true)};was?apply():slide(body(),false,apply);return}
   const o=e.target.closest('[data-order]');if(o){P.order=o.dataset.order;save();render();renderSettings();return}
   const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);return}
   const h=e.target.closest('[data-hidecomp]');if(h){const k=h.dataset.hidecomp;if(!P.hideComps.includes(k))P.hideComps=P.hideComps.concat(k);save();render();return}
@@ -2259,6 +2277,7 @@ function setupPadel(){
 setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);
 setTimeout(loadRugbyESPN,2500);
 setupXV();const _bk=()=>{loadEuroleague();loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
+{const _r=render;render=function(){_r.apply(this,arguments);try{liveEnter()}catch(_){}}}
 window.__bt={COMPS,tkey,render,go:(v,t)=>{VIEW=v;TAB=t;render()},LIVE,argOf,keyOf,get EV(){return EV},setDay:k=>{DAY=k;render()}};
 setInterval(()=>{if(document.hidden)return;LIVE.standDone=false;loadStandings();loadSTV()},5*60e3);
 const _today=()=>{const n=new Date();return `${n.getFullYear()}-${_p(n.getMonth()+1)}-${_p(n.getDate())}`};

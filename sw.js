@@ -1,5 +1,5 @@
 // Butaca service worker: abre rápido, funciona sin conexión y muestra avisos.
-const V = 'butaca-v1';
+const V = 'butaca-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './firebase-config.js'];
 
 self.addEventListener('install', e => {
@@ -17,8 +17,14 @@ self.addEventListener('fetch', e => {
   const url = req.url;
   // Página: red primero, si no hay conexión la última guardada
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put('./index.html', cp)); return r; })
-      .catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
+    // Si la red tarda más de 4 s (señal mala, wifi con filtro), abre la última versión guardada y la actualiza por detrás
+    const net = fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put('./index.html', cp)); } return r; });
+    const cached = () => caches.match('./index.html').then(r => r || caches.match('./'));
+    e.respondWith(new Promise(res => {
+      let done = false; const fin = r => { if (!done && r) { done = true; res(r); } };
+      const t = setTimeout(() => cached().then(fin), 4000);
+      net.then(r => { clearTimeout(t); fin(r); }).catch(() => { clearTimeout(t); cached().then(r => r ? fin(r) : fin(Response.error())); });
+    }));
     return;
   }
   // Resultados: red primero, si falla lo último guardado

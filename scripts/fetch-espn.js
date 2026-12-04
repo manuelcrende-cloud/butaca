@@ -476,6 +476,7 @@ async function hotLoop(end) {
 }
 
 const R2 = require('./r2');
+const SEO = require('./seo');
 let R2BUSY = false;
 function publish() {
   if (!R2BUSY) { R2BUSY = true; R2.sync(OUT).catch(e => console.error('r2', e.message)).finally(() => { R2BUSY = false; }); }
@@ -508,6 +509,7 @@ function publish() {
     await volley(new Date());
     await flushPush();
     if (n % 60 === 2) await seasons(new Date());
+    if (n % 5 === 0) { try { const k = SEO.build(OUT, html); if (k) console.log('seo: ' + k + ' partidos'); } catch (e) { console.error('seo', e.message); } }
     if (LOOP_MIN) publish();
     n++;
     const wait = 60e3 - (Date.now() - t0);

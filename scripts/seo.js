@@ -25,15 +25,61 @@ function build(out, html) {
         if (!h || !a || !h.team || !a.team) continue;
         const hn = h.team.displayName || h.team.name, an = a.team.displayName || a.team.name;
         if (!hn || !an || /^(TBD|Por definir)/i.test(hn + an)) continue;
-        seen.add(e.id);
+        seen.add(e.id); const hid = String(h.team.id || ''), aid = String(a.team.id || '');
         const st = e.status && e.status.type && e.status.type.state;
-        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, tv: tv ? [tv[0], tv[1]] : null, stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
+        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
       }
     }
   }
   ev.sort((x, y) => x.t.localeCompare(y.t));
+  const ath = buildAth(out, html, ev, WATCH, from, to);
+  ev.forEach(e => delete e._ids);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev }));
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath }));
   return ev.length;
+}
+
+// ---------- deportistas argentinos: futbolistas en el exterior, rugbiers, pilotos y tenistas ----------
+const FIX = { 'Francisco Cerundolo': 'Francisco Cerúndolo', 'Juan Manuel Cerundolo': 'Juan Manuel Cerúndolo', 'Sebastian Baez': 'Sebastián Báez', 'Tomas Martin Etcheverry': 'Tomás Martín Etcheverry', 'Thiago Agustin Tirante': 'Thiago Agustín Tirante', 'Facundo Diaz Acosta': 'Facundo Díaz Acosta', 'Roman Andres Burruchaga': 'Román Andrés Burruchaga', 'Francisco Comesana': 'Francisco Comesaña' };
+const NZ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const SES = { FP1: 'Práctica 1', FP2: 'Práctica 2', FP3: 'Práctica 3', Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SS: 'Clasificación Sprint', SQ: 'Clasificación Sprint' };
+const grab = (html, re) => { const m = html.match(re); if (!m) return null; try { return JSON.parse(m[1]); } catch (_) { return null; } };
+function readDir(out, dir) { const r = []; let fs_ = []; try { fs_ = fs.readdirSync(path.join(out, 'sb', dir)); } catch (_) { return r; } for (const f of fs_) { try { r.push(JSON.parse(fs.readFileSync(path.join(out, 'sb', dir, f), 'utf8'))); } catch (_) {} } return r; }
+function buildAth(out, html, ev, WATCH, from, to) {
+  const A = {}; const add = (n, sp, club) => { const k = slug(n); if (!A[k]) A[k] = { n: FIX[n] || n, sp, club: club || null, ids: [], x: [] }; return A[k]; };
+  const ARGN = grab(html, /const ARGN=(\{[^;]*?\});/) || {}, ARGID = grab(html, /const ARGID=(\{[^;]*?\});/) || {}, ARGR = grab(html, /const ARGR=(\[\[[\s\S]*?\]\])\.map/) || [];
+  const idClub = {}; for (const n in ARGN) idClub[ARGN[n]] = n;
+  for (const id in ARGID) for (const pl of ARGID[id]) add(pl, 'futbol', idClub[id]);
+  for (const [re, ps] of ARGR) for (const pl of ps.split(';')) add(pl, 'rugby', re.replace('^', ''));
+  for (const e of ev) {
+    if (e.s === 'futbol') e._ids.forEach(id => (ARGID[id] || []).forEach(pl => A[slug(pl)].ids.push(e.id)));
+    if (e.s === 'rugby') for (const [re, ps] of ARGR) { const R = new RegExp(re, 'i'); if (R.test(e.h) || R.test(e.a)) ps.split(';').forEach(pl => A[slug(pl)].ids.push(e.id)); }
+  }
+  // F1
+  const f1d = (html.match(/const F1D=new Set\((\[[^\]]*\])\)/) || [])[1]; let F1 = []; try { F1 = JSON.parse(f1d.replace(/'/g, '"')); } catch (_) {}
+  const tvF1 = WATCH['Fórmula 1'] ? (WATCH['Fórmula 1'].AR || WATCH['Fórmula 1'].sur) : null;
+  const f1 = [], seenF = new Set();
+  for (const j of readDir(out, 'racing_f1')) for (const e of j.events || []) for (const c of e.competitions || []) {
+    const t = Date.parse(c.date), ab = c.type && c.type.abbreviation; const id = e.id + ':' + (c.id || ab);
+    if (!(t >= from && t <= to) || seenF.has(id)) continue; seenF.add(id);
+    const st = c.status && c.status.type && c.status.type.state; const top = (c.competitors || []).slice().sort((x, y) => (x.order || 99) - (y.order || 99));
+    f1.push({ id, t: c.date, s: 'f1', c: 'Fórmula 1', h: (e.name || '').replace(/^.*?(?=\b(Abu Dhabi|[A-Z][a-zé]+ Grand Prix))/, '').replace(/ Grand Prix$/, '') || e.name, a: SES[ab] || ab, st, tv: tvF1 ? [tvF1[0], tvF1[1]] : null, w: st === 'post' && top[0] ? top[0].athlete.displayName : null });
+  }
+  f1.sort((x, y) => x.t.localeCompare(y.t));
+  for (const d of F1) { const o = add(d, 'f1', 'Alpine'); o.x = f1; }
+  // Tenis
+  const ten = []; for (const m of html.matchAll(/'([A-Z][^';]+(?:;[^';]+)+)'\.split\(';'\)\.forEach\(n=>\{if\(!m\.has\(n\)\)m\.set\(n,'Tenis · (ATP|WTA)'/g)) m[1].split(';').forEach(n => ten.push([n, m[2]]));
+  const tvT = WATCH['ATP'] ? WATCH['ATP'].AR : null;
+  for (const [n, tour] of ten) add(n, 'tenis', tour);
+  const tk = new Map(ten.map(([n]) => [NZ(n), slug(n)]));
+  for (const dir of ['tennis_atp', 'tennis_wta']) for (const j of readDir(out, dir)) for (const e of j.events || []) for (const g of e.groupings || [{ competitions: e.competitions || [] }]) for (const c of g.competitions || []) {
+    const t = Date.parse(c.date || e.date); if (!(t >= from && t <= to)) continue;
+    const ps = (c.competitors || []).map(x => (x.athlete && (x.athlete.displayName || x.athlete.fullName)) || (x.team && x.team.displayName) || ''); if (ps.length < 2) continue;
+    const st = c.status && c.status.type && c.status.type.state;
+    for (let i = 0; i < 2; i++) { const k = tk.get(NZ(ps[i])); if (!k) continue; const o = A[k]; if (o.x.some(z => z.id === c.id)) continue;
+      o.x.push({ id: c.id, t: c.date || e.date, s: 'tenis', c: e.name || e.shortName || dir.slice(7).toUpperCase(), h: FIX[ps[i]] || ps[i], a: FIX[ps[1 - i]] || ps[1 - i], st, tv: tvT ? [tvT[0], tvT[1]] : null, w: st === 'post' ? ((c.competitors[i].winner ? ps[i] : ps[1 - i])) : null }); }
+  }
+  for (const k in A) A[k].x.sort((x, y) => x.t.localeCompare(y.t));
+  return A;
 }
 module.exports = { build, slug };

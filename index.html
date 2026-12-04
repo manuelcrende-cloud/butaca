@@ -688,6 +688,9 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .ans{animation:lvin .25s ease-out}
 .wanv{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin:0 10px 8px!important;width:calc(100% - 20px)!important;padding:9px 12px!important;border-radius:10px;background:color-mix(in srgb,#25d366 14%,transparent)!important;color:var(--ink)!important;font-weight:700;text-decoration:none}
 .wanv small{flex-basis:100%;font-weight:500;color:var(--mut);font-size:11.5px;margin-left:24px}
+.onb .onbc{display:flex;flex-wrap:wrap;gap:6px}.onb input{width:100%;box-sizing:border-box;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.onbt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px/1 inherit;cursor:pointer}.onbf{display:flex;gap:8px;margin-top:14px}.onbf button{flex:1;padding:12px;border-radius:12px;font:700 15px/1 inherit;cursor:pointer}.onbg{background:#ffb000;border:0;color:#111}.onbx{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.onbt[aria-pressed=true]{background:#ffb000;border-color:#ffb000;color:#111}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1310,7 +1313,7 @@ function row(e,showComp,withDay,pfx){
   if(setsTxt){const n=e.sets.length,wa=post&&e.sa>e.sb,wb=post&&e.sb>e.sa;const ln=(nm,sw,k,w)=>`<span class="tnr${w?' tw':''}" style="--n:${n}"><span class="tnp">${teamTxt(nm)}</span><b class="tns">${esc(sw)}</b>${e.sets.map(x=>`<i class="${!x[2]?'cur':''}${x[k]>x[1-k]&&x[2]?' sw':''}">${x[k]}</i>`).join('')}</span>`;m=`<span class="tnb" title="Sets ganados y games por set">${ln(e.a,e.sa,0,wa)}${ln(e.b,e.sb,1,wb)}</span>`}
   const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
-  const acts=(followOpts(e).length?followOpts(e).map(({k,n})=>{const tid=k;const on=(P.pushTeams||[]).some(x=>x.k===k);return `<button class="pa pt" data-pteam="${esc(k)}" data-pname="${esc(n)}" aria-pressed="${on}" title="Notificaciones de ${esc(n)} en todos sus partidos: ${esc(PUSHWHAT[e.s]||'inicio y final')}">${BELL} ${on?'Avisos de':'Seguir'} ${esc(shortN(n))}</button>`}).join(''):'')+(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}" title="Te avisamos antes de que empiece (elegí cuánto antes en Personalizar)">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener" title="Agregá este partido a tu Google Calendar">＋ Calendario</a>`:'')
+  const acts=(followOpts(e).length?followOpts(e).map(({k,n})=>{const tid=k;const on=(P.pushTeams||[]).some(x=>x.k===k);return `<button class="pa pt" data-pteam="${esc(k)}" data-pname="${esc(n)}" aria-pressed="${on}" title="Notificaciones de ${esc(n)} en todos sus partidos: ${esc(PUSHWHAT[e.s]||'inicio y final')}">${BELL} ${on?'Avisos de':'Seguir'} ${esc(shortN(n))}</button>`}).join(''):'')+(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}" title="Te avisamos antes de que empiece (elegí cuánto antes en Personalizar)">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener" title="Agregá este partido a tu Google Calendar">＋ Calendario</a>`:'')+`<button class="pa" data-share="${id}" title="Mandale este partido a alguien">↗ Compartir</button>`
     
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}${!post&&PUSHABLE(e)?(()=>{const on=(P.pushEvents||[]).some(x=>x.k==='ev:'+e.id);return `<button class="rb" data-pev="${esc(e.id)}" aria-pressed="${on}" title="${on?'Notificaciones activadas para este partido':'Avisarme de este partido: '+esc(PUSHWHAT[e.s]||'inicio y final')}" aria-label="Notificaciones de este partido">${BELL}</button>`})():''}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
@@ -1539,6 +1542,34 @@ function howto(){const cri=/CriOS/.test(navigator.userAgent);const SH='<svg view
   const steps=IOS?(cri?['Tocá el botón <b>Compartir</b> '+SH+' arriba a la derecha, en la barra de direcciones.','Elegí <b>“Agregar a pantalla de inicio”</b> (si no lo ves, deslizá hacia abajo o tocá <b>“Ver más”</b>).','Tocá <b>Agregar</b>.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']:['Tocá el botón <b>Compartir</b> '+SH+'. Está abajo en el centro; si no lo ves, tocá <b>•••</b> abajo a la derecha.','Deslizá hacia abajo y elegí <b>“Agregar a pantalla de inicio”</b> (a veces está dentro de <b>“Ver más”</b>).','Tocá <b>Agregar</b>, arriba a la derecha.','Abrí Butaca desde el ícono nuevo en tu pantalla de inicio.']):['Tocá el menú <b>⋮</b> del navegador (arriba a la derecha).','Elegí <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.','Confirmá con <b>Instalar</b>.'];
   $('howtol').innerHTML=steps.map(x=>`<li><span>${x}</span></li>`).join('');$('howto').hidden=false}
 $('howtox').addEventListener('click',()=>{$('howto').hidden=true});$('howto').addEventListener('click',e=>{if(e.target.id==='howto')$('howto').hidden=true});
+
+/* ---------- compartir partido ---------- */
+const slugS=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' y ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const SHICO={futbol:'⚽',rugby:'🏉',basquet:'🏀',nfl:'🏈',tenis:'🎾',f1:'🏎️',padel:'🎾',golf:'⛳',motor:'🏁',combate:'🥊',olimp:'🏅',voley:'🏐'};
+async function shareEv(e){
+  const team=e.a&&['futbol','rugby','basquet','nfl'].includes(e.s)?(isFav&&P.favs.includes(e.b)?e.b:e.a):null;
+  const url='https://butacadeportes.com/'+(team?'donde-ver/'+slugS(team):'')+'?utm_source=share';
+  const t=tvFor(e);const when=e.st==='live'?'EN VIVO ahora':(keyOf(e.t)===TODAY?'hoy':dshort(e.t))+(e.allday?'':' '+hm(e.t));
+  const txt=`${SHICO[e.s]||'•'} ${evTitle(e)} · ${when}${t&&t.v&&t.v[0]&&t.v[0]!=='A confirmar'?' · '+t.v[0]:''}\nDónde verlo y todo lo de hoy en Butaca 👉`;
+  try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+  window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank','noopener');
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]');if(!b)return;ev.preventDefault();const e=EV[+b.dataset.share];if(e)shareEv(e)});
+/* ---------- primera visita: ¿de qué equipo sos? ---------- */
+function onboard(force){
+  try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}
+  if(!force&&(!$('howto').hidden||document.querySelector('.coach')))return setTimeout(()=>onboard(false),6000);
+  const POP=['Boca Juniors','River Plate','Racing Club','Racing','Independiente','San Lorenzo','Argentina','Estudiantes de La Plata','Rosario Central','Newell\'s Old Boys','Vélez Sarsfield','Talleres','Huracán'].filter(n=>TEAMS.some(x=>x[0]===n));
+  const m=document.createElement('div');m.className='howto onb';m.id='onb';
+  m.innerHTML=`<div role="dialog" aria-label="Elegí tus equipos"><h3>¿De qué equipo sos?</h3><p class="hint" style="margin:0 0 10px">Elegí uno o varios y Butaca te los muestra primero, con avisos si querés.</p><div class="onbc" id="onbc"></div><input id="onbq" type="search" placeholder="Buscar otro equipo, jugador o piloto…" autocomplete="off"><div class="onbc" id="onbr"></div><div class="onbf"><button id="onbno" class="onbx">Ahora no</button><button id="onbok" class="onbg">Listo</button></div></div>`;
+  document.body.appendChild(m);
+  const chip=n=>`<button class="onbt" data-onb="${esc(n)}" aria-pressed="${P.favs.includes(n)}">${esc(n)}</button>`;
+  const draw=()=>{$('onbc').innerHTML=POP.map(chip).join('');const q=NZ($('onbq').value);$('onbr').innerHTML=q.length<2?'':TEAMS.filter(x=>NZ(x[0]).includes(q)&&!POP.includes(x[0])).slice(0,8).map(x=>chip(x[0])).join('')};
+  draw();$('onbq').addEventListener('input',draw);
+  const close=ok=>{try{localStorage.setItem('bt-onb',Date.now())}catch(_){}m.remove();if(ok&&P.favs.length)toast('¡Listo! Tus equipos aparecen primero')};
+  m.addEventListener('click',ev=>{const b=ev.target.closest('[data-onb]');if(b){const n=b.dataset.onb;P.favs=P.favs.includes(n)?P.favs.filter(x=>x!==n):P.favs.concat(n);save();render();draw();return}if(ev.target.id==='onbok')close(true);else if(ev.target.id==='onbno'||ev.target.id==='onb')close(false)});
+}
+setTimeout(()=>onboard(false),7000);
 function coach(id,key,txt,below){try{if(localStorage.getItem('bt-c-'+key))return false}catch(_){return false}const el=$(id);if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();const c=document.createElement('div');c.className='coach'+(below?'':' up');c.innerHTML=txt+'<button aria-label="Cerrar">×</button>';document.body.appendChild(c);const w=c.offsetWidth;const left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w+22));c.style.left=left+'px';c.style.setProperty('--ax',Math.max(10,Math.min(w-20,(r.left+r.width/2)-left-5))+'px');if(below)c.style.top=(r.bottom+10)+'px';else c.style.top=(r.top-c.offsetHeight-10)+'px';const close=()=>{c.remove();try{localStorage.setItem('bt-c-'+key,1)}catch(_){}};c.querySelector('button').onclick=close;setTimeout(close,9000);return true}
 setTimeout(()=>{if(!coach('spoil','spoil','👁 <b>Sin spoilers</b>: tocá el ojo para ocultar los resultados y verlos solo cuando quieras.',true))coach('ask','ask','🎙 <b>Preguntale al Profe</b>: cuándo juega tu equipo, dónde verlo o cómo salió.',false)},2500);
 $('spoil').addEventListener('click',()=>{if(innerWidth<760&&!document.querySelector('.coach'))coach('spoil','spoil2',P.noSpoil?'Resultados ocultos. Tocá <b>“Ver resultado”</b> en cada partido para verlo.':'Resultados visibles de nuevo.',true)});

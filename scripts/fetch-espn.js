@@ -475,7 +475,10 @@ async function hotLoop(end) {
   }
 }
 
+const R2 = require('./r2');
+let R2BUSY = false;
 function publish() {
+  if (!R2BUSY) { R2BUSY = true; R2.sync(OUT).catch(e => console.error('r2', e.message)).finally(() => { R2BUSY = false; }); }
   const sh = c => execSync(c, { cwd: OUT, stdio: 'inherit' });
   try {
     sh('git add -A');

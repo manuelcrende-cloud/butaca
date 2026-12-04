@@ -25,11 +25,13 @@ jobs:
           git fetch origin data:data || true
           if git show-ref --quiet refs/heads/data; then git worktree add out data; else git worktree add --detach out && cd out && git checkout --orphan data && git rm -rf . >/dev/null 2>&1 || true; fi
       - name: Dependencias para avisos
-        run: npm install --no-save firebase-admin@12 web-push@3
+        run: npm install --no-save firebase-admin@12 web-push@3 @aws-sdk/client-s3@3
       - name: Descargar y publicar resultados cada 2 minutos (50 min)
         env:
           APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/fetch-espn.js out --loop 50
       - name: Encadenar la próxima vuelta
         if: always()

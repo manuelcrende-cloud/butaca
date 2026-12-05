@@ -393,7 +393,7 @@ function detectBasket(idPrefix, games, lg, keyOf) {
 async function flushPush() {
   if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, subs: (d.data().push || {}).subs || {} })) }; }
     const S = sentLoad(); const items = QUEUE.splice(0).filter(it => { const k = it.d.tag; if (!k) return true; if (S.has(k)) return false; S.set(k, Date.now()); return true; }); sentSave();
     if (!items.length) return;
     for (const u of SUBS.list) for (const it of items) {
@@ -405,6 +405,34 @@ async function flushPush() {
     }
     console.log(`avisos enviados: ${items.length} eventos`);
   } catch (e) { console.error('push: error', e.message); }
+}
+
+
+// ---- Resumen diario: a las 9 (hora de cada usuario), lo que juega hoy de lo que sigue ----
+async function digest() {
+  const P = await pushInit(); if (!P) return;
+  try {
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, subs: (d.data().push || {}).subs || {} })) }; }
+    let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(OUT, 'seo', 'index.json'), 'utf8')); } catch (_) { return; }
+    const tid = IX.tid || {}; const S = sentLoad(); let n = 0;
+    for (const u of SUBS.list) {
+      if (!u.dig || !u.tz || !Object.keys(u.subs).length) continue;
+      let hr, day; try { const f = new Intl.DateTimeFormat('en-CA', { timeZone: u.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()); const g = t => (f.find(x => x.type === t) || {}).value; hr = +g('hour'); day = `${g('year')}-${g('month')}-${g('day')}`; } catch (_) { continue; }
+      if (hr !== 9) continue; const tag = 'dig' + day + u.ref.id; if (S.has(tag)) continue;
+      const keys = new Set([...u.fav, ...u.teams]); if (!keys.size) continue;
+      const loc = t => new Intl.DateTimeFormat('en-CA', { timeZone: u.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+      const hm = t => new Intl.DateTimeFormat('es-AR', { timeZone: u.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t));
+      const items = [];
+      for (const e of IX.ev || []) { if (e.st !== 'pre' || loc(e.t) !== day) continue; if (!(keys.has(tid[e.hs]) || keys.has(tid[e.as]))) continue; items.push({ t: e.t, txt: `${e.h} vs ${e.a} ${hm(e.t)}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
+      if (keys.has('f1:all')) { try { for (const f of fs.readdirSync(path.join(OUT, 'sb', 'racing_f1'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', 'racing_f1', f), 'utf8')); for (const ev of j.events || []) for (const c of ev.competitions || []) { const ab = c.type && c.type.abbreviation; const nm = { Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SR: 'Sprint' }[ab]; if (!nm || loc(c.date) !== day || (c.status && c.status.type && c.status.type.state) !== 'pre') continue; if (!items.some(x => x.id === c.id)) items.push({ id: c.id, t: c.date, txt: `F1 ${nm} ${hm(c.date)}` }); } } } catch (_) {} }
+      if (!items.length) { S.set(tag, Date.now()); continue; }
+      items.sort((a, b) => a.t.localeCompare(b.t));
+      const d = { title: items.length === 1 ? '📅 Hoy: ' + items[0].txt : `📅 Hoy tenés ${items.length} partidos de lo que seguís`, body: items.length === 1 ? 'Tocá para ver dónde verlo y activar los avisos.' : items.slice(0, 4).map(x => x.txt).join(' · ') + (items.length > 4 ? ` · y ${items.length - 4} más` : ''), tag, url: './' };
+      for (const [h, sub] of Object.entries(u.subs)) { try { await P.webpush.sendNotification(sub, JSON.stringify(d), { TTL: 3 * 3600 }); } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } } }
+      S.set(tag, Date.now()); n++;
+    }
+    if (n) { sentSave(); console.log('resumen diario enviado a ' + n); }
+  } catch (e) { console.error('resumen diario', e.message); }
 }
 
 // cargar lo que ya existe para que el índice esté completo desde el arranque
@@ -538,6 +566,7 @@ function publish() {
     await basket(new Date());
     await volley(new Date());
     await flushPush();
+    await digest();
     if (n % 60 === 2) await seasons(new Date());
     if (n % 5 === 0) { try { const k = SEO.build(OUT, html); if (k) console.log('seo: ' + k + ' partidos'); } catch (e) { console.error('seo', e.message); } }
     if (LOOP_MIN) publish();

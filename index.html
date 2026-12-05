@@ -697,6 +697,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 @media(max-width:759px){.askp{left:8px;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:80vh}}
 .cmpl{display:block;margin-top:10px;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:10px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;background:var(--bg)}
 .f1c{margin:6px 0 10px}.f1c b{display:block;font-size:13px;margin-bottom:6px}.f1c ul{list-style:none;margin:0;padding:0;columns:2;column-gap:18px;font-size:13px;line-height:1.6}.f1c li i{display:inline-block;min-width:26px;font-style:normal;color:var(--mut,#5b6270);font-variant-numeric:tabular-nums}.f1c li em{font-style:normal;color:var(--mut,#5b6270)}.f1c li.me{font-weight:800;color:#b37a00}
+.mineb{flex:none;border:0;background:#ffb000;color:#111;font:700 13px/1 inherit;padding:8px 10px;border-radius:9px;cursor:pointer}.mine{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff)}.mine h3{margin:2px 0 6px;font-size:17px}.mlab{font-size:12px;font-weight:700;color:var(--mut,#5b6270);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -718,7 +719,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 <div class="lay">
   <nav class="side" id="side" aria-label="Torneos"></nav>
   <div class="cont">
-    <form class="sbar" id="sbar" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sbq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá un equipo, jugador o torneo…" aria-label="Buscar en Butaca"></form>
+    <form class="sbar" id="sbar" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sbq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá equipo o jugador…" aria-label="Buscar en Butaca"><button type="button" class="mineb" id="mineb" data-go="mical" hidden>★ Mis equipos</button></form>
     <nav class="sports" id="days" aria-label="Día"></nav>
     <nav class="sports" id="sports" aria-label="Filtrar por deporte"></nav>
     <main>
@@ -772,6 +773,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
     <label class="chk" style="padding-left:28px">con <select id="amin" style="width:auto;min-height:32px;margin:0 6px"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select> minutos de anticipación</label>
     <label class="chk"><input type="checkbox" id="amail"> También por mail <small class="hint" id="amailh"></small></label>
     <label class="chk"><input type="checkbox" id="aend"> Cuando terminan (respeta el modo sin spoilers)</label>
+    <label class="chk"><input type="checkbox" id="adig"> Resumen a las 9 de la mañana con lo que juega hoy de lo que seguís</label>
 
     <h3>Deportes</h3>
     <p class="hint">Tocá para mostrar u ocultar. Los torneos se ordenan desde el menú de la izquierda.</p>
@@ -1114,7 +1116,7 @@ async function pushSub(){
   if(!sub){const v=await fetch(MIRROR.replace(/sb\/$/,'')+'u/vapid.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);if(!v||!v.publicKey)throw new Error('novapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(v.publicKey)})}
   return sub.toJSON();
 }
-window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);let fk=[];try{fk=favPushKeys().map(x=>x.k)}catch(_){}window.btSavePush({on:true,teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),fav:fk,subs:{[h]:j}})}catch(_){}};
+window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);let fk=[];try{fk=favPushKeys().map(x=>x.k)}catch(_){}window.btSavePush({on:true,tz:(()=>{try{return P.tz||Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){return''}})(),dig:P.digest!==false,teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),fav:fk,subs:{[h]:j}})}catch(_){}};
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pteam]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   const k=b.dataset.pteam,n=b.dataset.pname;P.pushTeams=P.pushTeams||[];const on=P.pushTeams.some(x=>x.k===k);
   if(on){P.pushTeams=P.pushTeams.filter(x=>x.k!==k);save();render();window.btPushSync();toast('Listo, ya no te avisamos de '+n);return}
@@ -1392,7 +1394,7 @@ function renderSide(){
   const nm=k=>{const [sp,c]=k.split('|');return c===(SPORTS[sp]||[])[0]?'Temporada':c};
   const ctl=(k,mode)=>`<span class="sct">${mode==='down'?`<button data-sact="up1" data-k="${esc(k)}" title="Volver a la lista" aria-label="Volver ${esc(nm(k))} a la lista">＋</button>`:`<button data-sact="pin" data-k="${esc(k)}" aria-pressed="${mode==='pin'}" title="${mode==='pin'?'Quitar de Fijados':'Fijar arriba'}" aria-label="Fijar ${esc(nm(k))}">${mode==='pin'?'★':'☆'}</button><button data-sact="mv" data-d="-1" data-k="${esc(k)}" title="Subir" aria-label="Subir ${esc(nm(k))}">▲</button><button data-sact="mv" data-d="1" data-k="${esc(k)}" title="Bajar" aria-label="Bajar ${esc(nm(k))}">▼</button><button data-sact="down" data-k="${esc(k)}" title="Mandar al fondo" aria-label="Mandar ${esc(nm(k))} al fondo">−</button>`}</span>`;
   const item=(k,mode,full)=>{const [sp]=k.split('|');return `<div class="nvr${mode==='down'?' dn':''}"><button class="nv" data-go="${esc(k)}" aria-current="${VIEW===k}">${llogo(k)}<span class="nvt">${esc(full?(nm(k)==='Temporada'?SPORTS[sp][0]:nm(k)):nm(k))}</span></button>${ctl(k,mode)}</div>`};
-  let h=`<button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda</button><button class="nv mic" data-go="mical" aria-current="${VIEW==='mical'}">★ Mi calendario${P.favs.length?` <small>${P.favs.length}</small>`:''}</button><p class="sehint">Ordená con ▲▼, fijá arriba con ☆ y mandá al fondo con −.</p>`;
+  let h=`<button class="nv home" data-go="agenda" aria-current="${VIEW==='agenda'}">Agenda</button><button class="nv mic" data-go="mical" aria-current="${VIEW==='mical'}">★ Mis equipos${P.favs.length?` <small>${P.favs.length}</small>`:''}</button><p class="sehint">Ordená con ▲▼, fijá arriba con ☆ y mandá al fondo con −.</p>`;
   if(!STANDALONE_)h+=`<button class="nv instnv" data-inst="1"><span aria-hidden="true">📲</span> Instalar la app<small>Abrí Butaca como una app</small></button>`;
   h+=`<a class="nv wanv" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> Agenda diaria por WhatsApp<small>Seguí el canal de Butaca</small></a>`;
   if(pins.length)h+=secH('Fijados',IC.pin)+pins.map(k=>item(k,'pin',true)).join('');
@@ -1512,7 +1514,7 @@ function render(){
   $('spoil').setAttribute('aria-pressed',P.noSpoil);
   if(VIEW==='mical'){renderMical();$('note').textContent=liveNote();return}
   if(VIEW!=='agenda'){renderComp(VIEW);$('note').textContent=liveNote();return}
-  $('days').hidden=false;$('sports').hidden=false;
+  $('days').hidden=false;$('sports').hidden=false;$('mineb').hidden=!P.favs.length;
   renderDays();renderSports();
   const evs=visible();let html='';
   if(P.order==='horario'){
@@ -1690,15 +1692,20 @@ function icsFor(evs,name){
 function dlICS(evs,name){const b=new Blob([icsFor(evs,name)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(name||'butaca').replace(/[^\w-]+/g,'_')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 let ICSQ=[];
 function favUpcoming(){return EV.filter(e=>e.st!=='fin'&&keyOf(e.t)>=TODAY&&!e.allday&&isFav(e)).sort(byTime)}
+function favEvs(n){return EV.filter(e=>e.a===n||e.b===n||(e.s==='f1'&&typeof F1D!=='undefined'&&F1D.has(n))||(()=>{try{return padelHit(e,n)||argOf(e).includes(n)}catch(_){return false}})())}
 function renderMical(){
-  $('days').hidden=true;$('sports').hidden=true;$('htitle').textContent='Mi calendario';$('hsub').textContent=tzLabel();
+  $('days').hidden=true;$('sports').hidden=true;$('htitle').textContent='Mis equipos';$('hsub').textContent=tzLabel();
   const evs=favUpcoming();ICSQ=evs;
-  let h=`<div class="ct"><h2>Mi calendario</h2><p>Lo que viene de lo que seguís${P.favs.length?': '+esc(P.favs.join(', ')):''}.</p></div>`;
-  if(!P.favs.length){$('list').innerHTML=h+'<div class="empty">Todavía no seguís nada. Tocá ☆ en un partido, buscá en Personalizar, o pedile al asistente: “agregame todo lo de San Lorenzo”.</div>';return}
-  h+=`<div class="calb"><button class="btn" data-ics="1">Agregar todo a mi calendario (${evs.length})</button><span class="hint">Descarga un archivo .ics con aviso ${P.alertMin||30} min antes. Abrilo y se suma a Google Calendar, Apple o Outlook. Con la cuenta de Google iniciada, también podés agregar cada partido con un toque.</span></div>`;
-  if(!evs.length)h+='<div class="empty">No hay partidos confirmados de lo que seguís en los próximos días.</div>';
-  const byDay=new Map();evs.forEach(e=>{const d=keyOf(e.t);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(e)});
-  byDay.forEach((g,d)=>{h+=`<div class="dh">${esc(d===TODAY?'hoy · '+dlabel(d):dlabel(d))}</div>`+g.map(e=>row(e,true)).join('')});
+  let h=`<div class="ct"><h2>Mis equipos</h2><p>Lo próximo, el último resultado y la tabla de lo que seguís.</p></div>`;
+  if(!P.favs.length){$('list').innerHTML=h+'<div class="empty">Todavía no seguís nada. Tocá ☆ en un partido, buscá arriba o entrá a Personalizar.</div>';return}
+  const ORD={live:0,prog:1,fin:2};
+  const cards=P.favs.map(n=>{const g=favEvs(n).sort(byTime);if(!g.some(e=>e.st==='fin')||!g.some(e=>e.st!=='fin')){const k=teamComp(n);if(k)try{loadSeason(k)}catch(_){}}const nx=g.filter(e=>e.st!=='fin').sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b))[0];const ls=g.filter(e=>e.st==='fin').pop();
+    const ref=nx||ls;const k=ref&&tkey(ref);const cl=k&&COMPS.some(c=>tkey(c)===k)?`<a class="cmpl" href="#" data-gocompv="${esc(k)}">🏆 ${esc(ref.comp)}: posiciones y fixture ›</a>`:'';
+    return {n,nx,ls,html:`<section class="mine"><h3>${esc(n)}</h3>${nx?`<div class="mlab">${nx.st==='live'?'En vivo':'Próximo'}</div>`+row(nx,true,true):''}${ls?'<div class="mlab">Último resultado</div>'+row(ls,true,true):''}${!nx&&!ls?'<div class="nm">Sin partidos cargados en estos días.</div>':''}${cl}</section>`}});
+  const key=c=>c.nx?(c.nx.st==='live'?0:Date.parse(c.nx.t)):9e15;
+  cards.sort((a,b)=>key(a)-key(b));
+  h+=cards.map(c=>c.html).join('');
+  h+=`<div class="dh">Agregar a tu calendario</div><div class="calb"><button class="btn" data-ics="1">Agregar todo lo próximo a mi calendario (${evs.length})</button><span class="hint">Descarga un archivo .ics con aviso ${P.alertMin||30} min antes. Abrilo y se suma a Google Calendar, Apple o Outlook.</span></div>`;
   $('list').innerHTML=h;
 }
 document.addEventListener('click',ev=>{if(ev.target.closest('#tzb')){$('open').click();setTimeout(()=>{const t=$('tzsel');if(t){t.scrollIntoView({block:'center'});t.focus()}},250);return}});
@@ -1786,7 +1793,7 @@ function renderSettings(){
   $('country').value=P.country;if($('showhoy'))$('showhoy').checked=P.showHoy!==false;
   if($('tzsel'))$('tzsel').value=P.tz||'';
   if($('amail')){$('amail').checked=!!P.mailAlerts;$('amail').disabled=!window.btUser;$('amailh').textContent=window.btUser?'('+(window.btUser.email||'')+')':'(iniciá sesión con Google para activarlo)'}
-  $('nospoil').checked=P.noSpoil;$('abefore').checked=P.alertBefore;$('amin').value=String(P.alertMin);$('aend').checked=P.alertEnd;
+  $('nospoil').checked=P.noSpoil;$('abefore').checked=P.alertBefore;$('amin').value=String(P.alertMin);$('aend').checked=P.alertEnd;$('adig').checked=P.digest!==false;
   document.querySelectorAll('#order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.order===P.order));
   $('favchips').innerHTML=P.favs.length?P.favs.map(t=>`<button class="fchip" data-fav="${esc(t)}" aria-label="Quitar ${esc(t)} de favoritos">${esc(t)} ×</button>`).join(''):'<span class="hint" style="margin:0">Todavía no seguís nada.</span>';
   const qq=q.trim().toLowerCase();
@@ -1829,6 +1836,7 @@ $('ov').addEventListener('change',e=>{
   if(t.id==='abefore'){P.alertBefore=t.checked;save();render();return}
   if(t.id==='amin'){P.alertMin=+t.value;save();return}
   if(t.id==='aend'){P.alertEnd=t.checked;save();return}
+  if(t.id==='adig'){P.digest=t.checked;save();return}
   if(t.dataset.sport){const k=t.dataset.sport;P.hideSports=t.checked?P.hideSports.filter(x=>x!==k):P.hideSports.concat(k)}
   else if(t.dataset.comp){const k=t.dataset.comp;P.hideComps=t.checked?P.hideComps.filter(x=>x!==k):P.hideComps.concat(k)}
   else return;

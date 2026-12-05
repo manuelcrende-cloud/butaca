@@ -496,7 +496,7 @@ function writeIndex(now, st) {
 
 // ---- World Rugby (Circuito Seven y torneos de World Rugby): avisos de inicio, entretiempo y final ----
 const WRN = { 'South Africa': 'Sudáfrica', 'New Zealand': 'Nueva Zelanda', France: 'Francia', 'Great Britain': 'Gran Bretaña', Fiji: 'Fiyi', Spain: 'España', USA: 'Estados Unidos', 'United States': 'Estados Unidos', Ireland: 'Irlanda', Japan: 'Japón', Canada: 'Canadá', England: 'Inglaterra', Scotland: 'Escocia', Wales: 'Gales', Italy: 'Italia', Brazil: 'Brasil', Germany: 'Alemania', Belgium: 'Bélgica', Netherlands: 'Países Bajos', China: 'China', Kenya: 'Kenia', Uruguay: 'Uruguay', Samoa: 'Samoa', Tonga: 'Tonga', Chile: 'Chile', Portugal: 'Portugal', Argentina: 'Argentina', Australia: 'Australia', Poland: 'Polonia', Mexico: 'México', Colombia: 'Colombia', Paraguay: 'Paraguay', 'Hong Kong China': 'Hong Kong' };
-const wrName = n => { const b = String(n || '').replace(/ 7s$/, '').trim(); return WRN[b] || b; };
+const wrName = n => { const raw = String(n || ''), b = raw.replace(/ 7s$/, '').trim(); if (b === 'Argentina' && / 7s$/.test(raw)) return 'Pumas 7'; return WRN[b] || b; };
 const PREVW = new Map(); let WRSEEDED = false;
 async function wrPoll() {
   try {

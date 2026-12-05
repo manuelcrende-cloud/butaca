@@ -1258,7 +1258,9 @@ function scorers(e){
 const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarplus.es'],['ESPN+','plus.espn.com'],['Peacock','peacocktv.com'],['USA Network','usanetwork.com'],['NBC','nbc.com'],['CBS','cbs.com'],['beIN Sports','beinsports.com'],['Fandango','fandango.com'],['Stan Sport','stan.com.au'],['Kayo','kayosports.com.au'],['Foxtel','foxtel.com.au'],['7plus','7plus.com.au'],['Tennis Channel','tennischannel.com'],['WTA TV','wtatv.com'],['NBA League Pass','nba.com'],['NFL Game Pass','nfl.com'],['RugbyPass TV','rugbypass.tv'],['ESPN Premium','espn.com'],['Disney+ Premium','disneyplus.com'],['Disney+','disneyplus.com'],['TNT Sports','tntsports.com.ar'],['Fox Sports','foxsports.com'],['FOX One','foxone.com'],['FOX','fox.com'],['DSPORTS','directvsports.com'],['DGO','www.directvgo.com'],['Fanatiz','fanatiz.com'],['Flow','www.flow.com.ar'],['HBO Max','hbomax.com'],['Prime Video','primevideo.com'],['Sky Sports F1','skysports.com'],['Sky Sport','sport.sky.it'],['NOW','nowtv.it'],['TV8','tv8.it'],['Sky Sports','skysports.com'],['F1 TV Pro','formula1.com'],['F1 TV','formula1.com'],['DAZN','dazn.com'],['TUDN','tudn.com'],['Televisa','televisa.com'],['ViX','vix.com'],['Azteca 7','tvazteca.com'],['Canal 5','televisa.com'],['TyC Sports','tycsports.com'],['TV Pública','tvpublica.com.ar'],['Telefe','telefe.com'],['Apple TV','tv.apple.com'],['YouTube','youtube.com'],['Paramount+','paramountplus.com'],['ESPN','espn.com']];
 const CHRE=new RegExp('('+CHD.map(x=>x[0].replace(/[+]/g,'\\+')).join('|')+')','g');
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
-const F1L=[[/mercedes/i,'mercedes'],[/ferrari/i,'ferrari'],[/mclaren/i,'mclaren'],[/red ?bull/i,'redbullracing'],[/williams/i,'williams'],[/alpine/i,'alpine'],[/aston/i,'astonmartin'],[/haas/i,'haasf1team'],[/racing bulls|^rb\b|visa/i,'racingbulls'],[/audi|sauber/i,'audi'],[/cadillac/i,'cadillac']];
+const F1L=[[/^mercedes/i,'mercedes'],[/^(scuderia )?ferrari/i,'ferrari'],[/^mclaren/i,'mclaren'],[/^(oracle )?red ?bull( racing)?( honda| rbpt)?$/i,'redbullracing'],[/^(atlassian )?williams( racing)?$/i,'williams'],[/^(bwt )?alpine/i,'alpine'],[/^aston martin/i,'astonmartin'],[/^(moneygram )?haas/i,'haasf1team'],[/racing bulls|^v?carb$|^rb$|^rb f1|^visa cash app/i,'racingbulls'],[/^audi\b|sauber/i,'audi'],[/^cadillac/i,'cadillac']];
+function hoyEv(nm){const C=TCTX;return EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm)&&(!C||(e.s===C.s&&(tkey(e)===C.k||/seven/i.test(e.comp)===/seven/i.test(C.k)))))}
+let TCTX=null;
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
 const LLOGO=(()=>{try{return JSON.parse(localStorage.getItem('bt-llogos')||'{}')}catch(e){return {}}})();
 const FAVL={'basquet|EuroLeague':'euroleaguebasketball.net','basquet|Liga Nacional':'laliganacional.com.ar','basquet|Liga ACB':'acb.com','rugby|Top 14 Francia':'top14.lnr.fr','rugby|Premiership':'premiershiprugby.com','rugby|Champions Cup':'epcrugby.com','rugby|United Rugby Championship':'unitedrugby.com','rugby|Rugby Championship':'sanzaarrugby.com','rugby|Test matches':'world.rugby','rugby|Super Rugby Pacific':'super.rugby','rugby|URBA Top 14':'urba.org.ar','rugby|URBA Playoffs':'urba.org.ar','rugby|Súper Rugby Américas':'superrugbyamericas.com','rugby|Seis Naciones':'sixnationsrugby.com','rugby|Nations Championship':'world.rugby','rugby|Circuito Seven':'svns.com','padel|Premier Padel':'premierpadel.com','tenis|Copa Davis':'daviscup.com'};
@@ -1332,10 +1334,10 @@ function standHTML(k){
     const Z=ZONES[k],n=S.rows.length,ptsI=S.cols.length-1,difI=S.cols.indexOf('Dif'),medal=k.startsWith('f1|');
     const zone=i=>{if(!Z)return medal&&i<3?'m'+(i+1):'';if(i<Z.top)return 'z1';if(i<Z.top+Z.eu)return 'z2';if(i>=n-Z.rel)return 'z4';if(Z.po&&i>=n-Z.rel-Z.po)return 'z3';return ''};
     h+=`<div class="tw"><table class="st2"><thead><tr>${S.cols.map((c,i)=>`<th class="${i===1?'tm':''}${i===ptsI?' pt':''}">${esc(c==='#'?'':c)}</th>`).join('')}</tr></thead><tbody>`+S.rows.map((r,i)=>{
-      const nm=r[1];const playing=EV.some(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));const fav=P.favs.includes(nm);
+      const nm=r[1];const playing=!!hoyEv(nm);const fav=P.favs.includes(nm);
       return `<tr class="${fav?'fv':''}">`+r.map((c,j)=>{
         if(j===0)return `<td><span class="pos ${zone(i)}">${esc(c)}</span></td>`;
-        if(j===1)return `<td class="tm">${crest(c)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(DAY===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':DAY===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
+        if(j===1)return `<td class="tm">${crest(c)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(DAY===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':DAY===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
         if(j===ptsI)return `<td class="pt">${esc(c)}</td>`;
         if(j===difI){const v=String(c);return `<td class="${v.startsWith('+')&&v!=='+0'?'up':v.startsWith('-')?'dn':''}">${esc(c)}</td>`}
         return `<td>${esc(c)}</td>`}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
@@ -1459,7 +1461,7 @@ function setupXV(){Object.assign(XV,{
 })}
 const NEXTUP={'tenis|ATP':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); Brisbane y Hong Kong empiezan el 4 de enero y el Abierto de Australia, el 17.','tenis|WTA':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); el Abierto de Australia empieza el 17 de enero.','tenis|Copa Davis':'La edición 2027 arranca con los Qualifiers de primera ronda, la semana del 1 de febrero.'};
 function renderComp(k){
-  const [s,c]=k.split('|');const sp=SPORTS[s];
+  const [s,c]=k.split('|');const sp=SPORTS[s];TCTX={s,k};
   const views=(STV[k]||(STAND[k]?[{id:'tabla',label:STAND[k].rows?'Posiciones':'Cuadro',legacy:1}]:[])).slice().concat(XV[k]||[]);
   if(statSrc(k)){const ss=statSrc(k);if(ss.t==='rank')for(let i=views.length-1;i>=0;i--)if(/ranking/i.test(views[i].label))views.splice(i,1);views.push({id:'stats',label:ss.lbl||'Estadísticas'})}
   if(TAB==='tabla'&&!views.some(v=>v.id==='tabla')&&views.length)TAB=views[0].id;
@@ -1487,6 +1489,7 @@ function renderComp(k){
     if(past.length){const ld=keyOf(past[past.length-1].t);const lt=Date.parse(past[past.length-1].t);const show=s==='basquet'||s==='nfl'?past.filter(e=>keyOf(e.t)===ld):past.filter(e=>lt-Date.parse(e.t)<4*864e5);const open=!lv.length&&!td.length&&!fut.length;
       body+=`<details class="lastr"${open?' open':''}><summary>${s==='f1'?'Última carrera':s==='tenis'||s==='padel'?'Últimos resultados':'Últimos resultados'} <small>${esc(dlabel(keyOf(show[0].t)))}${show.length>1&&keyOf(show[show.length-1].t)!==keyOf(show[0].t)?' – '+esc(dlabel(ld)):''}</small></summary>${show.slice().reverse().map(e=>row(e,false,true)).join('')}</details>`}
   }else if(TAB==='stats'){body=statsHTML(k)}else{const v=views.find(x=>x.id===TAB);if(v.id==='tabla'&&s==='futbol'&&v.tables&&v.tables.length===1)patchTable(v.tables[0],c);body=v.legacy?standHTML(k):tablesHTML(v)}
+  TCTX=null;
   if(NEXTUP[k]&&!evs.some(e=>keyOf(e.t)>=TODAY))body=`<div class="nxt"><b>Lo que viene</b> ${esc(NEXTUP[k])}</div>`+body;
   $('list').innerHTML=`<div class="ct"><h2>${llogo(k)}${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${(()=>{const n=evs.filter(e=>keyOf(e.t)>=TODAY&&keyOf(e.t)<=DAYS[DAYS.length-1]).length;return n?' · '+unitFor(s,n)+' en los próximos días':''})()}</p></div>
    <div class="tabs">${false?'':`<button data-tabv="fixture" aria-pressed="${TAB==='fixture'}">${IND.includes(s)?'Calendario':'Fixture'}</button>`}${views.map(v=>`<button data-tabv="${v.id}" aria-pressed="${TAB===v.id}">${esc(v.label)}</button>`).join('')}</div>${body}`;
@@ -1925,10 +1928,12 @@ function merge(){
 async function loadStandings(){
   if(LIVE.standDone)return;LIVE.standDone=true;
   await Promise.all(LIVE.leagues.filter(l=>l.st).map(L=>getJSON(`https://site.api.espn.com/apis/v2/sports/soccer/${L.st}/standings?lang=es&region=ar`).then(j=>{
-    const en=(j.children&&j.children[0]&&j.children[0].standings.entries)||[];if(!en.length)return;
+    const chs=(j.children||[]).filter(c=>c.standings&&(c.standings.entries||[]).length);if(!chs.length)return;
     const g=(x,n)=>{const s=x.stats.find(t=>t.name===n);return s?s.displayValue:''};
-    const rows=en.map(x=>[+g(x,'rank')||0,x.team.displayName,+g(x,'gamesPlayed')||0,g(x,'pointDifferential'),+g(x,'points')||0]).sort((a,b)=>a[0]-b[0]);
-    STAND[L.s+'|'+L.comp]={title:'Posiciones · actualizadas en vivo',cols:['#','Equipo','PJ','Dif','Pts'],rows};
+    const mk=en=>en.map(x=>[+g(x,'rank')||0,x.team.displayName,+g(x,'gamesPlayed')||0,g(x,'pointDifferential'),+g(x,'points')||0]).sort((a,b)=>a[0]-b[0]);
+    const key=L.s+'|'+L.comp;
+    if(chs.length>1){if(!STV[key]||STV[key].auto){STV[key]=Object.assign([{id:'tabla',label:'Posiciones',tables:chs.map(c=>({title:(c.name||'')+' · en vivo',cols:[{h:'#'},{h:'Equipo',tm:1},{h:'PJ'},{h:'Dif',dif:1},{h:'Pts',pt:1}],rows:mk(c.standings.entries)}))}],{auto:1})}return}
+    STAND[key]={title:'Posiciones · actualizadas en vivo',cols:['#','Equipo','PJ','Dif','Pts'],rows:mk(chs[0].standings.entries)};
   }).catch(()=>{})));
   loadUSStand();
 }
@@ -2120,10 +2125,10 @@ function tablesHTML(v){
     const ptI=T.cols.findIndex(c=>c.pt),tmI=T.cols.findIndex(c=>c.tm);
     const ord=T.cols.map((_,j)=>j);if(ptI>tmI+1&&tmI>=0){ord.splice(ptI,1);ord.splice(tmI+1,0,ptI)}
     let h=`<div class="tbw">${T.title?`<h4>${esc(T.title)}</h4>`:''}<div class="tw"><table class="st2"><thead><tr>${ord.map(j=>T.cols[j]).map(c=>`<th class="${c.tm?'tm':''}${c.pt?' pt':''}${c.sm?' sm':''}">${esc(c.h==='#'?'':c.h)}</th>`).join('')}</tr></thead><tbody>`;
-    h+=T.rows.map((r,i)=>{const nm=canon(r[1]);const fav=P.favs.includes(nm);const playing=EV.some(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));
+    h+=T.rows.map((r,i)=>{const nm=canon(r[1]);const fav=P.favs.includes(nm);const playing=!!hoyEv(nm);
       return `<tr class="${fav?'fv':''}">`+ord.map(j=>[r[j],j]).map(([c,j])=>{const C=T.cols[j]||{};
         if(j===0)return `<td><span class="pos ${T.zones&&T.zones[i]||''}">${esc(c)}</span></td>`;
-        if(C.tm)return `<td class="tm">${crest(nm)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm));return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(DAY===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':DAY===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
+        if(C.tm)return `<td class="tm">${crest(nm)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(DAY===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(DAY===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':DAY===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
         if(C.dif){const v=String(c);return `<td class="${/^\+[1-9]/.test(v)?'up':/^-/.test(v)?'dn':''}">${esc(c)}</td>`}
         return `<td class="${C.pt?'pt':''}${C.sm?' sm':''}">${esc(c)}</td>`}).join('')+'</tr>'}).join('');
     h+='</tbody></table></div>';

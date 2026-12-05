@@ -1,0 +1,10 @@
+name: probe-tmp
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/scoreboard
+          for q in "dates=20261101-20261130&limit=300&lang=es&region=ar" "dates=20261101-20261130&limit=100" "dates=20261101-20261130" "dates=20261101-20261107" "dates=202611" "dates=20261201&lang=es&region=ar"; do
+            c=$(curl -s -o /tmp/o -w "%{http_code}" -A "Mozilla/5.0 (Butaca mirror)" "$B?$q"); echo "$c $q $(head -c 160 /tmp/o | tr -d '\n')"; done

@@ -693,6 +693,8 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .onbt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px/1 inherit;cursor:pointer}.onbf{display:flex;gap:8px;margin-top:14px}.onbf button{flex:1;padding:12px;border-radius:12px;font:700 15px/1 inherit;cursor:pointer}.onbg{background:#ffb000;border:0;color:#111}.onbx{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .onbt[aria-pressed=true]{background:#ffb000;border-color:#ffb000;color:#111}
 .dvl{font-size:13px;color:var(--mut,#5b6270);margin-top:8px}.dvl a{color:inherit;font-weight:600}
+.sbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:0 12px;height:42px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--mut,#5b6270)}.sbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);outline:0}.sbar:focus-within{border-color:#ffb000}
+@media(max-width:759px){.askp{left:8px;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:80vh}}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -709,11 +711,12 @@ details.ev.rowin{animation:rowin .9s ease-out}
 </header>
 <div class="sov" id="sov"></div>
 <div class="howto" id="howto" hidden><div><h3 id="howtot">Instalar Butaca en tu iPhone</h3><ol id="howtol"></ol><button class="btn" id="howtox">Entendido</button></div></div><div class="instb" id="instb" hidden><img src="icon-192.png" alt=""><div><b>Instalá Butaca</b><span id="insttx">Tenela como app en tu celular: abre al toque y te avisa.</span></div><button class="btn" id="instgo">Instalar</button><button class="ib" id="instx" aria-label="Cerrar">×</button></div>
-<button class="fab" id="ask" aria-label="Preguntale al Profe" title="Preguntale al Profe: cuándo juega tu equipo, dónde verlo, resultados…"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg><span class="fabt">Preguntale al Profe</span></button>
-<div class="askp" id="askp" hidden role="dialog" aria-label="Preguntale a Butaca"><div class="askh"><b>El Profe</b><small class="askst">Sabe todo lo que hay en Butaca</small><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p>¡Hola! Soy el Profe. Preguntame lo que quieras de la agenda.</p><p class="hint">Por ejemplo: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq" id="aqrep">¿Dónde veo la repetición del último partido?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Preguntar</button></form></div>
+<button id="ask" hidden aria-hidden="true"></button>
+<div class="askp" id="askp" hidden role="dialog" aria-label="Búsqueda"><div class="askh"><b>Búsqueda</b><small class="askst">Todo lo que hay en Butaca</small><button class="ib" id="askx" aria-label="Cerrar">×</button></div><div class="asko" id="asko"><p class="hint">Probá con: <button class="aq">¿Cuándo juega San Lorenzo?</button> <button class="aq">Agregame todo lo de Newman</button> <button class="aq" id="aqrep">¿Dónde veo la repetición del último partido?</button> <button class="aq">¿Qué argentinos juegan hoy?</button></p></div><form id="askf"><input id="aski" autocomplete="off" placeholder="Escribí un equipo, jugador o torneo…"><button class="btn">Buscar</button></form></div>
 <div class="lay">
   <nav class="side" id="side" aria-label="Torneos"></nav>
   <div class="cont">
+    <form class="sbar" id="sbar" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sbq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscá un equipo, jugador o torneo…" aria-label="Buscar en Butaca"></form>
     <nav class="sports" id="days" aria-label="Día"></nav>
     <nav class="sports" id="sports" aria-label="Filtrar por deporte"></nav>
     <main>
@@ -1084,7 +1087,8 @@ let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('bt-logos')||'{}')}catch(e)
 {const U='https://urbaimagenes-cddyfadwc8dqcchn.z03.azurefd.net//img/clubs/';Object.entries({'Newman':'newman','CASI':'casi','Hindú':'hindu','Alumni':'alumni','SIC':'sic','Los Tilos':'lostilos','Belgrano Athletic':'belgrano','Regatas Bella Vista':'regatasbellavista','CUBA':'cuba','Atlético del Rosario':'rosario','La Plata':'laplata','Buenos Aires C&RC':'bacrc','Los Matreros':'losmatreros','Champagnat':'champagnat'}).forEach(([n,f])=>LOGO[n]=U+f+'.png')}
 const FLAG={'Argentina':'ar','Francia':'fr','Inglaterra':'gb-eng','Irlanda':'ie','Escocia':'gb-sct','Gales':'gb-wls','Italia':'it','Sudáfrica':'za','Nueva Zelanda':'nz','Australia':'au','Japón':'jp','Fiyi':'fj','España':'es','Estados Unidos':'us','Uruguay':'uy','Chile':'cl','Brasil':'br','Alemania':'de','Portugal':'pt','Canadá':'ca','Kenia':'ke','Gran Bretaña':'gb','Samoa':'ws','Tonga':'to','Georgia':'ge','Países Bajos':'nl','Bélgica':'be','Croacia':'hr','México':'mx','Colombia':'co','Paraguay':'py','Perú':'pe','Rumania':'ro','Bolivia':'bo'};
 const PUSHWHAT={futbol:'inicio, goles, rojas, entretiempo y final',basquet:'inicio, fin de cada cuarto y final',nfl:'inicio, cada anotación, entretiempo y final',rugby:'inicio, tries, entretiempo y final',tenis:'inicio, cada set y final',f1:'inicio de cada sesión, cambios de líder en carrera y resultado con podio y Colapinto'};
-async function pushEnsure(){if(!window.btSavePush){toast('Ingresá con Google para recibir notificaciones');window.btLogin&&window.btLogin();return false}
+async function pushEnsure(){if(!window.btSavePush&&window.btAnon){try{await window.btAnon()}catch(_){}}
+  if(!window.btSavePush){toast('Ingresá con Google para recibir notificaciones');window.btLogin&&window.btLogin();return false}
   try{await pushSub();return true}catch(e){const m=e.message;toast(m==='ios'?'En iPhone, primero agregá Butaca a la pantalla de inicio (Compartir → Agregar a inicio) y abrila desde ahí':m==='perm'?'Necesitamos que permitas las notificaciones':m==='novapid'?'Las notificaciones se activan en unos minutos; probá de nuevo más tarde':'Este navegador no admite notificaciones');return false}}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pev]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   const id=b.dataset.pev,k='ev:'+id,e=EV.find(x=>x.id===id);P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);
@@ -1562,8 +1566,8 @@ async function shareEv(e){
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]');if(!b)return;ev.preventDefault();const e=EV[+b.dataset.share];if(e){shareEv(e);gcEv('compartir')}});
 
 /* ---------- links a las páginas "dónde ver" ---------- */
-let SEOK=null;
-(async()=>{for(const u of ['https://datos.butacadeportes.com/seo/index.json','https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/seo/index.json']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const k=new Set();(j.ev||[]).forEach(e=>{k.add(e.hs);k.add(e.as)});Object.keys(j.ath||{}).forEach(x=>k.add(x));SEOK=k;render();return}catch(_){}}})();
+let SEOK=null,TIDS={};
+(async()=>{for(const u of ['https://datos.butacadeportes.com/seo/index.json','https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/seo/index.json']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const k=new Set();(j.ev||[]).forEach(e=>{k.add(e.hs);k.add(e.as)});Object.keys(j.ath||{}).forEach(x=>k.add(x));SEOK=k;TIDS=j.tid||{};render();return}catch(_){}}})();
 function dvLinks(e){if(!SEOK)return'';const n=[];if(e.a&&['futbol','rugby','basquet','nfl'].includes(e.s))n.push(e.a,e.b);if(e.s==='f1')F1D.forEach(d=>n.push(d));if(e.s==='padel'){/* sin cuadro confirmado */}try{argOf(e).forEach(x=>n.push(x))}catch(_){}
   const l=[...new Set(n)].filter(x=>SEOK.has(slugS(x))).slice(0,6);if(!l.length)return'';
   return `<div class="dvl">Horarios y dónde ver: ${l.map(x=>`<a href="/donde-ver/${slugS(x)}">${esc(x)}</a>`).join(' · ')}</div>`}
@@ -1571,6 +1575,28 @@ function dvLinks(e){if(!SEOK)return'';const n=[];if(e.a&&['futbol','rugby','basq
 /* ---------- métricas de retención (GoatCounter, anónimo: 1 evento por dispositivo por día) ---------- */
 function gcEv(p){const go=()=>{if(window.goatcounter&&goatcounter.count){try{goatcounter.count({path:p,title:p,event:true})}catch(_){}}else if((go.n=(go.n||0)+1)<10)setTimeout(go,2000)};setTimeout(go,1500)}
 (()=>{try{const td=keyOf(new Date());const prev=localStorage.getItem('bt-last');if(prev===td)return;localStorage.setItem('bt-last',td);gcEv('dia-activo');if(prev)gcEv('dia-vuelve');if(typeof STANDALONE_!=='undefined'&&STANDALONE_)gcEv('dia-app')}catch(_){}})();
+
+/* ---------- ofrecer avisos de los equipos/deportistas que sigue ---------- */
+function favPushKeys(){const out=[],seen=new Set();
+  for(const n of P.favs){let k=null;
+    if(typeof F1D!=='undefined'&&F1D.has(n))k={k:'f1:all',n:'la Fórmula 1'};
+    else{const e=EV.find(x=>(x.a===n||x.b===n)&&followOpts(x).length);if(e){const o=followOpts(e);k=o[e.a===n?0:1]||null}else if(TIDS[slugS(n)])k={k:TIDS[slugS(n)],n}}
+    if(k&&!seen.has(k.k)){seen.add(k.k);k.fav=n;out.push(k)}}
+  return out}
+function pushOffer(force){
+  const keys=favPushKeys();if(!keys.length&&!force)return;
+  try{if(!force&&'Notification' in window&&Notification.permission==='denied')return}catch(_){}
+  const ios=IOS_&&!STANDALONE_;const nl=keys.map(x=>x.fav||x.n).slice(0,3);const names=nl.length>1?nl.slice(0,-1).join(', ')+' y '+nl[nl.length-1]:nl[0]||'';
+  const m=document.createElement('div');m.className='howto onb';m.id='pof';
+  m.innerHTML=`<div role="dialog" aria-label="Avisos"><h3>¿Te avisamos cuando jueguen?</h3><p class="hint" style="margin:0 0 12px">Te llega una notificación cuando arranca y cuando termina lo de ${esc(names)}.${ios?' En iPhone primero hay que agregar Butaca a la pantalla de inicio; te mostramos cómo.':''}</p><div class="onbf"><button id="pofno" class="onbx">No, gracias</button><button id="pofok" class="onbg">${ios?'Ver cómo':'Sí, avisame'}</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='pofno'||id==='pof'){m.remove();gcEv('push-no');return}
+    if(id!=='pofok')return;m.remove();
+    if(ios){try{localStorage.setItem('bt-pushwant','1')}catch(_){}gcEv('push-ios');howto();return}
+    if(!await pushEnsure())return;P.pushTeams=P.pushTeams||[];keys.forEach(k=>{if(!P.pushTeams.some(x=>x.k===k.k))P.pushTeams.push({k:k.k,n:k.n})});save();render();await window.btPushSync();gcEv('push-si');toast('Listo: te avisamos de '+names)});
+}
+/* si la instaló en iPhone después de decir que quería avisos */
+setTimeout(()=>{try{if(STANDALONE_&&localStorage.getItem('bt-pushwant')&&'Notification' in window&&Notification.permission==='default'){localStorage.removeItem('bt-pushwant');pushOffer()}}catch(_){}},4000);
 /* ---------- primera visita: ¿de qué equipo sos? ---------- */
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}
@@ -1582,12 +1608,12 @@ function onboard(force){
   const chip=n=>`<button class="onbt" data-onb="${esc(n)}" aria-pressed="${P.favs.includes(n)}">${esc(n)}</button>`;
   const draw=()=>{$('onbc').innerHTML=POP.map(chip).join('');const q=NZ($('onbq').value);$('onbr').innerHTML=q.length<2?'':TEAMS.filter(x=>NZ(x[0]).includes(q)&&!POP.includes(x[0])).slice(0,8).map(x=>chip(x[0])).join('')};
   draw();$('onbq').addEventListener('input',draw);
-  const close=ok=>{try{localStorage.setItem('bt-onb',Date.now())}catch(_){}m.remove();gcEv(ok&&P.favs.length?'onb-eligio':'onb-salteo');if(ok&&P.favs.length)toast('¡Listo! Ya los vas a ver primero')};
+  const close=ok=>{try{localStorage.setItem('bt-onb',Date.now())}catch(_){}m.remove();gcEv(ok&&P.favs.length?'onb-eligio':'onb-salteo');if(ok&&P.favs.length){setTimeout(()=>pushOffer(),400);return}if(ok&&P.favs.length)toast('¡Listo! Ya los vas a ver primero')};
   m.addEventListener('click',ev=>{const b=ev.target.closest('[data-onb]');if(b){const n=b.dataset.onb;P.favs=P.favs.includes(n)?P.favs.filter(x=>x!==n):P.favs.concat(n);save();render();draw();return}if(ev.target.id==='onbok')close(true);else if(ev.target.id==='onbno'||ev.target.id==='onb')close(false)});
 }
 setTimeout(()=>onboard(false),7000);
 function coach(id,key,txt,below){try{if(localStorage.getItem('bt-c-'+key))return false}catch(_){return false}const el=$(id);if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();const c=document.createElement('div');c.className='coach'+(below?'':' up');c.innerHTML=txt+'<button aria-label="Cerrar">×</button>';document.body.appendChild(c);const w=c.offsetWidth;const left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w+22));c.style.left=left+'px';c.style.setProperty('--ax',Math.max(10,Math.min(w-20,(r.left+r.width/2)-left-5))+'px');if(below)c.style.top=(r.bottom+10)+'px';else c.style.top=(r.top-c.offsetHeight-10)+'px';const close=()=>{c.remove();try{localStorage.setItem('bt-c-'+key,1)}catch(_){}};c.querySelector('button').onclick=close;setTimeout(close,9000);return true}
-setTimeout(()=>{if(!coach('spoil','spoil','👁 <b>Sin spoilers</b>: tocá el ojo para ocultar los resultados y verlos solo cuando quieras.',true))coach('ask','ask','🎙 <b>Preguntale al Profe</b>: cuándo juega tu equipo, dónde verlo o cómo salió.',false)},2500);
+setTimeout(()=>{coach('spoil','spoil','👁 <b>Sin spoilers</b>: tocá el ojo para ocultar los resultados y verlos solo cuando quieras.',true)},2500);
 $('spoil').addEventListener('click',()=>{if(innerWidth<760&&!document.querySelector('.coach'))coach('spoil','spoil2',P.noSpoil?'Resultados ocultos. Tocá <b>“Ver resultado”</b> en cada partido para verlo.':'Resultados visibles de nuevo.',true)});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -1677,7 +1703,7 @@ function evsFor(ent){if(ent.t==='c')return EV.filter(e=>tkey(e)===ent.k);const n
 function evLine(e){const t=tvFor(e);const lv=e.st==='live';const sc=e.st==='fin'&&e.sa!=null&&!P.noSpoil?` <b>${esc(String(e.sa))}-${esc(String(e.sb))}</b>`:'';return `<li><b>${esc(lv?'EN VIVO':dshort(e.t)+' '+(e.allday?'':hm(e.t)))}</b> ${esc(evTitle(e))}${sc} <small>${esc(e.comp)}${t&&t.v?' · TV: '+esc(t.v[0]):''}</small> <a href="#" data-goev="${EV.indexOf(e)}">ver</a></li>`}
 function answer(q){
   const z=NZ(q);let days=dayFrom(z);const spf=sportFrom(z);
-  if(/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|que tal|gracias)\b/.test(z)&&qTokens(q).length<=2){return /^gracias/.test(z)?'<p>¡De nada! Cuando quieras, preguntame.</p>':'<p>¡Hola! Soy el Profe. Preguntame por un equipo, un jugador, un torneo o un día. Por ejemplo:</p><p>'+['Qué hay hoy','Cuándo juega Boca','Qué argentinos juegan hoy','Dónde veo la F1'].map(x=>`<button class="aq" data-q="${x}">${x}</button>`).join(' ')+'</p>'}
+  if(/^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|que tal|gracias)\b/.test(z)&&qTokens(q).length<=2){return /^gracias/.test(z)?'<p>¡De nada!</p>':'<p>Buscá un equipo, un jugador, un torneo o un día. Por ejemplo:</p><p>'+['Qué hay hoy','Cuándo juega Boca','Qué argentinos juegan hoy','Dónde veo la F1'].map(x=>`<button class="aq" data-q="${x}">${x}</button>`).join(' ')+'</p>'}
   const NIGHT=/\bnoche\b/.test(z)&&!/anoche/.test(z)&&(!days||days[0]===TODAY);if(NIGHT)days=[TODAY,_shift(TODAY,1)];
   const nf=e=>{if(!NIGHT)return true;const k=keyOf(e.t),h=+hm(e.t).slice(0,2);return (k===TODAY&&h>=18)||(k!==TODAY&&h<4)};
   if(/argentin/.test(z)){const ks=days||[TODAY];const l=EV.filter(e=>ks.includes(keyOf(e.t))&&argOf(e).length&&(!spf||e.s===spf)&&nf(e)).sort(byTime);return l.length?`<p>${l.length} con argentinos ${ks.length===1&&ks[0]===TODAY?'hoy':ks.map(k=>dshort(k+'T12:00:00Z')).join(', ')}:</p><ul>${l.slice(0,15).map(e=>evLine(e).replace('</small>',' · '+esc(argOf(e).slice(0,3).join(', '))+'</small>')).join('')}</ul>`:'<p>No encontré argentinos jugando ese día en lo que cubre Butaca.</p>'}
@@ -1716,11 +1742,12 @@ function askOpen(o){if(o)repSug();$('askp').hidden=!o;$('ask').classList.toggle(
 $('ask').addEventListener('click',()=>askOpen($('askp').hidden));$('askx').addEventListener('click',()=>askOpen(false));
 let ASKBUSY=false;
 function ask(q){if(!q.trim()||ASKBUSY)return;ASKBUSY=true;$('aski').value='';
-  $('asko').insertAdjacentHTML('beforeend',`<div class="qa"><p class="qq">${esc(q)}</p><div class="think" aria-live="polite"><span>El Profe está pensando</span><i></i><i></i><i></i></div></div>`);$('asko').scrollTop=1e9;
+  $('asko').insertAdjacentHTML('beforeend',`<div class="qa"><p class="qq">${esc(q)}</p><div class="think" aria-live="polite"><span>Buscando</span><i></i><i></i><i></i></div></div>`);$('asko').scrollTop=1e9;
   const box=$('asko').lastElementChild;let a;try{a=answer(q)}catch(e){a='<p>Uy, me trabé con esa. ¿Me la preguntás de otra forma?</p>'}
-  const wait=RMO()?150:Math.min(1900,700+q.length*14+Math.random()*350);
+  const wait=RMO()?100:350;
   setTimeout(()=>{const t=box.querySelector('.think');if(t)t.outerHTML='<div class="ans">'+a+'</div>';ASKBUSY=false;$('asko').scrollTop=1e9},wait)}
 $('askf').addEventListener('submit',ev=>{ev.preventDefault();ask($('aski').value)});
+$('sbar').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sbq').value;if(!v.trim())return;$('sbq').value='';$('sbq').blur();askOpen(true);ask(v)});
 $('askp').addEventListener('click',ev=>{const b=ev.target.closest('.aq');if(b){ev.preventDefault();ask(b.dataset.q||b.textContent)}const g=ev.target.closest('[data-goev]');if(g)askOpen(false)});
 
 /* ---------- settings ---------- */
@@ -2368,14 +2395,18 @@ window.btAuthUI&&window.btAuthUI(null);
 if(CFG&&CFG.apiKey){
   const V='https://www.gstatic.com/firebasejs/10.12.2/';
   const {initializeApp}=await import(V+'firebase-app.js');
-  const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut}=await import(V+'firebase-auth.js');
+  const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,signInAnonymously,linkWithPopup,signInWithCredential}=await import(V+'firebase-auth.js');
   const {getFirestore,doc,getDoc,setDoc,serverTimestamp}=await import(V+'firebase-firestore.js');
   const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);auth.languageCode='es';
-  window.btLogin=async()=>{const pr=new GoogleAuthProvider();try{await signInWithPopup(auth,pr)}catch(e){if(e&&/popup/.test(e.code||''))await signInWithRedirect(auth,pr);else console.warn(e)}};
+  window.btLogin=async()=>{const pr=new GoogleAuthProvider();const cu=auth.currentUser;
+    if(cu&&cu.isAnonymous){try{await linkWithPopup(cu,pr);window.btUser=auth.currentUser;window.btAuthUI(auth.currentUser);return}catch(e){const c=GoogleAuthProvider.credentialFromError(e);
+      if(e&&e.code==='auth/credential-already-in-use'&&c){try{await setDoc(doc(db,'users',cu.uid),{push:null,updated:serverTimestamp()},{merge:true})}catch(_){}await signInWithCredential(auth,c);return}console.warn(e)}}
+    try{await signInWithPopup(auth,pr)}catch(e){if(e&&/popup/.test(e.code||''))await signInWithRedirect(auth,pr);else console.warn(e)}};
+  window.btAnon=()=>new Promise(async(res,rej)=>{if(auth.currentUser){res();return}try{await signInAnonymously(auth);const t0=Date.now();(function w(){if(window.btSavePush)return res();if(Date.now()-t0>8000)return rej(new Error('anon'));setTimeout(w,150)})()}catch(e){rej(e)}});
   window.btLogout=()=>signOut(auth);
   let t=null;
   onAuthStateChanged(auth,async u=>{
-    window.btUser=u||null;window.btAuthUI(u);
+    window.btUser=u&&!u.isAnonymous?u:null;window.btAuthUI(window.btUser);
     if(!u){window.btOnSave=null;window.btSaveMail=null;window.btSavePush=null;return}
     const ref=doc(db,'users',u.uid);
     try{const snap=await getDoc(ref);

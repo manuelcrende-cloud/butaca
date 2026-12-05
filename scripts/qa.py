@@ -138,20 +138,21 @@ async def run():
             ok(f'Secciones del menú revisadas: {len(gos)}')
         else: bad('Menú: no se encontró el botón')
 
-        # 8. El Profe
+        # 8. Buscador (ex Profe)
         try:
-            await pg.evaluate("window.__bt.go('agenda','')")
-            await pg.click('#ask'); await pg.wait_for_timeout(400)
-            for q in ['¿A qué hora corre Colapinto?', '¿Cuándo juega San Lorenzo?', '¿Qué hay esta noche?']:
-                await pg.fill('#aski', q); await pg.press('#aski', 'Enter'); await pg.wait_for_timeout(2600)
+            await pg.evaluate("window.__bt.go('agenda','')"); await pg.wait_for_timeout(400)
+            for i, q in enumerate(['Colapinto', 'San Lorenzo', '¿Qué hay esta noche?']):
+                if i == 0: await pg.fill('#sbq', q); await pg.press('#sbq', 'Enter')
+                else: await pg.fill('#aski', q); await pg.press('#aski', 'Enter')
+                await pg.wait_for_timeout(1200)
                 a = (await pg.evaluate("(()=>{const q=document.querySelectorAll('#asko .qa');return q.length?q[q.length-1].innerText:''})()")).strip()
                 a = a.split('\n', 1)[-1].strip().replace('\n', ' ')
-                if not a or re.search(r'no entend|no encontr', a, re.I): warn(f'Profe "{q}": respuesta floja → {a[:120]}')
-                else: ok(f'Profe "{q}" → {a[:120]}')
-            await shot(pg, '05-profe')
+                if not a or re.search(r'no entend|no encontr', a, re.I): warn(f'Buscador "{q}": respuesta floja → {a[:120]}')
+                else: ok(f'Buscador "{q}" → {a[:120]}')
+            await shot(pg, '05-buscador')
             x = await pg.query_selector('#askx');
             if x: await x.click()
-        except Exception as e: bad(f'Profe: no funcionó ({str(e)[:80]})')
+        except Exception as e: bad(f'Buscador: no funcionó ({str(e)[:80]})')
 
         # 9. Ojo (sin spoilers) y personalizar
         for sel, name in [('#spoil', 'Sin spoilers'), ('#open', 'Personalizar')]:

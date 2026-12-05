@@ -33,9 +33,16 @@ function build(out, html) {
   }
   ev.sort((x, y) => x.t.localeCompare(y.t));
   const ath = buildAth(out, html, ev, WATCH, from, to);
+  // ids de equipo para los avisos push (deporte:id), desde partidos y tablas de posiciones
+  const SPK = { futbol: 'soccer', basquet: 'basketball', rugby: 'rugby', nfl: 'football' }, tid = {};
+  for (const e of ev) if (SPK[e.s] && e._ids) { if (e._ids[0]) tid[e.hs] = SPK[e.s] + ':' + e._ids[0]; if (e._ids[1]) tid[e.as] = SPK[e.s] + ':' + e._ids[1]; }
+  try { for (const f of fs.readdirSync(path.join(out, 'u'))) { const m = f.match(/sports_(soccer|basketball|football|rugby)_.*standings/); if (!m) continue;
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', f), 'utf8')); } catch (_) { continue; }
+    const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (o.team && o.team.id && o.team.displayName && o.stats) { const k = slug(o.team.displayName); if (!tid[k]) tid[k] = m[1] + ':' + o.team.id; } for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
+    walk(j); } } catch (_) {}
   ev.forEach(e => delete e._ids);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath }));
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid }));
   return ev.length;
 }
 

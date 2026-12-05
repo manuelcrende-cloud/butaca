@@ -1954,7 +1954,7 @@ function fromESPN(ev,L){
 }
 let MIRROR='https://datos.butacadeportes.com/sb/';const MIRROR_GH='https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/sb/';
 (async()=>{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);const r=await fetch('https://datos.butacadeportes.com/status.json?t='+Math.floor(Date.now()/30e3),{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const j=await r.json();if(Date.now()-Date.parse(j.at)>15*60e3)throw 0}catch(_){MIRROR=MIRROR_GH}})();
-const ukey=u=>u.replace(/^https?:\/\//,'').replace(/[^A-Za-z0-9.]+/g,'_')+'.json';
+const ukey=u=>{let h=0x811c9dc5;for(let i=0;i<u.length;i++){h^=u.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return 'k'+h.toString(36)+'.json'};
 async function getJSON(u){
   // Todo lo de ESPN se lee SOLO de nuestro servidor (lo junta el robot); el navegador nunca le pide nada a ESPN.
   if(/espn\.com/.test(u)){
@@ -1974,12 +1974,20 @@ async function getSB(L,d){
 }
 const DAYIX=new Map();
 function dayIdx(d){const b=Math.floor(Date.now()/30e3),c=DAYIX.get(d);if(c&&c.b===b)return c.p;const pr=(async()=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(MIRROR.replace(/sb\/$/,'')+'day/'+d+'.json?t='+b,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)return null;const j=await r.json();return j&&j._at&&Date.now()-Date.parse(j._at)<30*60e3?j.leagues:null}catch(_){return null}})();DAYIX.set(d,{b,p:pr});return pr}
+// Un solo archivo por día con todas las ligas (lo arma el robot): muchos menos pedidos
+const DBUN=new Map();
+function dayBundle(d){const b=Math.floor(Date.now()/30e3),c=DBUN.get(d);if(c&&c.b===b)return c.p;const pr=(async()=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(MIRROR.replace(/sb\/$/,'')+'d/'+d+'.json?t='+b,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)return null;const j=await r.json();return j&&j.sb?j:null}catch(_){return null}})();DBUN.set(d,{b,p:pr});return pr}
 async function loadDates(keys,force){
   const jobs=[];
-  const IX={};await Promise.all(keys.map(async k=>{IX[ymd(k)]=await dayIdx(ymd(k))}));
+  const BU={};await Promise.all(keys.map(async k=>{BU[ymd(k)]=await dayBundle(ymd(k))}));
+  const IX={};await Promise.all(keys.filter(k=>!BU[ymd(k)]).map(async k=>{IX[ymd(k)]=await dayIdx(ymd(k))}));
   for(const L of LIVE.leagues)for(const k of keys){
     const d=ymd(k);const id=L.p+'|'+d;
     if(!force&&LIVE.fetched.has(id))continue;
+    if(BU[d]){const j=BU[d].sb[L.p];if(!j){if(!LIVE.cache.has(id))LIVE.cache.set(id,[]);LIVE.fetched.set(id,1);continue}
+      jobs.push(Promise.resolve(j).then(j=>{LIVE.src.mirror++;if(BU[d]._at&&(!LIVE.src.at||BU[d]._at>LIVE.src.at))LIVE.src.at=BU[d]._at;try{harvest(j,0)}catch(_){}
+        try{const lg=j.leagues&&j.leagues[0];const u=lg&&lg.logos&&lg.logos[0]&&lg.logos[0].href;if(u&&L.kind!=='rugbyall'&&LLOGO[L.s+'|'+L.comp]!==u){LLOGO[L.s+'|'+L.comp]=u;localStorage.setItem('bt-llogos',JSON.stringify(LLOGO))}}catch(_){}
+        LIVE.cache.set(id,L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)));LIVE.fetched.set(id,1)}).catch(()=>{}));continue}
     const ix=IX[d]&&IX[d][L.p];
     if(ix&&ix.n===0){if(ix.logo&&L.kind!=='rugbyall'&&!LLOGO[L.s+'|'+L.comp])LLOGO[L.s+'|'+L.comp]=ix.logo;if(!LIVE.cache.has(id))LIVE.cache.set(id,[]);LIVE.fetched.set(id,1);continue}
     jobs.push(getSB(L,d).then(j=>{

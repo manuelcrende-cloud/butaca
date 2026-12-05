@@ -1022,7 +1022,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const DEF={pushTeams:[],pushEvents:[],showHoy:true,hideRegs:[],shown:[],country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,mailAlerts:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
 const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
-try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();
+try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();P.alertEv=(P.alertEv||[]).filter(x=>typeof x==='string');
 
 if(!localStorage.getItem('ag-prefs')){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){};P.country=/^Australia\//.test(z)?'AU':/^Europe\/Rome$/.test(z)?'IT':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Tijuana|Mazatlan|Matamoros|Bahia_Banderas)$/.test(z)?'MX':/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.*|Kentucky\/.*)|Pacific\/Honolulu)$/.test(z)?'US':'AR'}
 if(!['AR','MX','ES','US','AU'].includes(P.country))P.country='AR';
@@ -1135,7 +1135,8 @@ function gcal(e){
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title+' ('+e.comp+')')+'&dates='+f(d)+'/'+f(end)+'&details='+encodeURIComponent('Agendado desde Butaca')+(e.venue?'&location='+encodeURIComponent(e.venue):'');
 }
 const BELL='<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg>';
-const hasAlert=e=>P.alertEv.includes(EV.indexOf(e))||(P.alertBefore&&isFav(e)&&e.st!=='fin');
+const evKey=e=>String(e.id||((e.one||(e.a+' vs '+e.b))+'|'+e.t));
+const hasAlert=e=>P.alertEv.includes(evKey(e))||(P.alertBefore&&isFav(e)&&e.st!=='fin');
 const WATCH={
  'Premier League':{IT:['Sky Sport · NOW','A confirmar'],sur:['ESPN · Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max'],ES:['DAZN','A confirmar'],US:['NBC · Peacock · USA Network','A confirmar'],AU:['Stan Sport','A confirmar']},
  'LaLiga':{IT:['DAZN','DAZN'],sur:['ESPN · Disney+ Premium o DSPORTS · DGO','Disney+ Premium o DGO'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports'],ES:['Movistar+ · DAZN (según el partido)','A confirmar'],US:['ESPN · ESPN+','A confirmar'],AU:['beIN Sports','A confirmar']},
@@ -1323,7 +1324,7 @@ function row(e,showComp,withDay,pfx){
   if(setsTxt){const n=e.sets.length,wa=post&&e.sa>e.sb,wb=post&&e.sb>e.sa;const ln=(nm,sw,k,w)=>`<span class="tnr${w?' tw':''}" style="--n:${n}"><span class="tnp">${teamTxt(nm)}</span><b class="tns">${esc(sw)}</b>${e.sets.map(x=>`<i class="${!x[2]?'cur':''}${x[k]>x[1-k]&&x[2]?' sw':''}">${x[k]}</i>`).join('')}</span>`;m=`<span class="tnb" title="Sets ganados y games por set">${ln(e.a,e.sa,0,wa)}${ln(e.b,e.sb,1,wb)}</span>`}
   const label=(showComp?(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0]):stg)+(pend?' · resultado sin cargar':'')+'';
   const al=hasAlert(e);
-  const acts=(followOpts(e).length?followOpts(e).map(({k,n})=>{const tid=k;const on=(P.pushTeams||[]).some(x=>x.k===k);return `<button class="pa pt" data-pteam="${esc(k)}" data-pname="${esc(n)}" aria-pressed="${on}" title="Notificaciones de ${esc(n)} en todos sus partidos: ${esc(PUSHWHAT[e.s]||'inicio y final')}">${BELL} ${on?'Avisos de':'Seguir'} ${esc(shortN(n))}</button>`}).join(''):'')+(!shown?`<button class="pa" data-alert="${id}" aria-pressed="${P.alertEv.includes(id)}" title="Te avisamos antes de que empiece (elegí cuánto antes en Personalizar)">${BELL} ${P.alertEv.includes(id)?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener" title="Agregá este partido a tu Google Calendar">＋ Calendario</a>`:'')+`<button class="pa" data-share="${id}" title="Mandale este partido a alguien">↗ Compartir</button>`
+  const acts=(followOpts(e).length?followOpts(e).map(({k,n})=>{const tid=k;const on=(P.pushTeams||[]).some(x=>x.k===k);return `<button class="pa pt" data-pteam="${esc(k)}" data-pname="${esc(n)}" aria-pressed="${on}" title="Notificaciones de ${esc(n)} en todos sus partidos: ${esc(PUSHWHAT[e.s]||'inicio y final')}">${BELL} ${on?'Avisos de':'Seguir'} ${esc(shortN(n))}</button>`}).join(''):'')+(!shown?`<button class="pa" data-alert="${esc(evKey(e))}" aria-pressed="${P.alertEv.includes(evKey(e))}" title="Te avisamos antes de que empiece (elegí cuánto antes en Personalizar)">${BELL} ${P.alertEv.includes(evKey(e))?'Te aviso':'Avisarme'}</button><a class="pa" href="${gcal(e)}" target="_blank" rel="noopener" title="Agregá este partido a tu Google Calendar">＋ Calendario</a>`:'')+`<button class="pa" data-share="${id}" title="Mandale este partido a alguien">↗ Compartir</button>`
     
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}${!post&&PUSHABLE(e)?(()=>{const on=(P.pushEvents||[]).some(x=>x.k==='ev:'+e.id);return `<button class="rb" data-pev="${esc(e.id)}" aria-pressed="${on}" title="${on?'Notificaciones activadas para este partido':'Avisarme de este partido: '+esc(PUSHWHAT[e.s]||'inicio y final')}" aria-label="Notificaciones de este partido">${BELL}</button>`})():''}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
@@ -1671,7 +1672,7 @@ function checkAlerts(){
   const now=Date.now();let ch=false;
   EV.forEach(e=>{if(!e.t||e.allday)return;const id=e.id||evTitle(e)+e.t;const st=Date.parse(e.t);
     if(e.st!=='fin'&&hasAlert(e)&&!NOTI['b'+id]&&st-now<=P.alertMin*60e3&&st-now>-5*60e3){NOTI['b'+id]=1;ch=true;const t=tvFor(e);notify(`En ${Math.max(0,Math.round((st-now)/60e3))} min: ${evTitle(e)}`,`${e.comp}${t&&t.v?' · '+t.v[0]:''}`)}
-    if(e.st==='fin'&&P.alertEnd&&(isFav(e)||P.alertEv.includes(EV.indexOf(e)))&&!NOTI['f'+id]&&now-st<6*3600e3){NOTI['f'+id]=1;ch=true;notify(`Terminó: ${evTitle(e)}`,P.noSpoil||e.sa==null?e.comp:`${e.a} ${e.sa}-${e.sb} ${e.b}`)}});
+    if(e.st==='fin'&&P.alertEnd&&(isFav(e)||P.alertEv.includes(evKey(e)))&&!NOTI['f'+id]&&now-st<6*3600e3){NOTI['f'+id]=1;ch=true;notify(`Terminó: ${evTitle(e)}`,P.noSpoil||e.sa==null?e.comp:`${e.a} ${e.sa}-${e.sb} ${e.b}`)}});
   if(ch)try{localStorage.setItem('bt-noti',JSON.stringify(NOTI))}catch(e){}
 }
 setInterval(()=>{checkAlerts();window.btSyncMail&&window.btSyncMail()},30000);setTimeout(checkAlerts,8000);
@@ -1835,7 +1836,7 @@ $('ov').addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
   const rv=e.target.closest('[data-reveal]');if(rv){e.preventDefault();revealed.add(+rv.dataset.reveal);render();return}
-  const ab=e.target.closest('[data-alert]');if(ab){const id=+ab.dataset.alert;const on=!P.alertEv.includes(id);P.alertEv=on?P.alertEv.concat(id):P.alertEv.filter(x=>x!==id);save();render();toast(on?`Te avisamos ${P.alertMin} minutos antes`:'Aviso desactivado');return}
+  const ab=e.target.closest('[data-alert]');if(ab){const id=ab.dataset.alert;const on=!P.alertEv.includes(id);P.alertEv=on?P.alertEv.concat(id):P.alertEv.filter(x=>x!==id);save();render();toast(on?`Te avisamos ${P.alertMin} minutos antes`:'Aviso desactivado');return}
   if(e.target.closest('#login')||(e.target.closest('#acct')&&!(window.btUser))){e.preventDefault();if(window.btLogin)window.btLogin();else toast('El ingreso con Google todavía no está disponible.');return}
   if(e.target.closest('#acct')&&window.btUser){$('open').click();return}
   if(e.target.closest('#logout')){if(window.btLogout)window.btLogout();return}

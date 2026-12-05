@@ -509,7 +509,7 @@ function writeIndex(now, st) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), leagues: idx[d] }));
     const B = { _at: now.toISOString(), sb: {} };
-    for (const p of Object.keys(idx[d])) { if (!idx[d][p].n) continue; try { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json'), 'utf8')); for (const l of j.leagues || []) delete l.calendar; for (const e of j.events || []) { delete e.links; for (const c of e.competitions || []) { delete c.headlines; delete c.odds; delete c.tickets; } } B.sb[p] = j; } catch (_) {} }
+    for (const p of Object.keys(idx[d])) { if (!idx[d][p].n || !leagues.includes(p)) continue; try { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json'), 'utf8')); for (const l of j.leagues || []) delete l.calendar; for (const e of j.events || []) { delete e.links; for (const c of e.competitions || []) { delete c.headlines; delete c.odds; delete c.tickets; } } B.sb[p] = j; } catch (_) {} }
     fs.mkdirSync(path.join(OUT, 'd'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'd', d + '.json'), JSON.stringify(B));
   }
   fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot], espnPause: ESPN_PAUSE > Date.now() ? new Date(ESPN_PAUSE).toISOString() : null }, st)));

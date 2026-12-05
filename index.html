@@ -1065,7 +1065,7 @@ const IND=['tenis','f1','padel','golf','motor','combate','olimp'];
 function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas'],golf:['ronda','rondas'],motor:['carrera','carreras'],combate:['velada','veladas'],olimp:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
 function byComp(evs){
   const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
-  const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort(byTime),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
+  const ORD={live:0,prog:1,fin:2};const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b)),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
   const hl=g=>g.some(e=>(e.s==='f1'&&/carrera/i.test((e.one||'')+' '+(e.stage||'')))||/^(Argentina|Los Pumas)$/.test(e.a||'')||/^(Argentina|Los Pumas)$/.test(e.b||''));
   const rk=x=>{const r=relOf(x.k);return r>=1000&&r<100000&&hl(x.g)?Math.min(r,1000.5):r};
   gs.sort((x,y)=>(y.fav-x.fav)||(rk(x)-rk(y))||(y.s-x.s));
@@ -1527,7 +1527,7 @@ function render(){
   }
   if(false){
     const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
-    const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort(byTime),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
+    const ORD={live:0,prog:1,fin:2};const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b)),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
     gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }

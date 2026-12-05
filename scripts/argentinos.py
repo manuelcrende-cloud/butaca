@@ -10,7 +10,11 @@ async def main():
         b=await p.chromium.launch();ctx=await b.new_context(timezone_id='America/Argentina/Buenos_Aires');pg=await ctx.new_page()
         await pg.goto('file://'+f);await pg.wait_for_timeout(6000)
         await pg.evaluate(f"window.__bt.setDay('{day}')");await pg.wait_for_timeout(9000)
-        r=await pg.evaluate(f"""window.__bt.EV.filter(e=>window.__bt.keyOf(e.t)==='{day}'&&window.__bt.argOf(e).length)
-          .sort((x,y)=>x.t<y.t?-1:1).map(e=>({{hora_utc:e.t,deporte:e.s,competencia:e.comp,evento:e.one||(e.a+' vs '+e.b),etapa:e.stage||'',argentinos:window.__bt.argOf(e)}}))""")
+        # Incluye también selecciones (Pumas, Pumas 7s, Leonas, la Selección...), que no tienen plantel cargado en la app.
+        r=await pg.evaluate(f"""(()=>{{const NAT=/\\b(Argentina|Los Pumas|Pumas 7s|Pumas|Leonas|Leones|Selección argentina)\\b/i;
+          const nat=e=>!!e.nat||NAT.test([e.one,e.a,e.b].filter(Boolean).join(' '));
+          return window.__bt.EV.filter(e=>window.__bt.keyOf(e.t)==='{day}'&&(window.__bt.argOf(e).length||nat(e)))
+          .sort((x,y)=>x.t<y.t?-1:1).map(e=>({{hora_utc:e.t,deporte:e.s,competencia:e.comp,evento:e.one||(e.a+' vs '+e.b),etapa:e.stage||'',
+            seleccion:nat(e),horario_a_confirmar:e.tbc||'',argentinos:window.__bt.argOf(e).length?window.__bt.argOf(e):[e.one||[e.a,e.b].filter(x=>NAT.test(x||'')).join(' / ')||'Selección']}}))}})()""")
         print(json.dumps(r,ensure_ascii=False,indent=1));await b.close()
 asyncio.run(main())

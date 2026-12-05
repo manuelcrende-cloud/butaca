@@ -465,6 +465,33 @@ function writeIndex(now, st) {
   fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot] }, st)));
 }
 
+
+// ---- World Rugby (Circuito Seven y torneos de World Rugby): avisos de inicio, entretiempo y final ----
+const WRN = { 'South Africa': 'Sudáfrica', 'New Zealand': 'Nueva Zelanda', France: 'Francia', 'Great Britain': 'Gran Bretaña', Fiji: 'Fiyi', Spain: 'España', USA: 'Estados Unidos', 'United States': 'Estados Unidos', Ireland: 'Irlanda', Japan: 'Japón', Canada: 'Canadá', England: 'Inglaterra', Scotland: 'Escocia', Wales: 'Gales', Italy: 'Italia', Brazil: 'Brasil', Germany: 'Alemania', Belgium: 'Bélgica', Netherlands: 'Países Bajos', China: 'China', Kenya: 'Kenia', Uruguay: 'Uruguay', Samoa: 'Samoa', Tonga: 'Tonga', Chile: 'Chile', Portugal: 'Portugal', Argentina: 'Argentina', Australia: 'Australia', Poland: 'Polonia', Mexico: 'México', Colombia: 'Colombia', Paraguay: 'Paraguay', 'Hong Kong China': 'Hong Kong' };
+const wrName = n => { const b = String(n || '').replace(/ 7s$/, '').trim(); return WRN[b] || b; };
+const PREVW = new Map(); let WRSEEDED = false;
+async function wrPoll() {
+  try {
+    const iso = t => new Date(t).toISOString().slice(0, 10), d0 = iso(Date.now() - 864e5), d1 = iso(Date.now() + 864e5);
+    const r = await fetch(`https://api.wr-rims-prod.pulselive.com/rugby/v3/match?startDate=${d0}&endDate=${d1}&pageSize=100&page=0`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (!r.ok) return; const j = await r.json();
+    for (const m of j.content || []) {
+      if (!m.teams || m.teams.length < 2) continue;
+      const id = 'wr' + m.matchId, st = m.status || 'U', sc = m.scores || [0, 0];
+      const A = wrName(m.teams[0].name), B = wrName(m.teams[1].name);
+      const lg = (m.events && m.events[0] && m.events[0].label) || m.competition || 'Rugby';
+      const keys = ['ev:' + id, 'wr:' + m.teams[0].id, 'wr:' + m.teams[1].id];
+      const prev = PREVW.get(id); PREVW.set(id, { st, sc: sc.join('-') });
+      if (!WRSEEDED || !prev) continue;
+      const score = `${A} ${sc[0]} - ${sc[1]} ${B}`;
+      if (prev.st === 'U' && st !== 'U' && st !== 'C') QUEUE.push({ teams: keys, d: { title: `🏉 Empezó ${A} - ${B}`, body: lg, tag: 'ini' + id, url: './' } });
+      if (st === 'LHT' && prev.st !== 'LHT') QUEUE.push({ teams: keys, d: { title: `🏉 Entretiempo: ${score}`, body: lg, tag: 'ht' + id, url: './' } });
+      if (st === 'C' && prev.st !== 'C') QUEUE.push({ teams: keys, d: { title: `🏁 Final: ${score}`, body: lg, tag: 'fin' + id, url: './' } });
+    }
+    WRSEEDED = true;
+  } catch (e) { console.error('world rugby', e.message); }
+}
+
 // En vivo: vuelta propia cada ~40 s, independiente de las tareas largas
 async function hotLoop(end) {
   while (Date.now() < end) {
@@ -472,6 +499,7 @@ async function hotLoop(end) {
     let ok = 0;
     for (const k of [...hot]) { const [p, d] = k.split('|'); try { await get(p, d, now); ok++; } catch (e) { console.error('falló en vivo', k, e.message); } await sleep(80); }
     if (ok) { writeIndex(now, { what: 'en vivo', jobs: ok }); publish(); }
+    await wrPoll();
     await flushPush();
     await sleep(Math.max(40e3 - (Date.now() - t0), 3e3));
   }

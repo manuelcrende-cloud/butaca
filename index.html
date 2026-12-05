@@ -1098,7 +1098,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pe
   if(!await pushEnsure())return;P.pushEvents.push({k,t:e?e.t:new Date().toISOString()});save();render();await window.btPushSync();toast('Te avisamos: '+(e&&PUSHWHAT[e.s]||'inicio y final'))},true);
 // ---- Avisos push por equipo (inicio, goles y final), los manda el espejo de GitHub ----
 const SPK={futbol:'soccer',basquet:'basketball',rugby:'rugby',nfl:'football'};
-const PUSHABLE=e=>/^(espn|tn|f1|el|as)/.test(String(e.id||''));
+const PUSHABLE=e=>/^(espn|tn|f1|el|as|wr)/.test(String(e.id||''));
 function followOpts(e){
   if(e.s==='f1'&&/^f1/.test(e.id))return [{k:'f1:all',n:'la Fórmula 1'}];
   if(e.fa&&e.fb)return [{k:e.fa,n:e.a},{k:e.fb,n:e.b}];
@@ -2021,7 +2021,7 @@ async function loadRugby(){
     const R=RUGBY.find(r=>r[0].test(cname));if(!R)return;
     const a=rName(m.teams[0].name),b=rName(m.teams[1].name);
     const st=m.status==='C'?'fin':m.status==='U'?'prog':'live';
-    const e={real:1,live:1,evId:m.events&&m.events[0]&&m.events[0].id,id:'wr'+m.matchId,s:'rugby',comp:R[1],t:new Date(m.time.millis).toISOString(),a,b,tier:R[2],st,stage:[rTr(m.eventPhase),m.events&&m.events[0]&&R[4]?(m.venue&&m.venue.city):''].filter(Boolean).join(' · ')};
+    const e={real:1,live:1,fa:'wr:'+m.teams[0].id,fb:'wr:'+m.teams[1].id,evId:m.events&&m.events[0]&&m.events[0].id,id:'wr'+m.matchId,s:'rugby',comp:R[1],t:new Date(m.time.millis).toISOString(),a,b,tier:R[2],st,stage:[rTr(m.eventPhase),m.events&&m.events[0]&&R[4]?(m.venue&&m.venue.city):''].filter(Boolean).join(' · ')};
     if(R[3])e.c=R[3].slice();if(/Argentina/.test(a+b))e.nat=1;else if(R[4]&&/^Pool|Place/.test(m.eventPhase||''))e.conly=1;
     if(st!=='prog'){e.sa=m.scores[0];e.sb=m.scores[1]}
     if(st==='live')e.clock=(m.clock&&m.clock.label)||'';

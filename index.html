@@ -1025,7 +1025,7 @@ try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.par
 if(!localStorage.getItem('ag-prefs')){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){};P.country=/^Australia\//.test(z)?'AU':/^Europe\/Rome$/.test(z)?'IT':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Tijuana|Mazatlan|Matamoros|Bahia_Banderas)$/.test(z)?'MX':/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.*|Kentucky\/.*)|Pacific\/Honolulu)$/.test(z)?'US':'AR'}
 if(!['AR','MX','ES','US','AU'].includes(P.country))P.country='AR';
 function migrateP(){P.order='deporte';P.shown=P.shown||[];if(!P.v3){P.relOrder=[];P.sportOrder=[];P.v3=1}if(P.hideComps&&P.hideComps.length){P.down=(P.down||[]).concat(P.hideComps.filter(k=>!(P.down||[]).includes(k)));P.hideComps=[]}}
-const save=()=>{try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};if(window.btOnSave)window.btOnSave(P)};
+const save=()=>{try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};if(window.btOnSave)window.btOnSave(P);clearTimeout(save.t);save.t=setTimeout(()=>{window.btPushSync&&window.btPushSync()},2500)};
 window.btGetPrefs=()=>P;
 window.btApplyPrefs=o=>{if(!o)return;const keep={colDay:P.colDay,collapsed:P.collapsed};if(!o.v3){o=Object.assign({},o,{relOrder:[],sportOrder:[],v3:1})}Object.assign(P,o,keep);migrateP();try{localStorage.setItem('ag-prefs',JSON.stringify(P))}catch(e){};render();renderSettings()};
 window.btAuthUI=u=>{const b=document.getElementById('acct');if(b){b.innerHTML=u?(u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc((u.displayName||u.email||'?')[0]))+'<span class="ibl">Mi cuenta</span>':`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="ibl">Ingresar</span>`;b.setAttribute('aria-label',u?'Mi cuenta':'Ingresar con Google')}
@@ -1112,7 +1112,7 @@ async function pushSub(){
   if(!sub){const v=await fetch(MIRROR.replace(/sb\/$/,'')+'u/vapid.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);if(!v||!v.publicKey)throw new Error('novapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(v.publicKey)})}
   return sub.toJSON();
 }
-window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);window.btSavePush({on:true,teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),subs:{[h]:j}})}catch(_){}};
+window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);let fk=[];try{fk=favPushKeys().map(x=>x.k)}catch(_){}window.btSavePush({on:true,teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),fav:fk,subs:{[h]:j}})}catch(_){}};
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pteam]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   const k=b.dataset.pteam,n=b.dataset.pname;P.pushTeams=P.pushTeams||[];const on=P.pushTeams.some(x=>x.k===k);
   if(on){P.pushTeams=P.pushTeams.filter(x=>x.k!==k);save();render();window.btPushSync();toast('Listo, ya no te avisamos de '+n);return}
@@ -1597,6 +1597,23 @@ function pushOffer(force){
 }
 /* si la instaló en iPhone después de decir que quería avisos */
 setTimeout(()=>{try{if(STANDALONE_&&localStorage.getItem('bt-pushwant')&&'Notification' in window&&Notification.permission==='default'){localStorage.removeItem('bt-pushwant');pushOffer()}}catch(_){}},4000);
+
+/* ---------- "hoy juega tu equipo": al abrir, ofrecer avisos del partido (1 vez por día) ---------- */
+function favToday(){try{
+  const td=keyOf(new Date());if(localStorage.getItem('bt-favtoday')===td||!P.favs.length||document.getElementById('onb')||document.getElementById('pof'))return;
+  if('Notification' in window&&Notification.permission==='denied')return;
+  const on=new Set((P.pushTeams||[]).map(x=>x.k)),now=Date.now();
+  const hits=[];for(const n of P.favs){const e=EV.find(x=>(x.a===n||x.b===n)&&keyOf(x.t)===td&&Date.parse(x.t)>now-15*60e3&&followOpts(x).length);if(!e)continue;const o=followOpts(e)[e.a===n?0:1];if(o&&!on.has(o.k))hits.push({e,o,n})}
+  if(!hits.length)return;localStorage.setItem('bt-favtoday',td);
+  const ios=IOS_&&!STANDALONE_;const h=hits[0];const tv=(()=>{try{const t=tvFor(h.e);return t&&t.v&&t.v[0]&&t.v[0]!=='A confirmar'?' por '+t.v[0]:''}catch(_){return''}})();
+  const m=document.createElement('div');m.className='howto onb';m.id='pof';
+  m.innerHTML=`<div role="dialog" aria-label="Hoy juega"><h3>Hoy juega ${esc(h.n)}</h3><p class="hint" style="margin:0 0 12px">${esc(evTitle(h.e))} · ${esc(hm(h.e.t))}${esc(tv)}.${hits.length>1?` También juegan ${esc(hits.slice(1,3).map(x=>x.n).join(' y '))}.`:''} ¿Te avisamos cuando empiece y cómo termina?${ios?' En iPhone primero hay que agregar Butaca a la pantalla de inicio; te mostramos cómo.':''}</p><div class="onbf"><button id="pofno" class="onbx">No, gracias</button><button id="pofok" class="onbg">${ios?'Ver cómo':'Sí, avisame'}</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='pofno'||id==='pof'){m.remove();gcEv('hoy-no');return}if(id!=='pofok')return;m.remove();
+    if(ios){try{localStorage.setItem('bt-pushwant','1')}catch(_){}howto();return}
+    if(!await pushEnsure())return;P.pushTeams=P.pushTeams||[];hits.forEach(x=>{if(!P.pushTeams.some(y=>y.k===x.o.k))P.pushTeams.push({k:x.o.k,n:x.o.n})});save();render();await window.btPushSync();gcEv('hoy-si');toast('Listo: te avisamos de '+hits.map(x=>x.n).join(' y '))});
+}catch(_){}}
+setTimeout(favToday,6000);
 /* ---------- primera visita: ¿de qué equipo sos? ---------- */
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}

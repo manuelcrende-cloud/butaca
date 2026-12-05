@@ -356,6 +356,8 @@ function detect(p, j) {
     const score = `${H} ${s.sh}-${s.sa} ${A}`;
     const ico = { soccer: '⚽', basketball: '🏀', football: '🏈', rugby: '🏉' }[sport] || '•';
     if (prev.st === 'pre' && s.st === 'in') push(keys, { title: `${ico} Empezó ${H} - ${A}`, body: lg, tag: 'ini' + id, url: './' });
+    // "Hoy juega": a quienes siguen al equipo (favorito), ~3 h antes, para que activen los avisos del partido
+    { const dt = Date.parse(e.date) - Date.now(); if (s.st === 'pre' && dt > 0 && dt <= 3 * 3600e3) { const hs = Math.max(1, Math.round(dt / 3600e3)); QUEUE.push({ teams: keys.slice(1), fav: true, d: { title: `${ico} Hoy juega ${H} - ${A}`, body: `Arranca en ${dt < 50 * 60e3 ? 'menos de 1 hora' : hs === 1 ? '1 hora' : hs + ' horas'} · ${lg}. Tocá para ver dónde verlo y activar los avisos.`, tag: 'hoy' + id, url: './' } }); } }
     if (s.st === 'in' || (prev.st === 'in' && s.st === 'post')) {
       const dh = s.sh - prev.sh, da = s.sa - prev.sa;
       if (sport === 'soccer') {
@@ -391,11 +393,11 @@ function detectBasket(idPrefix, games, lg, keyOf) {
 async function flushPush() {
   if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), subs: (d.data().push || {}).subs || {} })) }; }
     const S = sentLoad(); const items = QUEUE.splice(0).filter(it => { const k = it.d.tag; if (!k) return true; if (S.has(k)) return false; S.set(k, Date.now()); return true; }); sentSave();
     if (!items.length) return;
     for (const u of SUBS.list) for (const it of items) {
-      if (!it.teams.some(t => u.teams.has(t))) continue;
+      if (it.fav ? !it.teams.some(t => u.fav.has(t) || u.teams.has(t)) : !it.teams.some(t => u.teams.has(t))) continue;
       for (const [h, sub] of Object.entries(u.subs)) {
         try { await P.webpush.sendNotification(sub, JSON.stringify(it.d), { TTL: 3600 }); }
         catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } else console.error('push', e.statusCode || e.message); }

@@ -695,6 +695,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .dvl{font-size:13px;color:var(--mut,#5b6270);margin-top:8px}.dvl a{color:inherit;font-weight:600}
 .sbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:0 12px;height:42px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--mut,#5b6270)}.sbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);outline:0}.sbar:focus-within{border-color:#ffb000}
 @media(max-width:759px){.askp{left:8px;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:80vh}}
+.cmpl{display:block;margin-top:10px;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:10px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;background:var(--bg)}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1325,7 +1326,7 @@ function row(e,showComp,withDay,pfx){
     
     
   return `<details class="ev" id="${pfx||''}ev${id}" style="--sc:${SPORTS[e.s][1]}"><summary><span class="time${e.tbc?' tbc':''}">${withDay?`<small>${esc(dshort(e.t))}</small>`:''}${live?`<span class="lv" title="En vivo">${esc(liveClock(e))}</span>`:post?'<span class="fn">Final</span>':e.allday?'<span class="ad">Todo el día</span>':e.tbc?'A conf.':hm(e.t)}${!post&&PUSHABLE(e)?(()=>{const on=(P.pushEvents||[]).some(x=>x.k==='ev:'+e.id);return `<button class="rb" data-pev="${esc(e.id)}" aria-pressed="${on}" title="${on?'Notificaciones activadas para este partido':'Avisarme de este partido: '+esc(PUSHWHAT[e.s]||'inicio y final')}" aria-label="Notificaciones de este partido">${BELL}</button>`})():''}</span><span class="mt"><span class="mm">${al&&!post?`<span class="bell" title="Con aviso">${BELL}</span> `:''}${m}</span></span><span class="sg">${showComp?`<i class="cp" style="--sc:${SPORTS[e.s][1]}">${esc(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0])}</i>${esc(label.replace(e.comp!==SPORTS[e.s][0]?e.comp:SPORTS[e.s][0],''))}`:esc(label)}</span>${tvQ(e)}${sport==='arg'&&argOf(e).length?`<span class="argl" title="${esc(argOf(e).join(', '))}"><img src="https://flagcdn.com/w40/ar.png" alt="">${esc(argOf(e).slice(0,3).join(' · '))}${argOf(e).length>3?` <em>+${argOf(e).length-3}</em>`:''}</span>`:''}</summary>
-    <div class="dx">${(!hide&&shown)?scorers(e):''}${e.lines&&e.lines.length&&!hide?`<ul class="xl">${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div>${dvLinks(e)}</div></details>`;
+    <div class="dx">${(!hide&&shown)?scorers(e):''}${e.lines&&e.lines.length&&!hide?`<ul class="xl">${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}<div class="tvmob">${tvBlock(e)}</div>${argOf(e).length?`<div class="argx"><img src="https://flagcdn.com/w40/ar.png" alt=""> ${esc(argOf(e).join(', '))}</div>`:''}<div class="dmeta">${esc([e.comp,e.stage,e.venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}</div><span hidden>${e.prev?'<br>'+esc(e.prev):''}${shown&&e.note&&!hide?'<br>'+esc(e.note):''}${e.tbc&&!post?'<br><span class="tb">'+esc(e.tbc)+'</span>':''}</span><div class="acts">${acts}</div>${compLink(e)}${dvLinks(e)}</div></details>`;
 }
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
 let openTab=null;
@@ -1366,7 +1367,7 @@ function group(key,title,color,evs,cls,showComp,sk){
 }
 const teamComp=t=>{for(const k in CAT)if(CAT[k].includes(t))return k;const e=EV.find(e=>e.a===t||e.b===t);return e?tkey(e):null};
 function visible(){
-  return EV.filter(e=>keyOf(e.t)===DAY&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)));
+  return EV.filter(e=>keyOf(e.t)===DAY&&!e.conly&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)));
 }
 function renderSports(){
   const list=[['all','Todos',null],['arg','Siguiendo argentinos','arg']].concat(Object.entries(SPORTS).filter(([k])=>!P.hideSports.includes(k)).map(([k,v])=>[k,v[0],v[1]]));
@@ -1565,6 +1566,10 @@ async function shareEv(e){
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]');if(!b)return;ev.preventDefault();const e=EV[+b.dataset.share];if(e){shareEv(e);gcEv('compartir')}});
 
+
+/* ---------- desde un partido, entrar al torneo (posiciones, fixture) ---------- */
+function compLink(e){try{const k=tkey(e);if(!k||VIEW===k||!COMPS.some(c=>tkey(c)===k))return'';return `<a class="cmpl" href="#" data-gocompv="${esc(k)}">🏆 ${esc(e.comp)}: posiciones, fixture y resultados ›</a>`}catch(_){return''}}
+document.addEventListener('click',ev=>{const g=ev.target.closest('[data-gocompv]');if(!g)return;ev.preventDefault();VIEW=g.dataset.gocompv;TAB='';render();window.scrollTo(0,0)});
 /* ---------- links a las páginas "dónde ver" ---------- */
 let SEOK=null,TIDS={};
 (async()=>{for(const u of ['https://datos.butacadeportes.com/seo/index.json','https://raw.githubusercontent.com/manuelcrende-cloud/butaca/data/seo/index.json']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const k=new Set();(j.ev||[]).forEach(e=>{k.add(e.hs);k.add(e.as)});Object.keys(j.ath||{}).forEach(x=>k.add(x));SEOK=k;TIDS=j.tid||{};render();return}catch(_){}}})();
@@ -2009,10 +2014,9 @@ async function loadRugby(){
     const cname=m.competition||(m.events&&m.events[0]&&m.events[0].label)||'';
     const R=RUGBY.find(r=>r[0].test(cname));if(!R)return;
     const a=rName(m.teams[0].name),b=rName(m.teams[1].name);
-    if(R[4]&&!/Argentina/.test(a+b)&&/^Pool|Place/.test(m.eventPhase||''))return;
     const st=m.status==='C'?'fin':m.status==='U'?'prog':'live';
     const e={real:1,live:1,evId:m.events&&m.events[0]&&m.events[0].id,id:'wr'+m.matchId,s:'rugby',comp:R[1],t:new Date(m.time.millis).toISOString(),a,b,tier:R[2],st,stage:[rTr(m.eventPhase),m.events&&m.events[0]&&R[4]?(m.venue&&m.venue.city):''].filter(Boolean).join(' · ')};
-    if(R[3])e.c=R[3].slice();if(/Argentina/.test(a+b))e.nat=1;
+    if(R[3])e.c=R[3].slice();if(/Argentina/.test(a+b))e.nat=1;else if(R[4]&&/^Pool|Place/.test(m.eventPhase||''))e.conly=1;
     if(st!=='prog'){e.sa=m.scores[0];e.sb=m.scores[1]}
     if(st==='live')e.clock=(m.clock&&m.clock.label)||'';
     if(m.venue)e.venue=[m.venue.name,m.venue.city].filter(Boolean).join(', ');

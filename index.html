@@ -1932,7 +1932,7 @@ async function loadStandings(){
     const g=(x,n)=>{const s=x.stats.find(t=>t.name===n);return s?s.displayValue:''};
     const mk=en=>en.map(x=>[+g(x,'rank')||0,x.team.displayName,+g(x,'gamesPlayed')||0,g(x,'pointDifferential'),+g(x,'points')||0]).sort((a,b)=>a[0]-b[0]);
     const key=L.s+'|'+L.comp;
-    if(chs.length>1){if(!STV[key]||STV[key].auto){STV[key]=Object.assign([{id:'tabla',label:'Posiciones',tables:chs.map(c=>({title:(c.name||'')+' · en vivo',cols:[{h:'#'},{h:'Equipo',tm:1},{h:'PJ'},{h:'Dif',dif:1},{h:'Pts',pt:1}],rows:mk(c.standings.entries)}))}],{auto:1})}return}
+    if(chs.length>1){if(!STV[key]||STV[key].auto){STV[key]=Object.assign([{id:'tabla',label:'Posiciones',tables:chs.map(c=>({title:(c.name||'').replace(/semifinals?\s*-\s*/i,'Cuadrangulares · ').replace(/\bgroup\b/i,'Grupo')+' · en vivo',cols:[{h:'#'},{h:'Equipo',tm:1},{h:'PJ'},{h:'Dif',dif:1},{h:'Pts',pt:1}],rows:mk(c.standings.entries)}))}],{auto:1})}return}
     STAND[key]={title:'Posiciones · actualizadas en vivo',cols:['#','Equipo','PJ','Dif','Pts'],rows:mk(chs[0].standings.entries)};
   }).catch(()=>{})));
   loadUSStand();

@@ -1368,7 +1368,7 @@ function group(key,title,color,evs,cls,showComp,sk){
 }
 const teamComp=t=>{for(const k in CAT)if(CAT[k].includes(t))return k;const e=EV.find(e=>e.a===t||e.b===t);return e?tkey(e):null};
 function visible(){
-  return EV.filter(e=>keyOf(e.t)===DAY&&!e.conly&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)));
+  return EV.filter(e=>keyOf(e.t)===DAY&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)));
 }
 function renderSports(){
   const list=[['all','Todos',null],['arg','Siguiendo argentinos','arg']].concat(Object.entries(SPORTS).filter(([k])=>!P.hideSports.includes(k)).map(([k,v])=>[k,v[0],v[1]]));

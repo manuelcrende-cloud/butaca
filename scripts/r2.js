@@ -24,7 +24,7 @@ async function sync(out) {
   for (const rel of files) {
     let buf; try { buf = fs.readFileSync(path.join(out, rel)); } catch (_) { continue; }
     const h = crypto.createHash('md5').update(rel.endsWith('.json') ? norm(buf.toString('utf8')) : buf).digest('hex');
-    const live = /^(sb|day)\/|^status\.json$/.test(rel);
+    const live = /^(sb|day|d)\/|^status\.json$/.test(rel);
     if (HASH[rel] === h && !(live && rel === 'status.json')) continue;
     todo.push({ rel, buf, h });
   }

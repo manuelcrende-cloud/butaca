@@ -50,6 +50,9 @@ function note(p, d, j) {
 
 // Tablas, rankings y estadísticas (mismas URLs que pide la app; la app las lee de acá primero)
 const ukey = u => u.replace(/^https?:\/\//, '').replace(/[^A-Za-z0-9.]+/g, '_') + '.json';
+// Nombre neutro (no deja ver la fuente): hash de la URL. La app nueva lee este; el viejo queda unos días para las copias en caché.
+const hkey = u => { let h = 0x811c9dc5; for (let i = 0; i < u.length; i++) { h ^= u.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return 'k' + h.toString(36) + '.json'; };
+function writeU(url, data) { const s = JSON.stringify(data); fs.mkdirSync(path.join(OUT, 'u'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'u', ukey(url)), s); fs.writeFileSync(path.join(OUT, 'u', hkey(url)), s); }
 function extraUrls(now) {
   const S = 'https://site.api.espn.com/apis/v2/sports/';
   const Y = now.getUTCFullYear(), RY = Y + (now.getUTCMonth() >= 7 ? 1 : 0);
@@ -228,7 +231,7 @@ async function extras(now, list) {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
       let j = await r.json(); j._at = now.toISOString(); j = slim(url, j);
-      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
+      writeU(url, j); ok++;
     } catch (e) { fail++; console.error('falló extra', url, e.message); }
     await sleep(100);
   }
@@ -258,7 +261,7 @@ async function seasons(now) {
       }
       if (!got) throw new Error('sin datos'); j._at = now.toISOString();
       for (const e of j.events || []) { const c = (e.competitions || [])[0]; if (c) { delete c.details; delete c.headlines; delete c.odds; delete c.statistics; for (const t of c.competitors || []) { delete t.statistics; delete t.leaders; delete t.records; } } }
-      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
+      writeU(url, j); ok++;
     } catch (e) { fail++; console.error('falló temporada', p, e.message); }
     await sleep(150);
   }
@@ -278,7 +281,7 @@ async function quickStand(now) {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json(); j._at = now.toISOString();
-      const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j));
+      writeU(url, j);
     } catch (e) { console.error('falló tabla', url, e.message); }
     await sleep(100);
   }
@@ -434,7 +437,7 @@ async function digest() {
     for (const u of SUBS.list) {
       if (!u.dig || !u.tz || !Object.keys(u.subs).length) continue;
       let hr, day; try { const f = new Intl.DateTimeFormat('en-CA', { timeZone: u.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()); const g = t => (f.find(x => x.type === t) || {}).value; hr = +g('hour'); day = `${g('year')}-${g('month')}-${g('day')}`; } catch (_) { continue; }
-      if (hr !== 9) continue; const tag = 'dig' + day + u.ref.id; if (S.has(tag)) continue;
+      if (hr !== 9) continue; const tag = 'dig' + day + hkey(u.ref.id).replace('.json', ''); if (S.has(tag)) continue;
       const keys = new Set([...u.fav, ...u.teams]); if (!keys.size) continue;
       const loc = t => new Intl.DateTimeFormat('en-CA', { timeZone: u.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
       const hm = t => new Intl.DateTimeFormat('es-AR', { timeZone: u.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t));
@@ -505,6 +508,9 @@ function writeIndex(now, st) {
     const f = path.join(OUT, 'day', d + '.json');
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), leagues: idx[d] }));
+    const B = { _at: now.toISOString(), sb: {} };
+    for (const p of Object.keys(idx[d])) { if (!idx[d][p].n) continue; try { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json'), 'utf8')); for (const l of j.leagues || []) delete l.calendar; for (const e of j.events || []) { delete e.links; for (const c of e.competitions || []) { delete c.headlines; delete c.odds; delete c.tickets; } } B.sb[p] = j; } catch (_) {} }
+    fs.mkdirSync(path.join(OUT, 'd'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'd', d + '.json'), JSON.stringify(B));
   }
   fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot], espnPause: ESPN_PAUSE > Date.now() ? new Date(ESPN_PAUSE).toISOString() : null }, st)));
 }

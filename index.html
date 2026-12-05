@@ -696,7 +696,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .sbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:0 12px;height:42px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--mut,#5b6270)}.sbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);outline:0}.sbar:focus-within{border-color:#ffb000}
 @media(max-width:759px){.askp{left:8px;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:80vh}}
 .cmpl{display:block;margin-top:10px;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:10px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;background:var(--bg)}
-.f1c{margin:6px 0 10px}.f1c b{display:block;font-size:13px;margin-bottom:6px}.f1c ol{margin:0;padding-left:26px;columns:2;column-gap:18px;font-size:13px;line-height:1.55}.f1c li.me{font-weight:800;color:#b37a00}
+.f1c{margin:6px 0 10px}.f1c b{display:block;font-size:13px;margin-bottom:6px}.f1c ul{list-style:none;margin:0;padding:0;columns:2;column-gap:18px;font-size:13px;line-height:1.6}.f1c li i{display:inline-block;min-width:26px;font-style:normal;color:var(--mut,#5b6270);font-variant-numeric:tabular-nums}.f1c li em{font-style:normal;color:var(--mut,#5b6270)}.f1c li.me{font-weight:800;color:#b37a00}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1570,7 +1570,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]')
 
 
 /* ---------- F1: clasificación completa de cada sesión ---------- */
-function f1Cls(e){return `<div class="f1c"><b>${e.st==='live'?'Orden en este momento':e.stage==='Carrera'?'Resultado de la carrera':e.stage==='Clasificación'?'Clasificación: grilla de largada':'Resultado de '+esc(e.stage)}</b><ol>${e.cls.map(n=>`<li${/Colapinto/.test(n)?' class="me"':''}>${esc(n)}</li>`).join('')}</ol></div>`}
+function f1Cls(e){const t=e.clsT||(e.st==='live'?'Orden en este momento':e.stage==='Carrera'?'Resultado de la carrera':e.stage==='Clasificación'?'Clasificación: grilla de largada':'Resultado de '+e.stage);
+  return `<div class="f1c"><b>${esc(t)}</b><ul>${e.cls.map((x,i)=>{const o=typeof x==='string'?{p:i+1,n:x}:x;const me=o.me||/Colapinto/.test(o.n);return `<li${me?' class="me"':''}><i>${esc(String(o.p))}</i>${esc(o.n)}${o.x!=null?` <em>${esc(String(o.x))}</em>`:''}</li>`}).join('')}</ul></div>`}
 /* ---------- desde un partido, entrar al torneo (posiciones, fixture) ---------- */
 function compLink(e){try{const k=tkey(e);if(!k||VIEW===k||!COMPS.some(c=>tkey(c)===k))return'';return `<a class="cmpl" href="#" data-gocompv="${esc(k)}">🏆 ${esc(e.comp)}: posiciones, fixture y resultados ›</a>`}catch(_){return''}}
 document.addEventListener('click',ev=>{const g=ev.target.closest('[data-gocompv]');if(!g)return;ev.preventDefault();VIEW=g.dataset.gocompv;TAB='';render();window.scrollTo(0,0)});
@@ -2328,7 +2329,7 @@ async function loadGolf(){
       for(let r=1;r<=nd;r++){const day=new Date(d0.getTime()+(r-1)*864e5+12*3600e3);const k=day.toISOString().slice(0,10);
         const stt=st.state==='post'||(st.state==='in'&&per>r)||(Date.parse(k+'T23:59:00Z')+10*3600e3<Date.now())?'fin':st.state==='in'&&per===r?'live':'prog';
         const e={real:1,id:'gf'+ev.id+'r'+r,s:'golf',comp,t:k+'T12:00:00Z',allday:1,one:name,stage:'Ronda '+r+(r===nd?' · final':''),st:stt,tier:r===nd?4:3,venue:(c.venue&&c.venue.fullName)||'',argT:args.map(a=>a.n)};
-        if(stt!=='prog'&&lead&&lead.sc!=='—'){e.res=(stt==='fin'&&r===nd?'Ganó ':'Lidera ')+lead.n+' ('+lead.sc+')';e.lines=args.map(a=>`${a.n}: ${a.p}° (${a.sc})`)}
+        if(stt!=='prog'&&lead&&lead.sc!=='—'){e.res=(stt==='fin'&&r===nd?'Ganó ':'Lidera ')+lead.n+' ('+lead.sc+')';e.lines=args.map(a=>`${a.n}: ${a.p}° (${a.sc})`);e.clsT=stt==='fin'&&r===nd?'Resultado final':'Tabla del torneo (tras la ronda '+r+')';e.cls=rows.filter((x,i)=>i<15||x.arg).filter(x=>x.sc!=='—').map(x=>({p:x.p,n:x.n,x:x.sc,me:x.arg}))}
         LST.push(e)}
       if(rows.length)tables.push({title:name+(st.state==='post'?' · final':st.state==='in'?' · en juego':''),cols:[CL,{h:'Jugador',tm:1},{h:'Total',pt:1},{h:'Última ronda',sm:1}],rows:rows.slice(0,70).map(r=>[r.p,r.n,r.sc,r.hoy]),zones:rows.slice(0,70).map(r=>r.arg?'z1':''),legend:args.length?[['z1','Argentinos']]:[]});
     });
@@ -2350,7 +2351,7 @@ async function loadCombat(){
       LST.push(e)});LIVE.cache.set('x:mma:'+comp,LST);
     if(!COMPS.some(x=>x.s==='combate'&&x.comp===comp))COMPS.push({s:'combate',comp});
   }).catch(()=>{})));merge();
-  getJSON(`${LIVE.base}racing/irl/scoreboard`).then(j=>{(j.events||[]).forEach(ev=>{const c=(ev.competitions||[])[0]||{};if(Math.abs(Date.parse(ev.date)-Date.now())>20*864e5)return;const s=ev.status&&ev.status.type&&ev.status.type.state;const cs=(c.competitors||[]).slice().sort((a,b)=>(a.order||99)-(b.order||99));const e={real:1,id:'ir'+ev.id,s:'motor',comp:'IndyCar',t:ev.date,one:ev.name,stage:'Carrera',st:s==='post'?'fin':s==='in'?'live':'prog',tier:3};if(e.st==='fin'&&cs[0])e.res='Ganó '+pnm(cs[0]);LIVE.cache.set('x:irl:'+e.id,[e]);merge();if(!COMPS.some(x=>x.comp==='IndyCar'))COMPS.push({s:'motor',comp:'IndyCar'})})}).catch(()=>{});
+  getJSON(`${LIVE.base}racing/irl/scoreboard`).then(j=>{(j.events||[]).forEach(ev=>{const c=(ev.competitions||[])[0]||{};if(Math.abs(Date.parse(ev.date)-Date.now())>20*864e5)return;const s=ev.status&&ev.status.type&&ev.status.type.state;const cs=(c.competitors||[]).slice().sort((a,b)=>(a.order||99)-(b.order||99));const e={real:1,id:'ir'+ev.id,s:'motor',comp:'IndyCar',t:ev.date,one:ev.name,stage:'Carrera',st:s==='post'?'fin':s==='in'?'live':'prog',tier:3};if(e.st==='fin'&&cs[0])e.res='Ganó '+pnm(cs[0]);if(e.st!=='prog'&&cs.length)e.cls=cs.map(pnm).filter(Boolean);LIVE.cache.set('x:irl:'+e.id,[e]);merge();if(!COMPS.some(x=>x.comp==='IndyCar'))COMPS.push({s:'motor',comp:'IndyCar'})})}).catch(()=>{});
   render();
 }
 const SWT={Freestyle:'libre',Backstroke:'espalda',Breaststroke:'pecho',Butterfly:'mariposa',Medley:'combinado'};

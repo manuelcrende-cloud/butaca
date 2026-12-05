@@ -1056,7 +1056,8 @@ const keyOf=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:tz(),year:'numeric',m
 const hm=iso=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
 const F1D=new Set(['Franco Colapinto']);
 const padelHit=(e,n)=>{if(e.s!=='padel')return false;const sur=String(n).split(' ').slice(-1)[0].toLowerCase();return [e.a,e.b,e.one,e.res].some(x=>x&&String(x).toLowerCase().split(/[\s/·,]+/).includes(sur))};
-const isFav=e=>!!(P.favs.length&&((e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)))||P.favs.some(n=>padelHit(e,n))||(e.s==='f1'&&P.favs.some(n=>F1D.has(n)))||argOf(e).some(n=>P.favs.includes(n))));
+const FAVX={'Los Pumas 7s':e=>e.s==='rugby'&&e.comp==='Circuito Seven'&&(e.a==='Argentina'||e.b==='Argentina'||(!(typeof LIVE!=='undefined'&&LIVE.rugbyOK)&&/Pumas 7s/.test(e.one||'')))};
+const isFav=e=>!!(P.favs.length&&(P.favs.some(n=>FAVX[n]&&FAVX[n](e))||(e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)))||P.favs.some(n=>padelHit(e,n))||(e.s==='f1'&&P.favs.some(n=>F1D.has(n)))||argOf(e).some(n=>P.favs.includes(n))));
 const tkey=e=>e.s+'|'+e.comp;
 
 const REL=["futbol|Torneo Clausura", "futbol|Copa Argentina", "futbol|Eliminatorias Conmebol", "futbol|Amistosos internacionales", "futbol|Copa Libertadores", "futbol|Copa Sudamericana", "futbol|Champions League", "futbol|Copa Intercontinental", "futbol|Mundial de Clubes", "futbol|Primera Nacional", "futbol|Recopa Sudamericana", "f1|Fórmula 1", "rugby|Nations Championship", "futbol|Premier League", "futbol|LaLiga", "futbol|Europa League", "tenis|Copa Davis", "tenis|Grand Slams", "basquet|NBA", "basquet|Liga Nacional", "basquet|EuroLeague", "basquet|Liga ACB", "tenis|ATP", "futbol|MLS", "futbol|Serie A", "padel|Premier Padel", "rugby|URBA Top 14", "rugby|Circuito Seven", "futbol|Brasileirão", "futbol|Bundesliga", "futbol|Ligue 1", "futbol|Conference League", "futbol|Copa del Rey", "futbol|FA Cup", "futbol|Coppa Italia", "futbol|Supercopa de España", "futbol|Carabao Cup", "futbol|DFB Pokal", "futbol|Copa de Francia", "futbol|Copa do Brasil", "futbol|Primeira Liga", "futbol|Liga Uruguaya", "futbol|Liga BetPlay", "futbol|UEFA Nations League", "futbol|Concacaf Champions", "rugby|Top 14 Francia", "rugby|Premiership", "rugby|Champions Cup", "rugby|Súper Rugby Américas", "rugby|United Rugby Championship", "rugby|Seis Naciones", "rugby|Rugby Championship", "rugby|Super Rugby Pacific", "tenis|WTA", "futbol|Liga MX", "nfl|NFL"];
@@ -1103,7 +1104,7 @@ const SPK={futbol:'soccer',basquet:'basketball',rugby:'rugby',nfl:'football'};
 const PUSHABLE=e=>/^(espn|tn|f1|el|as|wr)/.test(String(e.id||''));
 function followOpts(e){
   if(e.s==='f1'&&/^f1/.test(e.id))return [{k:'f1:all',n:'la Fórmula 1'}];
-  if(e.fa&&e.fb)return [{k:e.fa,n:e.a},{k:e.fb,n:e.b}];
+  if(e.fa&&e.fb){const nn=x=>e.comp==='Circuito Seven'&&x==='Argentina'?'Los Pumas 7s':x;return [{k:e.fa,n:nn(e.a)},{k:e.fb,n:nn(e.b)}]}
   if(e.ida&&e.idb&&SPK[e.s]&&/^espn/.test(e.id))return [{k:SPK[e.s]+':'+e.ida,n:e.a},{k:SPK[e.s]+':'+e.idb,n:e.b}];
   return [];
 }
@@ -1120,7 +1121,7 @@ window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEve
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pteam]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   const k=b.dataset.pteam,n=b.dataset.pname;P.pushTeams=P.pushTeams||[];const on=P.pushTeams.some(x=>x.k===k);
   if(on){P.pushTeams=P.pushTeams.filter(x=>x.k!==k);save();render();window.btPushSync();toast('Listo, ya no te avisamos de '+n);return}
-  if(!await pushEnsure())return;P.pushTeams.push({k,n});save();render();await window.btPushSync();toast('Listo: notificaciones de '+n+' en todos sus partidos')
+  if(!await pushEnsure())return;P.pushTeams.push({k,n});if(!P.favs.includes(n))P.favs=P.favs.concat(n);save();render();await window.btPushSync();toast('Listo: '+n+' está en Mis equipos y te avisamos de todos sus partidos')
 },true);
 const SHIELD='<svg class="cr gen" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="currentColor"/></svg>';
 window.SHIELD=SHIELD;
@@ -1593,7 +1594,7 @@ function gcEv(p){const go=()=>{if(window.goatcounter&&goatcounter.count){try{goa
 function favPushKeys(){const out=[],seen=new Set();
   for(const n of P.favs){let k=null;
     if(typeof F1D!=='undefined'&&F1D.has(n))k={k:'f1:all',n:'la Fórmula 1'};
-    else{const e=EV.find(x=>(x.a===n||x.b===n)&&followOpts(x).length);if(e){const o=followOpts(e);k=o[e.a===n?0:1]||null}else if(TIDS[slugS(n)])k={k:TIDS[slugS(n)],n}}
+    else{const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x)))&&followOpts(x).length);if(e){const o=followOpts(e);k=o.find(z=>z.n===n)||o[e.a===n?0:1]||null}else if(TIDS[slugS(n)])k={k:TIDS[slugS(n)],n}}
     if(k&&!seen.has(k.k)){seen.add(k.k);k.fav=n;out.push(k)}}
   return out}
 function pushOffer(force){
@@ -1616,7 +1617,7 @@ function favToday(){try{
   const td=keyOf(new Date());if(localStorage.getItem('bt-favtoday')===td||!P.favs.length||document.getElementById('onb')||document.getElementById('pof'))return;
   if('Notification' in window&&Notification.permission==='denied')return;
   const on=new Set((P.pushTeams||[]).map(x=>x.k)),now=Date.now();
-  const hits=[];for(const n of P.favs){const e=EV.find(x=>(x.a===n||x.b===n)&&keyOf(x.t)===td&&Date.parse(x.t)>now-15*60e3&&followOpts(x).length);if(!e)continue;const o=followOpts(e)[e.a===n?0:1];if(o&&!on.has(o.k))hits.push({e,o,n})}
+  const hits=[];for(const n of P.favs){const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x)))&&keyOf(x.t)===td&&Date.parse(x.t)>now-15*60e3&&followOpts(x).length);if(!e)continue;const oo=followOpts(e);const o=oo.find(z=>z.n===n)||oo[e.a===n?0:1];if(o&&!on.has(o.k))hits.push({e,o,n})}
   if(!hits.length)return;localStorage.setItem('bt-favtoday',td);
   const ios=IOS_&&!STANDALONE_;const h=hits[0];const tv=(()=>{try{const t=tvFor(h.e);return t&&t.v&&t.v[0]&&t.v[0]!=='A confirmar'?' por '+t.v[0]:''}catch(_){return''}})();
   const m=document.createElement('div');m.className='howto onb';m.id='pof';
@@ -1631,7 +1632,7 @@ setTimeout(favToday,6000);
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}
   if(!force&&(!$('howto').hidden||document.querySelector('.coach')))return setTimeout(()=>onboard(false),6000);
-  const POP=['Boca Juniors','River Plate','Argentina','Franco Colapinto','Francisco Cerundolo','Lionel Messi','Los Pumas','San Lorenzo','Independiente','Rosario Central','Talleres'].filter(n=>TEAMS.some(x=>x[0]===n));
+  const POP=['Boca Juniors','River Plate','Argentina','Franco Colapinto','Francisco Cerundolo','Lionel Messi','Los Pumas','Los Pumas 7s','San Lorenzo','Independiente','Rosario Central','Talleres'].filter(n=>TEAMS.some(x=>x[0]===n));
   const m=document.createElement('div');m.className='howto onb';m.id='onb';
   m.innerHTML=`<div role="dialog" aria-label="Elegí a quién seguir"><h3>¿Qué equipos o deportistas seguís?</h3><p class="hint" style="margin:0 0 10px">Por ejemplo, tu club, Colapinto o Cerúndolo. Los vas a ver primero en la agenda.</p><div class="onbc" id="onbc"></div><input id="onbq" type="search" placeholder="Buscar otro equipo, jugador o piloto…" autocomplete="off"><div class="onbc" id="onbr"></div><div class="onbf"><button id="onbno" class="onbx">Ahora no</button><button id="onbok" class="onbg">Listo</button></div></div>`;
   document.body.appendChild(m);
@@ -1692,7 +1693,7 @@ function icsFor(evs,name){
 function dlICS(evs,name){const b=new Blob([icsFor(evs,name)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(name||'butaca').replace(/[^\w-]+/g,'_')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 let ICSQ=[];
 function favUpcoming(){return EV.filter(e=>e.st!=='fin'&&keyOf(e.t)>=TODAY&&!e.allday&&isFav(e)).sort(byTime)}
-function favEvs(n){return EV.filter(e=>e.a===n||e.b===n||(e.s==='f1'&&typeof F1D!=='undefined'&&F1D.has(n))||(()=>{try{return padelHit(e,n)||argOf(e).includes(n)}catch(_){return false}})())}
+function favEvs(n){return EV.filter(e=>(FAVX[n]&&FAVX[n](e))||e.a===n||e.b===n||(e.s==='f1'&&typeof F1D!=='undefined'&&F1D.has(n))||(()=>{try{return padelHit(e,n)||argOf(e).includes(n)}catch(_){return false}})())}
 function renderMical(){
   $('days').hidden=true;$('sports').hidden=true;$('htitle').textContent='Mis equipos';$('hsub').textContent=tzLabel();
   const evs=favUpcoming();ICSQ=evs;
@@ -1786,7 +1787,7 @@ $('sbar').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sbq').va
 $('askp').addEventListener('click',ev=>{const b=ev.target.closest('.aq');if(b){ev.preventDefault();ask(b.dataset.q||b.textContent)}const g=ev.target.closest('[data-goev]');if(g)askOpen(false)});
 
 /* ---------- settings ---------- */
-const TEAMS=(()=>{const m=new Map();for(const k in CAT){const [s,c]=k.split('|');CAT[k].forEach(x=>m.set(x,SPORTS[s][0]+' · '+c))}EV.forEach(e=>{if(e.a)[e.a,e.b].forEach(t=>{if(!m.has(t))m.set(t,SPORTS[e.s][0]+' · '+e.comp)})});for(const id in ARGID){const club=Object.keys(ARGN).find(n=>ARGN[n]===id)||'';ARGID[id].forEach(pl=>{if(!m.has(pl))m.set(pl,'Fútbol · '+club)})}ARGR.forEach(([re,ps])=>ps.forEach(pl=>{if(!m.has(pl))m.set(pl,'Rugby · '+re.source.replace('^',''))}));F1D.forEach(d=>m.set(d,'Fórmula 1 · Alpine'));'Francisco Cerundolo;Tomas Martin Etcheverry;Thiago Agustin Tirante;Mariano Navone;Sebastian Baez;Juan Manuel Cerundolo;Camilo Ugo Carabelli;Facundo Diaz Acosta;Roman Andres Burruchaga;Marco Trungelliti;Francisco Comesana'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · ATP')});'Solana Sierra;Julia Riera'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · WTA')});return [...m].sort((a,b)=>a[0].localeCompare(b[0],'es'))})();
+const TEAMS=(()=>{const m=new Map();for(const k in CAT){const [s,c]=k.split('|');CAT[k].forEach(x=>m.set(x,SPORTS[s][0]+' · '+c))}EV.forEach(e=>{if(e.a)[e.a,e.b].forEach(t=>{if(!m.has(t))m.set(t,SPORTS[e.s][0]+' · '+e.comp)})});for(const id in ARGID){const club=Object.keys(ARGN).find(n=>ARGN[n]===id)||'';ARGID[id].forEach(pl=>{if(!m.has(pl))m.set(pl,'Fútbol · '+club)})}ARGR.forEach(([re,ps])=>ps.forEach(pl=>{if(!m.has(pl))m.set(pl,'Rugby · '+re.source.replace('^',''))}));F1D.forEach(d=>m.set(d,'Fórmula 1 · Alpine'));'Francisco Cerundolo;Tomas Martin Etcheverry;Thiago Agustin Tirante;Mariano Navone;Sebastian Baez;Juan Manuel Cerundolo;Camilo Ugo Carabelli;Facundo Diaz Acosta;Roman Andres Burruchaga;Marco Trungelliti;Francisco Comesana'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · ATP')});'Solana Sierra;Julia Riera'.split(';').forEach(n=>{if(!m.has(n))m.set(n,'Tenis · WTA')});m.set('Los Pumas 7s','Rugby · Circuito Seven');return [...m].sort((a,b)=>a[0].localeCompare(b[0],'es'))})();
 function addPerson(n,lbl){if(n&&!TEAMS.some(x=>x[0]===n)){TEAMS.push([n,lbl]);TEAMS.sort((a,b)=>a[0].localeCompare(b[0],'es'))}}
 const COMPS=(()=>{const m=new Map();EV.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,e)});for(const k in CAT)if(!m.has(k)){const [s,c]=k.split('|');m.set(k,{s,comp:c})}return [...m.values()]})();
 function renderSettings(){

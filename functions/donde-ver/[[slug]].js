@@ -6,7 +6,7 @@ function line(e, me) {
   return `<li><div class="d">${esc(fecha(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : esc(hora(e.t)) + ' h'} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${tit}${res}</div>${e.tv && e.st !== 'post' ? `<div class="d">📺 ${esc(e.tv[0])}</div>` : ''}</li>`;
 }
 function ldEvent(e) {
-  return { '@type': 'SportsEvent', name: `${e.h} vs ${e.a}`, startDate: e.t, sport: e.s === 'futbol' ? 'Soccer' : e.s, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: SITE }, homeTeam: { '@type': 'SportsTeam', name: e.h }, awayTeam: { '@type': 'SportsTeam', name: e.a }, superEvent: { '@type': 'SportsEvent', name: e.c } };
+  return { '@type': 'SportsEvent', name: `${e.h} vs ${e.a}`, startDate: e.t, sport: e.s === 'futbol' ? 'Soccer' : e.s, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: SITE }, homeTeam: { '@type': 'SportsTeam', name: e.h }, awayTeam: { '@type': 'SportsTeam', name: e.a }, performer: [{ '@type': 'SportsTeam', name: e.h }, { '@type': 'SportsTeam', name: e.a }], organizer: { '@type': 'Organization', name: e.c, url: `${SITE}/donde-ver/${e.cs}` }, description: `${e.h} vs ${e.a} por ${e.c}${e.tv ? '. Se ve por ' + e.tv[0] : ''}. Horario en hora argentina y dónde verlo.`, image: [`${SITE}/icon-512.png`] };
 }
 export async function onRequest({ params }) {
   const s = Array.isArray(params.slug) ? params.slug.join('/') : (params.slug || '');
@@ -75,6 +75,6 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('
 <a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">Seguí a ${esc(a.n)} en Butaca y recibí avisos</a>
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;
-  const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(e => ({ '@type': 'SportsEvent', name: ttl(e), startDate: e.t, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: `${SITE}/donde-ver/${s}` }, performer: { '@type': 'Person', name: a.n } })) } : null;
+  const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(e => ({ '@type': 'SportsEvent', name: ttl(e), startDate: e.t, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: `${SITE}/donde-ver/${s}` }, performer: { '@type': 'Person', name: a.n }, organizer: { '@type': 'Organization', name: e.c }, description: `${ttl(e)} (${e.c})${e.tv ? '. Se ve por ' + e.tv[0] : ''}. Horario en hora argentina y dónde verlo.`, image: [`${SITE}/icon-512.png`] })) } : null;
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }

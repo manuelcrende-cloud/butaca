@@ -19,6 +19,15 @@ const html = fs.readFileSync('index.html', 'utf8');
 const leagues = [...new Set([...html.matchAll(/[{,]\s*p:'((?:soccer|rugby|basketball|football|racing|tennis)\/[^']+)'/g)].map(m => m[1]))];
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+// Freno: si ESPN responde 403/429, no insistir durante 10 minutos (evita que nos bloqueen)
+let ESPN_PAUSE = 0, ESPN_HITS = 0; const _fetch = global.fetch;
+global.fetch = async (u, o) => {
+  const isE = /espn\.com/.test(String(u));
+  if (isE && Date.now() < ESPN_PAUSE) throw new Error('pausa ESPN');
+  const r = await _fetch(u, o);
+  if (isE) { ESPN_HITS++; if (r.status === 403 || r.status === 429) { ESPN_PAUSE = Date.now() + 10 * 60e3; console.error(`ESPN respondió ${r.status}: pausa de 10 min`); } }
+  return r;
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hot = new Set(); // "liga|fecha" con partidos en vivo o cercanos
 const idx = {};        // fecha -> { liga: {n, logo} }
@@ -238,9 +247,16 @@ async function seasons(now) {
     if (!p.startsWith('soccer/')) continue;
     const url = `${BASE}${p}/scoreboard?dates=${rg}&limit=900&lang=es&region=ar`;
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); j._at = now.toISOString();
+      // ESPN rechaza rangos largos: se pide mes por mes y se arma un solo archivo con la misma clave que lee la app
+      const [a0, b0] = rg.split('-'); let cur = new Date(Date.UTC(+a0.slice(0, 4), +a0.slice(4, 6) - 1, 1)); const endD = new Date(Date.UTC(+b0.slice(0, 4), +b0.slice(4, 6) - 1, +b0.slice(6, 8)));
+      const j = { events: [], leagues: null }; const seen = new Set(); let got = 0;
+      while (cur <= endD) {
+        const nx = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 0)); const f = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+        const r = await fetch(`${BASE}${p}/scoreboard?dates=${f(cur)}-${f(nx > endD ? endD : nx)}&limit=300&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+        if (r.ok) { const k = await r.json(); got++; if (!j.leagues) j.leagues = k.leagues; for (const e of k.events || []) if (!seen.has(e.id)) { seen.add(e.id); j.events.push(e); } }
+        await sleep(120); cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 1));
+      }
+      if (!got) throw new Error('sin datos'); j._at = now.toISOString();
       for (const e of j.events || []) { const c = (e.competitions || [])[0]; if (c) { delete c.details; delete c.headlines; delete c.odds; delete c.statistics; for (const t of c.competitors || []) { delete t.statistics; delete t.leaders; delete t.records; } } }
       const f = path.join(OUT, 'u', ukey(url)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j)); ok++;
     } catch (e) { fail++; console.error('falló temporada', p, e.message); }
@@ -490,7 +506,7 @@ function writeIndex(now, st) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), leagues: idx[d] }));
   }
-  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot] }, st)));
+  fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot], espnPause: ESPN_PAUSE > Date.now() ? new Date(ESPN_PAUSE).toISOString() : null }, st)));
 }
 
 

@@ -30,6 +30,8 @@ async def run():
         pg = await ctx.new_page(); errs, fails = [], []
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         pg.on('requestfailed', lambda r: fails.append(r.url[:120]) if 'butacadeportes' in r.url else None)
+        espn = []
+        pg.on('request', lambda r: espn.append(r.url) if (r.url.split('/')[2].endswith('espn.com')) else None)
         pg.on('response', lambda r: fails.append(f'{r.status} {r.url[:120]}') if ('butacadeportes' in r.url and r.status >= 500) else None)
         await pg.add_init_script("window.open=u=>{window.__opened=u};try{delete navigator.share}catch(e){}")
 
@@ -166,6 +168,8 @@ async def run():
         if errs: bad('Errores de JavaScript: ' + ' | '.join(sorted(set(errs))[:6]))
         else: ok('Sin errores de JavaScript')
         if fails: warn('Pedidos fallidos a nuestros dominios: ' + ' | '.join(sorted(set(fails))[:6]))
+        if espn: bad(f'El navegador le pidió datos directo a ESPN ({len(espn)} pedidos), ej: {espn[0][:100]}')
+        else: ok('El navegador no le pide nada directo a ESPN')
         await b.close()
 
     # 10. Páginas para Google y datos
@@ -185,6 +189,8 @@ async def run():
         s, h = get('https://datos.butacadeportes.com/status.json?x=%d' % time.time())
         at = json.loads(h).get('at') or json.loads(h).get('_at'); age = (time.time() - time.mktime(time.strptime(at[:19], '%Y-%m-%dT%H:%M:%S')) + time.timezone) / 60 if at else 999
         (ok if age < 15 else bad)(f'Datos en vivo: actualizados hace {age:.0f} min')
+        jj = json.loads(h)
+        if jj.get('espnPause'): bad(f"El robot está en pausa: ESPN rechazó pedidos (hasta {jj['espnPause']})")
     except Exception as e: bad(f'Datos en vivo: no responde ({str(e)[:60]})')
 
 asyncio.run(run())

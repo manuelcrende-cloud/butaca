@@ -1629,6 +1629,10 @@ function favToday(){try{
     if(!await pushEnsure())return;P.pushTeams=P.pushTeams||[];hits.forEach(x=>{if(!P.pushTeams.some(y=>y.k===x.o.k))P.pushTeams.push({k:x.o.k,n:x.o.n})});save();render();await window.btPushSync();gcEv('hoy-si');toast('Listo: te avisamos de '+hits.map(x=>x.n).join(' y '))});
 }catch(_){}}
 setTimeout(favToday,6000);
+/* ---------- rescate: si la página quedó en blanco, limpiar copias guardadas y recargar (una vez por sesión) ---------- */
+setTimeout(async()=>{try{const d=document.getElementById('days'),l=document.getElementById('list');const blank=(!d||!d.children.length)&&(!l||!l.textContent.trim());
+  if(!blank||sessionStorage.getItem('bt-rescue'))return;sessionStorage.setItem('bt-rescue','1');
+  if('caches' in window){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}location.reload()}catch(_){}},15000);
 /* ---------- primera visita: ¿de qué equipo sos? ---------- */
 function onboard(force){
   try{if(!force&&(localStorage.getItem('bt-onb')||P.favs.length))return}catch(_){return}
@@ -1952,23 +1956,21 @@ let MIRROR='https://datos.butacadeportes.com/sb/';const MIRROR_GH='https://raw.g
 (async()=>{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);const r=await fetch('https://datos.butacadeportes.com/status.json?t='+Math.floor(Date.now()/30e3),{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const j=await r.json();if(Date.now()-Date.parse(j.at)>15*60e3)throw 0}catch(_){MIRROR=MIRROR_GH}})();
 const ukey=u=>u.replace(/^https?:\/\//,'').replace(/[^A-Za-z0-9.]+/g,'_')+'.json';
 async function getJSON(u){
-  let mj=null;
-  if(/espn\.com/.test(u)&&!/scoreboard\?dates=\d{8}/.test(u)){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);const r=await fetch(MIRROR.replace(/sb\/$/,'')+'u/'+ukey(u)+'?t='+Math.floor(Date.now()/60e3),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok)mj=await r.json()}catch(_){}
-    if(mj&&mj._at&&Date.now()-Date.parse(mj._at)<3*3600e3){try{harvest(mj,0)}catch(e){}return mj}}
-  try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();if(/espn\.com/.test(u))try{harvest(j,0)}catch(e){}return j}
-  catch(e){if(mj)return mj;throw e}
+  // Todo lo de ESPN se lee SOLO de nuestro servidor (lo junta el robot); el navegador nunca le pide nada a ESPN.
+  if(/espn\.com/.test(u)){
+    const m1=u.match(/\/sports\/([a-z]+\/[^/]+)\/scoreboard\?dates=(\d{8})(?:&|$)/);
+    const url=m1?`${MIRROR}${m1[1].replace(/\//g,'_')}/${m1[2]}.json`:MIRROR.replace(/sb\/$/,'')+'u/'+ukey(u);
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+    try{const r=await fetch(url+'?t='+Math.floor(Date.now()/60e3),{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();try{harvest(j,0)}catch(_){}return j}finally{clearTimeout(to)}
+  }
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();
 }
 LIVE.src={mirror:0,direct:0,fail:0,at:null};
 async function getSB(L,d){
-  const direct=`${LIVE.base}${L.p}/scoreboard?dates=${d}&lang=es&region=ar`;
   const mir=`${MIRROR}${L.p.replace(/\//g,'_')}/${d}.json`;
-  let mj=null;
-  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(mir+'?t='+Math.floor(Date.now()/30e3),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok)mj=await r.json()}catch(_){}
-  const fresh=mj&&mj._at&&(Date.now()-Date.parse(mj._at)<30*60e3);
-  if(mj&&fresh){LIVE.src.mirror++;LIVE.src.old=Math.min(LIVE.src.old||Infinity,Date.parse(mj._at));if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;try{harvest(mj,0)}catch(_){};return mj}
-  try{const j=await getJSON(direct);LIVE.src.direct++;LIVE.src.at=new Date().toISOString();return j}catch(e){
-    if(mj){LIVE.src.mirror++;LIVE.src.old=Math.min(LIVE.src.old||Infinity,Date.parse(mj._at));if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at;return mj}
-    LIVE.src.fail++;throw e}
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);const r=await fetch(mir+'?t='+Math.floor(Date.now()/30e3),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)throw new Error(r.status);const mj=await r.json();
+    LIVE.src.mirror++;if(mj._at){LIVE.src.old=Math.min(LIVE.src.old||Infinity,Date.parse(mj._at));if(!LIVE.src.at||mj._at>LIVE.src.at)LIVE.src.at=mj._at}try{harvest(mj,0)}catch(_){};return mj}
+  catch(e){LIVE.src.fail++;throw e}
 }
 const DAYIX=new Map();
 function dayIdx(d){const b=Math.floor(Date.now()/30e3),c=DAYIX.get(d);if(c&&c.b===b)return c.p;const pr=(async()=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(MIRROR.replace(/sb\/$/,'')+'day/'+d+'.json?t='+b,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)return null;const j=await r.json();return j&&j._at&&Date.now()-Date.parse(j._at)<30*60e3?j.leagues:null}catch(_){return null}})();DAYIX.set(d,{b,p:pr});return pr}

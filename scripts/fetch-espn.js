@@ -255,7 +255,7 @@ async function seasons(now) {
       const j = { events: [], leagues: null }; const seen = new Set(); let got = 0;
       while (cur <= endD) {
         const nx = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 0)); const f = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-        const r = await fetch(`${BASE}${p}/scoreboard?dates=${f(cur)}-${f(nx > endD ? endD : nx)}&limit=300&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
+        const r = await fetch(`${BASE}${p}/scoreboard?dates=${f(cur).slice(0, 6)}&limit=300&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
         if (r.ok) { const k = await r.json(); got++; if (!j.leagues) j.leagues = k.leagues; for (const e of k.events || []) if (!seen.has(e.id)) { seen.add(e.id); j.events.push(e); } }
         await sleep(120); cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 1));
       }

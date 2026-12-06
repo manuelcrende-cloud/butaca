@@ -1053,7 +1053,8 @@ const TZN=[[/^America\/Argentina\//,'Argentina'],[/^America\/Buenos_Aires$/,'Arg
 const tzLabel=()=>{const n=(TZN.find(([r])=>r.test(DTZ))||[])[1]||DTZ.split('/').pop().replace(/_/g,' ');
   let off='';try{off=new Intl.DateTimeFormat('en-US',{timeZone:DTZ,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName').value.replace('GMT','UTC')}catch(e){}
   if(off==='UTC')off='UTC+0';return `HORA ${n.toUpperCase()}${off?' ('+off+')':''}`};
-const keyOf=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:tz(),year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+// Un solo formateador por zona horaria (crear uno en cada llamada era lentísimo y colgaba tablas largas como golf)
+const _KF=new Map();const keyOf=iso=>{const z=tz();let f=_KF.get(z);if(!f){f=new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'});_KF.set(z,f)}return f.format(new Date(iso))};
 const hm=iso=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
 const F1D=new Set(['Franco Colapinto']);
 const padelHit=(e,n)=>{if(e.s!=='padel')return false;const sur=String(n).split(' ').slice(-1)[0].toLowerCase();return [e.a,e.b,e.one,e.res].some(x=>x&&String(x).toLowerCase().split(/[\s/·,]+/).includes(sur))};
@@ -1270,7 +1271,7 @@ const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarpl
 const CHRE=new RegExp('('+CHD.map(x=>x[0].replace(/[+]/g,'\\+')).join('|')+')','g');
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
 const F1L=[[/^mercedes/i,'mercedes'],[/^(scuderia )?ferrari/i,'ferrari'],[/^mclaren/i,'mclaren'],[/^(oracle )?red ?bull( racing)?( honda| rbpt)?$/i,'redbullracing'],[/^(atlassian )?williams( racing)?$/i,'williams'],[/^(bwt )?alpine/i,'alpine'],[/^aston martin/i,'astonmartin'],[/^(moneygram )?haas/i,'haasf1team'],[/racing bulls|^v?carb$|^rb$|^rb f1|^visa cash app/i,'racingbulls'],[/^audi\b|sauber/i,'audi'],[/^cadillac/i,'cadillac']];
-function hoyEv(nm){const C=TCTX;return EV.find(e=>keyOf(e.t)===DAY&&(e.a===nm||e.b===nm)&&(!C||(e.s===C.s&&(tkey(e)===C.k||/seven/i.test(e.comp)===/seven/i.test(C.k)))))}
+function hoyEv(nm){const C=TCTX;return EV.find(e=>(e.a===nm||e.b===nm)&&keyOf(e.t)===DAY&&(!C||(e.s===C.s&&(tkey(e)===C.k||/seven/i.test(e.comp)===/seven/i.test(C.k)))))}
 let TCTX=null;
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
 const LLOGO=(()=>{try{return JSON.parse(localStorage.getItem('bt-llogos')||'{}')}catch(e){return {}}})();

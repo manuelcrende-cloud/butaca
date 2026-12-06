@@ -113,7 +113,14 @@ async def run():
             tabs = await pg.evaluate("[...document.querySelectorAll('[data-tabv]')].filter(b=>!b.disabled).map(b=>[b.dataset.tabv,b.innerText.trim()])")
             empty = 'No hay actividad programada' in t
             for tv, lbl in tabs:
-                await pg.click(f'[data-tabv="{tv}"]'); await pg.wait_for_timeout(600)
+                try:
+                    await pg.click(f'[data-tabv="{tv}"]', timeout=15000); await pg.wait_for_timeout(600)
+                except Exception as e:
+                    # Una pestaña colgada no corta toda la revisión: se anota y se recarga la página
+                    bad(f'{k} · {lbl}: la pestaña no responde (página colgada o lenta: {str(e).splitlines()[0][:80]})')
+                    try: await pg.reload(timeout=30000); await pg.wait_for_timeout(3000)
+                    except Exception: pass
+                    break
                 if re.search(r'posici|tabla|ranking|campeonato', lbl, re.I):
                     rows = await pg.evaluate("document.querySelectorAll('main table tr, main .tbl tr, main [class*=stand] tr').length")
                     if rows < 3: bad(f'{k} · {lbl}: tabla vacía o rota ({rows} filas)')

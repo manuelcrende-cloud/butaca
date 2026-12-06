@@ -641,7 +641,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .instb .btn{background:#ffb000;color:#0f1115;border:0;flex:none}
 .instb .btn[hidden]{display:none}
 .instb .ib{color:#9aa0aa;font-size:20px;background:none;border:0;flex:none}
-@media (display-mode: standalone){header.top{padding-top:env(safe-area-inset-top)}}
+@media (display-mode: standalone){header.top{padding-top:calc(env(safe-area-inset-top) + 10px)}}
 
 /* ---- UX: lectura y toques (feedback) ---- */
 details.ev:nth-of-type(even)>summary{background:color-mix(in srgb,var(--ink) 3.5%,var(--card,#fff))}
@@ -2022,7 +2022,7 @@ async function loadStandings(){
   loadUSStand();
 }
 const liveDown=()=>LIVE.src&&LIVE.src.fail>0&&!(LIVE.src.mirror+LIVE.src.direct);
-function liveNote(){const f=d=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(d);if(liveDown())return 'No pudimos actualizar los resultados (la fuente no responde). Mostramos lo último guardado y reintentamos solo.';return LIVE.updated?`Resultados y horarios en vivo (fuente: ESPN) · actualizado ${f(LIVE.src&&LIVE.src.at?new Date(LIVE.src.at):LIVE.updated)}.`:(LIVE.gaveUp?'':'Actualizando resultados…')}
+function liveNote(){const f=d=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(d);if(liveDown())return 'No pudimos actualizar los resultados (la fuente no responde). Mostramos lo último guardado y reintentamos solo.';return LIVE.updated?`Resultados y horarios en vivo · actualizado ${f(LIVE.src&&LIVE.src.at?new Date(LIVE.src.at):LIVE.updated)}.`:(LIVE.gaveUp?'':'Actualizando resultados…')}
 async function refreshLive(force){
   LIVE.src={mirror:0,direct:0,fail:0,at:null};
   const ks=[_shift(DAY,-1),DAY,_shift(DAY,1)];

@@ -1576,7 +1576,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-share]')
 
 
 /* ---------- F1: clasificación completa de cada sesión ---------- */
-function f1Cls(e){const t=e.clsT||(e.st==='live'?'Orden en este momento':e.stage==='Carrera'?'Resultado de la carrera':e.stage==='Clasificación'?'Clasificación: grilla de largada':'Resultado de '+e.stage);
+function f1Cls(e){const t=e.clsT||(e.st==='live'?'Orden en este momento'+(e.lap?' · vuelta '+e.lap:''):e.stage==='Carrera'?'Resultado de la carrera':e.stage==='Clasificación'?'Clasificación: grilla de largada':'Resultado de '+e.stage);
   return `<div class="f1c"><b>${esc(t)}</b><ul>${e.cls.map((x,i)=>{const o=typeof x==='string'?{p:i+1,n:x}:x;const me=o.me||/Colapinto/.test(o.n);return `<li${me?' class="me"':''}><i>${esc(String(o.p))}</i>${esc(o.n)}${o.x!=null?` <em>${esc(String(o.x))}</em>`:''}</li>`}).join('')}</ul></div>`}
 /* ---------- desde un partido, entrar al torneo (posiciones, fixture) ---------- */
 function compLink(e){try{const k=tkey(e);if(!k||VIEW===k||!COMPS.some(c=>tkey(c)===k))return'';return `<a class="cmpl" href="#" data-gocompv="${esc(k)}">🏆 ${esc(e.comp)}: posiciones, fixture y resultados ›</a>`}catch(_){return''}}
@@ -2065,6 +2065,7 @@ function fromF1(j){
     (ev.competitions||[]).forEach(c=>{const ab=c.type&&(c.type.abbreviation||c.type.text);const ses=SES[ab]||ab||'Sesión';const s=c.status&&c.status.type&&c.status.type.state;
       const e={real:1,live:1,id:'f1'+c.id,s:'f1',comp:'Fórmula 1',t:c.date,one:`GP de ${gp} · ${ses}`,stage:ses,tier:ses==='Carrera'?5:ses==='Clasificación'?4:2,st:s==='post'?'fin':s==='in'?'live':'prog',c:['AR']};
       if(e.st==='fin'){const w=(c.competitors||[]).slice().sort((x,y)=>(x.order||99)-(y.order||99))[0];if(w&&w.athlete)e.res=(ses==='Carrera'?'Ganó ':'1° ')+w.athlete.displayName}
+      if(e.st==='live'&&c.status&&c.status.period)e.lap=c.status.period;
       if(e.st!=='prog'&&(c.competitors||[]).length)e.cls=(c.competitors||[]).slice().sort((x,y)=>(x.order||99)-(y.order||99)).map(x=>(x.athlete&&x.athlete.displayName)||'').filter(Boolean);
       if(ev.circuit&&ev.circuit.fullName)e.venue=ev.circuit.fullName;
       out.push(e)})});

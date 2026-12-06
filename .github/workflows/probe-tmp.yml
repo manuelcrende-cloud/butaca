@@ -1,0 +1,11 @@
+name: probe-tmp
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "tennis/atp/scoreboard" "tennis/atp-challenger/scoreboard" "tennis/challenger/scoreboard" "tennis/atpc/scoreboard" "football/college-football/scoreboard" "football/college-football/scoreboard?groups=80"; do
+            c=$(curl -s -o /tmp/o -w "%{http_code}" -A "Mozilla/5.0" "https://site.api.espn.com/apis/site/v2/sports/$u"); echo "$c $u $(python3 -c "import json;j=json.load(open('/tmp/o'));print(len(j.get('events',[])),[e.get('name') for e in j.get('events',[])[:3]])" 2>/dev/null)"; done
+          c=$(curl -s -o /tmp/o -w "%{http_code}" -A "Mozilla/5.0" "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=2026"); echo "$c year $(python3 -c "import json;j=json.load(open('/tmp/o'));print([e.get('name') for e in j.get('events',[])][-15:])" 2>/dev/null)"
+          curl -s -A "Mozilla/5.0" "https://sports.core.api.espn.com/v2/sports/tennis/leagues?limit=50" | python3 -c "import sys,json;j=json.load(sys.stdin);print(j.get('count'),[i['\$ref'].split('/leagues/')[1][:20] for i in j.get('items',[])])"

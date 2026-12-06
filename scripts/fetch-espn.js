@@ -33,7 +33,7 @@ const hot = new Set(); // "liga|fecha" con partidos en vivo o cercanos
 const idx = {};        // fecha -> { liga: {n, logo} }
 
 function isHot(j, now) {
-  const subHot = e => (e.groupings || []).some(g => (g.competitions || []).some(c => { const st = c.status && c.status.type && c.status.type.state; if (st === 'in') return true; const t = Date.parse(c.date || c.startDate); return st === 'pre' && t - now < 20 * 60e3 && t - now > -3 * 3600e3; }));
+  const subHot = e => (e.groupings || [{ competitions: e.competitions || [] }]).concat(e.groupings ? [{ competitions: e.competitions || [] }] : []).some(g => (g.competitions || []).some(c => { const st = c.status && c.status.type && c.status.type.state; if (st === 'in') return true; const t = Date.parse(c.date || c.startDate); return st === 'pre' && t - now < 20 * 60e3 && t - now > -3 * 3600e3; }));
   return (j.events || []).some(e => {
     if (subHot(e)) return true;
     const st = e.status && e.status.type && e.status.type.state;

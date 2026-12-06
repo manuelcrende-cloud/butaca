@@ -700,6 +700,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .mineb{flex:none;border:0;background:#ffb000;color:#111;font:700 13px/1 inherit;padding:8px 10px;border-radius:9px;cursor:pointer}.mine{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff)}.mine h3{margin:2px 0 6px;font-size:17px}.mlab{font-size:12px;font-weight:700;color:var(--mut,#5b6270);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}
 .fol{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.fol .st{text-align:left;width:100%;padding:9px 12px;border-radius:10px}.fol .st small{color:var(--mut,#5b6270);font-weight:400}
 a.lvg{text-decoration:none;color:var(--mut)}.lvgo{cursor:pointer}.lvgo .lvar{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut,#8a90a0);white-space:nowrap}
+.backb{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 8px 0 -6px;border:1px solid var(--line,#2a2f3a);border-radius:10px;background:transparent;color:inherit;font:400 28px/1 system-ui;vertical-align:middle;cursor:pointer;padding:0 0 3px}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1504,7 +1505,7 @@ function renderComp(k){
   }else if(TAB==='stats'){body=statsHTML(k)}else{const v=views.find(x=>x.id===TAB);if(v.id==='tabla'&&s==='futbol'&&v.tables&&v.tables.length===1)patchTable(v.tables[0],c);body=v.legacy?standHTML(k):tablesHTML(v)}
   TCTX=null;
   if(NEXTUP[k]&&!evs.some(e=>keyOf(e.t)>=TODAY))body=`<div class="nxt"><b>Lo que viene</b> ${esc(NEXTUP[k])}</div>`+body;
-  $('list').innerHTML=`<div class="ct"><h2>${llogo(k)}${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${(()=>{const n=evs.filter(e=>keyOf(e.t)>=TODAY&&keyOf(e.t)<=DAYS[DAYS.length-1]).length;return n?' · '+unitFor(s,n)+' en los próximos días':''})()}</p></div>
+  $('list').innerHTML=`<div class="ct"><h2><button class="backb" data-back aria-label="Volver">‹</button>${llogo(k)}${esc(c===sp[0]?sp[0]:c)}</h2><p>${esc(sp[0])}${(()=>{const n=evs.filter(e=>keyOf(e.t)>=TODAY&&keyOf(e.t)<=DAYS[DAYS.length-1]).length;return n?' · '+unitFor(s,n)+' en los próximos días':''})()}</p></div>
    <div class="tabs">${false?'':`<button data-tabv="fixture" aria-pressed="${TAB==='fixture'}">${IND.includes(s)?'Calendario':'Fixture'}</button>`}${views.map(v=>`<button data-tabv="${v.id}" aria-pressed="${TAB===v.id}">${esc(v.label)}</button>`).join('')}</div>${body}`;
   $('htitle').textContent=c===sp[0]?sp[0]:c;$('hsub').textContent=`${sp[0]} · ${tzLabel()}`;
   $('days').hidden=true;$('sports').hidden=true;
@@ -1513,7 +1514,12 @@ const RMO=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches
 function slide(el,open,done){if(!el||RMO()||!el.animate){done&&done();return}const h=el.scrollHeight;el.style.overflow='hidden';const a=el.animate(open?[{height:'0px',opacity:0},{height:h+'px',opacity:1}]:[{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:open?260:200,easing:'cubic-bezier(.2,.7,.2,1)'});const end=()=>{el.style.overflow='';done&&done()};a.onfinish=end;a.oncancel=end}
 const LVSEEN=new Set();let LVBOX=false;
 function liveEnter(){const box=document.querySelector('.livebox');if(!box){LVBOX=false;return}const ds=box.querySelectorAll('details.ev');if(!LVBOX){LVBOX=true;box.classList.add('lvin');ds.forEach(d=>LVSEEN.add(d.id));return}ds.forEach(d=>{if(!LVSEEN.has(d.id)){d.classList.add('rowin');LVSEEN.add(d.id)}})}
+let LASTV='agenda',POPPING=false;
+function navSync(){if(VIEW===LASTV)return;const was=LASTV;LASTV=VIEW;if(POPPING){POPPING=false;return}try{if(VIEW!=='agenda'){if(was==='agenda')history.pushState({v:VIEW},'');else history.replaceState({v:VIEW},'')}else if(history.state&&history.state.v&&history.state.v!=='agenda')history.replaceState({v:'agenda'},'')}catch(_){}}
+window.addEventListener('popstate',ev=>{const v=(ev.state&&ev.state.v)||'agenda';if(v===VIEW)return;POPPING=true;VIEW=v;TAB='';render();window.scrollTo(0,0)});
+document.addEventListener('click',ev=>{if(!ev.target.closest('[data-back]'))return;ev.preventDefault();if(history.state&&history.state.v&&history.state.v!=='agenda')history.back();else{VIEW='agenda';render();window.scrollTo(0,0)}});
 function render(){
+  navSync();
   renderSide();
   $('spoil').setAttribute('aria-pressed',P.noSpoil);
   if(VIEW==='mical'){renderMical();$('note').textContent=liveNote();return}
@@ -1704,7 +1710,7 @@ function favEvs(n){return EV.filter(e=>(FAVX[n]&&FAVX[n](e))||e.a===n||e.b===n||
 function renderMical(){
   $('days').hidden=true;$('sports').hidden=true;$('htitle').textContent='Mis equipos';$('hsub').textContent=tzLabel();
   const evs=favUpcoming();ICSQ=evs;
-  let h=`<div class="ct"><h2>Mis equipos</h2><p>Lo próximo, el último resultado y la tabla de lo que seguís.</p></div>`;
+  let h=`<div class="ct"><h2><button class="backb" data-back aria-label="Volver">‹</button>Mis equipos</h2><p>Lo próximo, el último resultado y la tabla de lo que seguís.</p></div>`;
   if(!P.favs.length){$('list').innerHTML=h+'<div class="empty">Todavía no seguís nada. Tocá ☆ en un partido, buscá arriba o entrá a Personalizar.</div>';return}
   const ORD={live:0,prog:1,fin:2};
   const cards=P.favs.map(n=>{const g=favEvs(n).sort(byTime);if(!g.some(e=>e.st==='fin')||!g.some(e=>e.st!=='fin')){const k=teamComp(n);if(k)try{loadSeason(k)}catch(_){}}const nx=g.filter(e=>e.st!=='fin').sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b))[0];const ls=g.filter(e=>e.st==='fin').pop();

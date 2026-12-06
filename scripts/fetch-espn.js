@@ -412,7 +412,7 @@ function detectBasket(idPrefix, games, lg, keyOf) {
 async function flushPush() {
   if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {} })) }; }
     const S = sentLoad(); const items = QUEUE.splice(0).filter(it => { const k = it.d.tag; if (!k) return true; if (S.has(k)) return false; S.set(k, Date.now()); return true; }); sentSave();
     if (!items.length) return;
     for (const u of SUBS.list) for (const it of items) {
@@ -431,7 +431,7 @@ async function flushPush() {
 async function digest() {
   const P = await pushInit(); if (!P) return;
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {} })) }; }
     let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(OUT, 'seo', 'index.json'), 'utf8')); } catch (_) { return; }
     const tid = IX.tid || {}; const S = sentLoad(); let n = 0;
     for (const u of SUBS.list) {
@@ -452,6 +452,29 @@ async function digest() {
     }
     if (n) { sentSave(); console.log('resumen diario enviado a ' + n); }
   } catch (e) { console.error('resumen diario', e.message); }
+}
+
+
+// ---- Aviso previo: X minutos antes (lo elige cada usuario, 15 por defecto) de lo que sigue ----
+async function preStart() {
+  const P = await pushInit(); if (!P || !SUBS.list) return;
+  let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(OUT, 'seo', 'index.json'), 'utf8')); } catch (_) { return; }
+  const now = Date.now(), tid = IX.tid || {}, up = [];
+  for (const e of IX.ev || []) { const dt = Date.parse(e.t) - now; if (e.st === 'pre' && dt > 0 && dt <= 61 * 60e3) up.push({ id: e.id, t: e.t, dt, keys: [tid[e.hs], tid[e.as]].filter(Boolean), title: `${e.h} vs ${e.a}`, body: `${e.c}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
+  try { for (const f of fs.readdirSync(path.join(OUT, 'sb', 'racing_f1'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', 'racing_f1', f), 'utf8')); for (const ev of j.events || []) for (const c of ev.competitions || []) { const nm = { Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SR: 'Sprint' }[c.type && c.type.abbreviation]; const dt = Date.parse(c.date) - now; if (!nm || dt <= 0 || dt > 61 * 60e3 || up.some(x => x.id === 'f1' + c.id)) continue; up.push({ id: 'f1' + c.id, t: c.date, dt, keys: ['f1:all'], title: `F1 · ${String(ev.name || '').replace(/^.*?(Gran Premio|Grand Prix)/i, 'GP')} · ${nm}`, body: 'Fórmula 1' }); } } } catch (_) {}
+  if (!up.length) return;
+  const S = sentLoad(); let n = 0;
+  for (const u of SUBS.list) {
+    if (!u.pre || !Object.keys(u.subs).length) continue; const keys = new Set([...u.fav, ...u.teams]);
+    for (const e of up) {
+      if (e.dt > u.pre * 60e3 || !e.keys.some(k => keys.has(k))) continue;
+      const tag = 'pre' + e.id + hkey(u.ref.id).replace('.json', ''); if (S.has(tag)) continue; S.set(tag, now);
+      const m = Math.max(1, Math.round(e.dt / 60e3)); const d = { title: `⏰ En ${m} min: ${e.title}`, body: e.body, tag, url: './' };
+      for (const [h, sub] of Object.entries(u.subs)) { try { await P.webpush.sendNotification(sub, JSON.stringify(d), { TTL: 1800 }); } catch (er) { if (er.statusCode === 404 || er.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } } }
+      n++;
+    }
+  }
+  if (n) { sentSave(); console.log('avisos previos enviados: ' + n); }
 }
 
 // cargar lo que ya existe para que el índice esté completo desde el arranque
@@ -589,6 +612,7 @@ function publish() {
     await volley(new Date());
     await flushPush();
     await digest();
+    await preStart();
     if (n % 60 === 2) await seasons(new Date());
     if (n % 5 === 0) { try { const k = SEO.build(OUT, html); if (k) console.log('seo: ' + k + ' partidos'); } catch (e) { console.error('seo', e.message); } }
     if (LOOP_MIN) publish();

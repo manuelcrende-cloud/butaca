@@ -769,9 +769,9 @@ details.ev.rowin{animation:rowin .9s ease-out}
     <label class="chk"><input type="checkbox" id="nospoil"> Ocultar resultados</label>
 
     <h3>Avisos</h3>
-    <p class="hint">Llegan como notificación del navegador o del celular mientras Butaca está abierta. Para que te lleguen siempre, usá “Agregar a mi calendario”: tu calendario te avisa aunque la app esté cerrada.</p>
+    <p class="hint">Llegan como notificación del navegador o del celular mientras Butaca está abierta. Si activaste las notificaciones (campanita o “Seguir”), los avisos de antes de empezar te llegan aunque la app esté cerrada.</p>
     <label class="chk"><input type="checkbox" id="abefore"> Antes de que jueguen mis equipos</label>
-    <label class="chk" style="padding-left:28px">con <select id="amin" style="width:auto;min-height:32px;margin:0 6px"><option value="15">15</option><option value="30">30</option><option value="60">60</option></select> minutos de anticipación</label>
+    <label class="chk" style="padding-left:28px">con <select id="amin" style="width:auto;min-height:32px;margin:0 6px"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option><option value="60">60</option></select> minutos de anticipación</label>
     <label class="chk"><input type="checkbox" id="amail"> También por mail <small class="hint" id="amailh"></small></label>
     <label class="chk"><input type="checkbox" id="aend"> Cuando terminan (respeta el modo sin spoilers)</label>
     <label class="chk"><input type="checkbox" id="adig"> Resumen a las 9 de la mañana con lo que juega hoy de lo que seguís</label>
@@ -1022,10 +1022,10 @@ const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const DEF={pushTeams:[],pushEvents:[],showHoy:true,hideRegs:[],shown:[],country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,mailAlerts:false,alertBefore:true,alertMin:30,alertEnd:true,alertEv:[]};
+const DEF={pushTeams:[],pushEvents:[],showHoy:true,hideRegs:[],shown:[],country:'AR',order:'deporte',favs:[],hideSports:[],hideComps:[],collapsed:[],colDay:'',relOrder:[],pins:[],down:[],sportOrder:[],sideClosed:[],noSpoil:false,mailAlerts:false,alertBefore:true,alertMin:15,alertEnd:true,alertEv:[]};
 const revealed=new Set();let toastT=null;
 let P=JSON.parse(JSON.stringify(DEF)),sport='all',q='';
-try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();P.favs=(P.favs||[]).map(x=>x==='Los Pumas 7s'?'Pumas 7':x);P.alertEv=(P.alertEv||[]).filter(x=>typeof x==='string');
+try{const raw=localStorage.getItem('ag-prefs');if(raw)P=Object.assign(P,JSON.parse(raw))}catch(e){}migrateP();if(!P.aminSet&&P.alertMin===30)P.alertMin=15;P.favs=(P.favs||[]).map(x=>x==='Los Pumas 7s'?'Pumas 7':x);P.alertEv=(P.alertEv||[]).filter(x=>typeof x==='string');
 
 if(!localStorage.getItem('ag-prefs')){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){};P.country=/^Australia\//.test(z)?'AU':/^Europe\/Rome$/.test(z)?'IT':/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(z)?'ES':/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Tijuana|Mazatlan|Matamoros|Bahia_Banderas)$/.test(z)?'MX':/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.*|Kentucky\/.*)|Pacific\/Honolulu)$/.test(z)?'US':'AR'}
 if(!['AR','MX','ES','US','AU'].includes(P.country))P.country='AR';
@@ -1119,7 +1119,7 @@ async function pushSub(){
   if(!sub){const v=await fetch(MIRROR.replace(/sb\/$/,'')+'u/vapid.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);if(!v||!v.publicKey)throw new Error('novapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(v.publicKey)})}
   return sub.toJSON();
 }
-window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);let fk=[];try{fk=favPushKeys().map(x=>x.k)}catch(_){}window.btSavePush({on:true,tz:(()=>{try{return P.tz||Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){return''}})(),dig:P.digest!==false,teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),fav:fk,subs:{[h]:j}})}catch(_){}};
+window.btPushSync=async()=>{if(!window.btSavePush)return;P.pushEvents=(P.pushEvents||[]).filter(x=>Date.parse(x.t)>Date.now()-36*3600e3);try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;const j=sub.toJSON();const h=btoa(j.endpoint).replace(/[^A-Za-z0-9]/g,'').slice(-40);let fk=[];try{fk=favPushKeys().map(x=>x.k)}catch(_){}window.btSavePush({on:true,tz:(()=>{try{return P.tz||Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){return''}})(),dig:P.digest!==false,pre:P.alertBefore===false?0:(+P.alertMin||15),teams:(P.pushTeams||[]).map(x=>x.k).concat(P.pushEvents.map(x=>x.k)),names:(P.pushTeams||[]).map(x=>x.n),fav:fk,subs:{[h]:j}})}catch(_){}};
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pteam]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   const k=b.dataset.pteam,n=b.dataset.pname;P.pushTeams=P.pushTeams||[];const on=P.pushTeams.some(x=>x.k===k);
   if(on){P.pushTeams=P.pushTeams.filter(x=>x.k!==k);save();render();window.btPushSync();toast('Listo, ya no te avisamos de '+n);return}
@@ -1680,7 +1680,7 @@ function notify(title,body){try{if('Notification' in window&&Notification.permis
 function checkAlerts(){
   const now=Date.now();let ch=false;
   EV.forEach(e=>{if(!e.t||e.allday)return;const id=e.id||evTitle(e)+e.t;const st=Date.parse(e.t);
-    if(e.st!=='fin'&&hasAlert(e)&&!NOTI['b'+id]&&st-now<=P.alertMin*60e3&&st-now>-5*60e3){NOTI['b'+id]=1;ch=true;const t=tvFor(e);notify(`En ${Math.max(0,Math.round((st-now)/60e3))} min: ${evTitle(e)}`,`${e.comp}${t&&t.v?' · '+t.v[0]:''}`)}
+    if(e.st!=='fin'&&hasAlert(e)&&!NOTI['b'+id]&&!(PUSHABLE(e)&&((P.pushTeams||[]).length||(P.pushEvents||[]).length))&&st-now<=P.alertMin*60e3&&st-now>-5*60e3){NOTI['b'+id]=1;ch=true;const t=tvFor(e);notify(`En ${Math.max(0,Math.round((st-now)/60e3))} min: ${evTitle(e)}`,`${e.comp}${t&&t.v?' · '+t.v[0]:''}`)}
     if(e.st==='fin'&&P.alertEnd&&(isFav(e)||P.alertEv.includes(evKey(e)))&&!NOTI['f'+id]&&now-st<6*3600e3){NOTI['f'+id]=1;ch=true;notify(`Terminó: ${evTitle(e)}`,P.noSpoil||e.sa==null?e.comp:`${e.a} ${e.sa}-${e.sb} ${e.b}`)}});
   if(ch)try{localStorage.setItem('bt-noti',JSON.stringify(NOTI))}catch(e){}
 }
@@ -1849,7 +1849,7 @@ $('ov').addEventListener('change',e=>{
   if(t.id==='amail'){P.mailAlerts=t.checked;save();window.btSyncMail&&window.btSyncMail(true);toast(t.checked?'Te vamos a mandar los avisos a tu mail':'Avisos por mail desactivados');return}
   if(t.id==='tzsel'){P.tz=t.value||'';save();location.reload();return}
   if(t.id==='abefore'){P.alertBefore=t.checked;save();render();return}
-  if(t.id==='amin'){P.alertMin=+t.value;save();return}
+  if(t.id==='amin'){P.alertMin=+t.value;P.aminSet=1;save();return}
   if(t.id==='aend'){P.alertEnd=t.checked;save();return}
   if(t.id==='adig'){P.digest=t.checked;save();return}
   if(t.dataset.sport){const k=t.dataset.sport;P.hideSports=t.checked?P.hideSports.filter(x=>x!==k):P.hideSports.concat(k)}

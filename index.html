@@ -699,6 +699,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .f1c{margin:6px 0 10px}.f1c b{display:block;font-size:13px;margin-bottom:6px}.f1c ul{list-style:none;margin:0;padding:0;columns:2;column-gap:18px;font-size:13px;line-height:1.6}.f1c li i{display:inline-block;min-width:26px;font-style:normal;color:var(--mut,#5b6270);font-variant-numeric:tabular-nums}.f1c li em{font-style:normal;color:var(--mut,#5b6270)}.f1c li.me{font-weight:800;color:#b37a00}
 .mineb{flex:none;border:0;background:#ffb000;color:#111;font:700 13px/1 inherit;padding:8px 10px;border-radius:9px;cursor:pointer}.mine{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff)}.mine h3{margin:2px 0 6px;font-size:17px}.mlab{font-size:12px;font-weight:700;color:var(--mut,#5b6270);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}
 .fol{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.fol .st{text-align:left;width:100%;padding:9px 12px;border-radius:10px}.fol .st small{color:var(--mut,#5b6270);font-weight:400}
+a.lvg{text-decoration:none;color:var(--mut)}.lvgo{cursor:pointer}.lvgo .lvar{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut,#8a90a0);white-space:nowrap}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1538,7 +1539,7 @@ function render(){
   }
   const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
   if(lv.length){const lg=new Map();lv.forEach(e=>{const k=tkey(e);if(!lg.has(k))lg.set(k,[]);lg.get(k).push(e)});
-    const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(relOf(x[0])-relOf(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];return `<div class="lvg">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}</div>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
+    const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(relOf(x[0])-relOf(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];const go=COMPS.some(c=>tkey(c)===k);return `<${go?'a href="#" data-gocompv="'+esc(k)+'"':'div'} class="lvg${go?' lvgo':''}">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}${go?'<span class="lvar">Tabla y fixture ›</span>':''}</${go?'a':'div'}>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
     html=`<section class="livebox grp"><div class="gh"><button class="lvt" id="lvtog" aria-expanded="${!P.liveHide}" title="${P.liveHide?'Mostrar':'Ocultar'} los partidos en vivo"><span class="car">${P.liveHide?'▸':'▾'}</span><b class="lvh"><i class="ldot"></i>En vivo</b></button><small>${lv.length}</small></div>${P.liveHide?'':'<div class="gb">'+COLHD+body+'</div>'}</section>`+html}
   if(evs.length<5){
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))

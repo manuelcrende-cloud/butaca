@@ -18,6 +18,12 @@ const LOOP_MIN = li > 0 ? +process.argv[li + 1] : 0;
 const html = fs.readFileSync('index.html', 'utf8');
 const leagues = [...new Set([...html.matchAll(/[{,]\s*p:'((?:soccer|rugby|basketball|football|racing|tennis)\/[^']+)'/g)].map(m => m[1]))];
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
+// Avisos con estilo único: título = el partido (con resultado), cuerpo = qué pasó · torneo. Sin emojis.
+const NSHORT = (() => { try { return Object.assign(JSON.parse((html.match(/const NSHORT=(\{[^}]*\});/) || [])[1] || '{}'), { 'River Plate': 'River', 'Boca Juniors': 'Boca', 'Racing Club': 'Racing' }); } catch (_) { return {}; } })();
+const sn = n => NSHORT[n] || n;
+const VS = (a, b) => `${sn(a)} – ${sn(b)}`;
+const SCO = (a, x, y, b) => `${sn(a)} ${x} – ${y} ${sn(b)}`;
+const LGS = n => String(n || '').replace(/ de Fútbol$/, '').replace(/ presented by .*/i, '');
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 // Freno: si ESPN responde 403/429, no insistir durante 10 minutos (evita que nos bloqueen)
 let ESPN_PAUSE = 0, ESPN_HITS = 0; const _fetch = global.fetch;
@@ -346,9 +352,9 @@ function detect(p, j) {
       const A = tnName(cs[0]), B = tnName(cs[1]); const keys = ['ev:' + id].concat(cs.map(x => 'tennis:' + ((x.athlete && x.athlete.id) || '')));
       const tour = String(ev.name || '').replace(/ presented by .*/i, '');
       const sc = n => cs.map(x => ((x.linescores || [])[n] || {}).value).join('-');
-      if (prev.st === 'pre' && st === 'in') push(keys, { title: `🎾 Empezó ${A} vs ${B}`, body: tour, tag: 'ini' + id, url: './' });
-      if (st === 'in' && sets > prev.sets && sets >= 2) { const n = sets - 2; const w = cs.find(x => (x.linescores || [])[n] && (x.linescores[n].winner || +x.linescores[n].value > +((cs.find(y => y !== x).linescores || [])[n] || {}).value)); push(keys, { title: `🎾 Set ${n + 1} para ${w ? tnName(w) : ''}`.trim(), body: `${A} vs ${B} · ${sc(n)}`, tag: 'set' + id + '-' + n, url: './' }); }
-      if (prev.st === 'in' && st === 'post') { const w = cs.find(x => x.winner); const all = Array.from({ length: sets }, (_, n) => sc(n)).join(' '); push(keys, { title: `🏆 ${w ? tnName(w) : 'Final'} ganó`, body: `${A} vs ${B} · ${all}`, tag: 'fin' + id, url: './' }); }
+      if (prev.st === 'pre' && st === 'in') push(keys, { title: `${A} – ${B}`, body: `Empezó · ${tour}`, tag: 'ini' + id, url: './' });
+      if (st === 'in' && sets > prev.sets && sets >= 2) { const n = sets - 2; const w = cs.find(x => (x.linescores || [])[n] && (x.linescores[n].winner || +x.linescores[n].value > +((cs.find(y => y !== x).linescores || [])[n] || {}).value)); push(keys, { title: `${A} – ${B}`, body: `Set ${n + 1} para ${w ? tnName(w) : ''} · ${sc(n)}`, tag: 'set' + id + '-' + n, url: './' }); }
+      if (prev.st === 'in' && st === 'post') { const w = cs.find(x => x.winner); const all = Array.from({ length: sets }, (_, n) => sc(n)).join(' '); push(keys, { title: `${A} – ${B}`, body: `${w ? 'Ganó ' + tnName(w) : 'Final'} · ${all} · ${tour}`, tag: 'fin' + id, url: './' }); }
     }
     return;
   }
@@ -360,9 +366,9 @@ function detect(p, j) {
       const gp = 'GP ' + String(ev.shortName || ev.name || '').replace(/Grand Prix/i, '').trim();
       const keys = ['f1:all', 'ev:' + id].concat(ord.map(x => 'f1:' + ((x.athlete && x.athlete.id) || '')));
       const col = ord.findIndex(x => /Colapinto/i.test(f1Name(x)));
-      if (prev.st === 'pre' && st === 'in') push(keys, { title: ses === 'Carrera' ? `🏎️ ¡Largó la carrera! ${gp}` : `🏎️ Empezó ${ses} · ${gp}`, body: '', tag: 'ini' + id, url: './' });
-      if (st === 'in' && ses === 'Carrera' && lead && prev.lead && lead !== prev.lead && Date.now() - prev.lt > 10 * 60e3) { PREV.get(id).lt = Date.now(); push(keys, { title: `🏎️ Nuevo líder: ${lead}`, body: gp, tag: 'lid' + id, url: './' }); }
-      if (prev.st === 'in' && st === 'post') push(keys, { title: `🏁 ${ses === 'Carrera' ? 'Ganó ' + lead : ses + ': 1° ' + lead} · ${gp}`, body: ord.slice(0, 3).map((x, i) => `${i + 1}° ${f1Name(x)}`).join(' · ') + (col >= 0 ? ` · Colapinto ${col + 1}°` : ''), tag: 'fin' + id, url: './' });
+      if (prev.st === 'pre' && st === 'in') push(keys, { title: `${gp} · ${ses}`, body: ses === 'Carrera' ? 'Largó la carrera' : 'Empezó la sesión', tag: 'ini' + id, url: './' });
+      if (st === 'in' && ses === 'Carrera' && lead && prev.lead && lead !== prev.lead && Date.now() - prev.lt > 10 * 60e3) { PREV.get(id).lt = Date.now(); push(keys, { title: `${gp} · ${ses}`, body: `Nuevo líder: ${lead}` + (col >= 0 ? ` · Colapinto ${col + 1}°` : ''), tag: 'lid' + id, url: './' }); }
+      if (prev.st === 'in' && st === 'post') push(keys, { title: `${gp} · ${ses}`, body: 'Final · ' + ord.slice(0, 3).map((x, i) => `${i + 1}° ${f1Name(x)}`).join(' · ') + (col >= 0 ? ` · Colapinto ${col + 1}°` : ''), tag: 'fin' + id, url: './' });
     }
     return;
   }
@@ -372,41 +378,41 @@ function detect(p, j) {
     if (!prev) continue;
     const H = s.h.team.shortDisplayName || s.h.team.displayName, A = s.a.team.shortDisplayName || s.a.team.displayName;
     const keys = ['ev:' + id, sport + ':' + s.h.team.id, sport + ':' + s.a.team.id];
-    const score = `${H} ${s.sh}-${s.sa} ${A}`;
+    const score = SCO(H, s.sh, s.sa, A), vs = VS(H, A), lgs = LGS(lg);
     const ico = { soccer: '⚽', basketball: '🏀', football: '🏈', rugby: '🏉' }[sport] || '•';
-    if (prev.st === 'pre' && s.st === 'in') push(keys, { title: `${ico} Empezó ${H} - ${A}`, body: lg, tag: 'ini' + id, url: './' });
+    if (prev.st === 'pre' && s.st === 'in') push(keys, { title: vs, body: `Empezó · ${lgs}`, tag: 'ini' + id, url: './' });
     // "Hoy juega": a quienes siguen al equipo (favorito), ~3 h antes, para que activen los avisos del partido
-    { const dt = Date.parse(e.date) - Date.now(); if (s.st === 'pre' && dt > 0 && dt <= 3 * 3600e3) { const hs = Math.max(1, Math.round(dt / 3600e3)); QUEUE.push({ teams: keys.slice(1), fav: true, d: { title: `${ico} Hoy juega ${H} - ${A}`, body: `Arranca en ${dt < 50 * 60e3 ? 'menos de 1 hora' : hs === 1 ? '1 hora' : hs + ' horas'} · ${lg}. Tocá para ver dónde verlo y activar los avisos.`, tag: 'hoy' + id, url: './' } }); } }
+    { const dt = Date.parse(e.date) - Date.now(); if (s.st === 'pre' && dt > 0 && dt <= 3 * 3600e3) { const hs = Math.max(1, Math.round(dt / 3600e3)); QUEUE.push({ teams: keys.slice(1), fav: true, d: { title: vs, body: `Hoy, en ${dt < 50 * 60e3 ? 'menos de 1 hora' : hs === 1 ? '1 hora' : hs + ' horas'} · ${lgs}\nTocá para ver dónde verlo`, tag: 'hoy' + id, url: './' } }); } }
     if (s.st === 'in' || (prev.st === 'in' && s.st === 'post')) {
       const dh = s.sh - prev.sh, da = s.sa - prev.sa;
       if (sport === 'soccer') {
         if (dh > 0 || da > 0) { const det = (s.c.details || []).filter(d => d.scoringPlay); const last = det[det.length - 1]; const who = last && last.athletesInvolved && last.athletesInvolved[0] ? last.athletesInvolved[0].shortName || last.athletesInvolved[0].displayName : ''; const min = last && last.clock ? last.clock.displayValue : '';
-          push(keys, { title: `⚽ Gol de ${dh > 0 ? H : A}`, body: score + (who || min ? ` · ${min} ${who}`.trimEnd() : ''), tag: 'gol' + id + '-' + s.sh + '-' + s.sa, url: './' }); }
-        else if (dh < 0 || da < 0) push(keys, { title: '⚽ Gol anulado', body: score, tag: 'anu' + id + '-' + s.sh + '-' + s.sa, url: './' });
-        if (s.reds > prev.reds) { const r = (s.c.details || []).filter(d => d.redCard).pop(); const who = r && r.athletesInvolved && r.athletesInvolved[0] ? r.athletesInvolved[0].shortName || r.athletesInvolved[0].displayName : ''; const tm = r && r.team && (r.team.id === s.h.team.id ? H : r.team.id === s.a.team.id ? A : ''); push(keys, { title: `🟥 Roja${tm ? ' en ' + tm : ''}`, body: `${(r && r.clock && r.clock.displayValue) || ''} ${who} · ${score}`.trim(), tag: 'roja' + id + '-' + s.reds, url: './' }); }
-        if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: `⏸️ Entretiempo: ${score}`, body: lg, tag: 'et' + id, url: './' });
+          push(keys, { title: score, body: `Gol de ${sn(dh > 0 ? H : A)}` + (who || min ? ` · ${who} ${min}`.trimEnd() : ''), tag: 'gol' + id + '-' + s.sh + '-' + s.sa, url: './' }); }
+        else if (dh < 0 || da < 0) push(keys, { title: score, body: 'Gol anulado', tag: 'anu' + id + '-' + s.sh + '-' + s.sa, url: './' });
+        if (s.reds > prev.reds) { const r = (s.c.details || []).filter(d => d.redCard).pop(); const who = r && r.athletesInvolved && r.athletesInvolved[0] ? r.athletesInvolved[0].shortName || r.athletesInvolved[0].displayName : ''; const tm = r && r.team && (r.team.id === s.h.team.id ? H : r.team.id === s.a.team.id ? A : ''); push(keys, { title: score, body: `Roja${tm ? ' para ' + sn(tm) : ''} · ${who} ${(r && r.clock && r.clock.displayValue) || ''}`.trim(), tag: 'roja' + id + '-' + s.reds, url: './' }); }
+        if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
       } else if (sport === 'basketball') {
-        if (s.per > prev.per && prev.per >= 1 && s.st === 'in') push(keys, { title: `🏀 Fin del ${prev.per <= 4 ? prev.per + '° cuarto' : 'alargue'}: ${score}`, body: lg, tag: 'q' + id + '-' + prev.per, url: './' });
+        if (s.per > prev.per && prev.per >= 1 && s.st === 'in') push(keys, { title: score, body: `Fin del ${prev.per <= 4 ? prev.per + '° cuarto' : 'alargue'} · ${lgs}`, tag: 'q' + id + '-' + prev.per, url: './' });
       } else if (sport === 'football') {
-        for (const [d, t] of [[dh, H], [da, A]]) if (d > 0) push(keys, { title: `🏈 ${d >= 6 ? 'Touchdown' : d === 3 ? 'Field goal' : d === 2 ? 'Safety / conversión' : 'Punto extra'} de ${t}`, body: score, tag: 'td' + id + '-' + s.sh + '-' + s.sa, url: './' });
-        if (s.per === 3 && prev.per === 2) push(keys, { title: `⏸️ Entretiempo: ${score}`, body: lg, tag: 'et' + id, url: './' });
+        for (const [d, t] of [[dh, H], [da, A]]) if (d > 0) push(keys, { title: score, body: `${d >= 6 ? 'Touchdown' : d === 3 ? 'Field goal' : d === 2 ? 'Safety / conversión' : 'Punto extra'} de ${sn(t)}`, tag: 'td' + id + '-' + s.sh + '-' + s.sa, url: './' });
+        if (s.per === 3 && prev.per === 2) push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
       } else if (sport === 'rugby') {
-        for (const [d, t] of [[dh, H], [da, A]]) if (d >= 5) push(keys, { title: `🏉 Try de ${t}`, body: score, tag: 'try' + id + '-' + s.sh + '-' + s.sa, url: './' });
-        if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: `⏸️ Entretiempo: ${score}`, body: lg, tag: 'et' + id, url: './' });
+        for (const [d, t] of [[dh, H], [da, A]]) if (d >= 5) push(keys, { title: score, body: `Try de ${sn(t)}`, tag: 'try' + id + '-' + s.sh + '-' + s.sa, url: './' });
+        if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
       }
     }
-    if (prev.st === 'in' && s.st === 'post') push(keys, { title: `🏁 Final: ${score}`, body: lg, tag: 'fin' + id, url: './' });
+    if (prev.st === 'in' && s.st === 'post') push(keys, { title: score, body: `Final · ${lgs}`, tag: 'fin' + id, url: './' });
   }
 }
 // Básquet de fuentes propias (EuroLeague, API-Sports): inicio, cuartos y final
 function detectBasket(idPrefix, games, lg, keyOf) {
   for (const g of games) {
     const id = idPrefix + g.id; const st = g.st; const prev = PREV.get(id); PREV.set(id, { st }); if (!prev || prev.st === st) continue;
-    const keys = ['ev:' + id].concat(keyOf(g)); const score = `${g.h.ed || g.h.ab || g.h.n} ${g.h.s}-${g.a.s} ${g.a.ed || g.a.ab || g.a.n}`;
+    const keys = ['ev:' + id].concat(keyOf(g)); const score = SCO(g.h.ed || g.h.ab || g.h.n, g.h.s, g.a.s, g.a.ed || g.a.ab || g.a.n);
     const Q = { Q1: 1, Q2: 2, Q3: 3, Q4: 4, OT: 5 };
-    if ((prev.st === 'NS' || prev.st === 'pre') && (Q[st] || st === 'in')) QUEUE.push({ teams: keys, d: { title: `🏀 Empezó ${(g.h.ed || g.h.ab || g.h.n)} - ${(g.a.ed || g.a.ab || g.a.n)}`, body: lg, tag: 'ini' + id, url: './' } });
-    else if (Q[prev.st] && (Q[st] > Q[prev.st] || st === 'HT' || st === 'BT')) QUEUE.push({ teams: keys, d: { title: `🏀 Fin del ${Q[prev.st] <= 4 ? Q[prev.st] + '° cuarto' : 'alargue'}: ${score}`, body: lg, tag: 'q' + id + '-' + prev.st, url: './' } });
-    if (/^(FT|AOT|post)$/.test(st) && !/^(FT|AOT|post)$/.test(prev.st)) QUEUE.push({ teams: keys, d: { title: `🏁 Final: ${score}`, body: lg, tag: 'fin' + id, url: './' } });
+    if ((prev.st === 'NS' || prev.st === 'pre') && (Q[st] || st === 'in')) QUEUE.push({ teams: keys, d: { title: VS(g.h.ed || g.h.ab || g.h.n, g.a.ed || g.a.ab || g.a.n), body: `Empezó · ${lg}`, tag: 'ini' + id, url: './' } });
+    else if (Q[prev.st] && (Q[st] > Q[prev.st] || st === 'HT' || st === 'BT')) QUEUE.push({ teams: keys, d: { title: score, body: `Fin del ${Q[prev.st] <= 4 ? Q[prev.st] + '° cuarto' : 'alargue'} · ${lg}`, tag: 'q' + id + '-' + prev.st, url: './' } });
+    if (/^(FT|AOT|post)$/.test(st) && !/^(FT|AOT|post)$/.test(prev.st)) QUEUE.push({ teams: keys, d: { title: score, body: `Final · ${lg}`, tag: 'fin' + id, url: './' } });
   }
 }
 async function flushPush() {
@@ -442,11 +448,11 @@ async function digest() {
       const loc = t => new Intl.DateTimeFormat('en-CA', { timeZone: u.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
       const hm = t => new Intl.DateTimeFormat('es-AR', { timeZone: u.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t));
       const items = [];
-      for (const e of IX.ev || []) { if (e.st !== 'pre' || loc(e.t) !== day) continue; if (!(keys.has(tid[e.hs]) || keys.has(tid[e.as]))) continue; items.push({ t: e.t, txt: `${e.h} vs ${e.a} ${hm(e.t)}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
+      for (const e of IX.ev || []) { if (e.st !== 'pre' || loc(e.t) !== day) continue; if (!(keys.has(tid[e.hs]) || keys.has(tid[e.as]))) continue; items.push({ t: e.t, txt: `${hm(e.t)}  ${VS(e.h, e.a)}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
       if (keys.has('f1:all')) { try { for (const f of fs.readdirSync(path.join(OUT, 'sb', 'racing_f1'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', 'racing_f1', f), 'utf8')); for (const ev of j.events || []) for (const c of ev.competitions || []) { const ab = c.type && c.type.abbreviation; const nm = { Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SR: 'Sprint' }[ab]; if (!nm || loc(c.date) !== day || (c.status && c.status.type && c.status.type.state) !== 'pre') continue; if (!items.some(x => x.id === c.id)) items.push({ id: c.id, t: c.date, txt: `F1 ${nm} ${hm(c.date)}` }); } } } catch (_) {} }
       if (!items.length) { S.set(tag, Date.now()); continue; }
       items.sort((a, b) => a.t.localeCompare(b.t));
-      const d = { title: items.length === 1 ? '📅 Hoy: ' + items[0].txt : `📅 Hoy tenés ${items.length} partidos de lo que seguís`, body: items.length === 1 ? 'Tocá para ver dónde verlo y activar los avisos.' : items.slice(0, 4).map(x => x.txt).join(' · ') + (items.length > 4 ? ` · y ${items.length - 4} más` : ''), tag, url: './' };
+      const d = { title: items.length === 1 ? items[0].txt : `Hoy: ${items.length} partidos de lo que seguís`, body: items.length === 1 ? 'Hoy · Tocá para ver dónde verlo' : items.slice(0, 4).map(x => x.txt).join('\n') + (items.length > 4 ? ` · y ${items.length - 4} más` : ''), tag, url: './' };
       for (const [h, sub] of Object.entries(u.subs)) { try { await P.webpush.sendNotification(sub, JSON.stringify(d), { TTL: 3 * 3600 }); } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } } }
       S.set(tag, Date.now()); n++;
     }
@@ -460,7 +466,7 @@ async function preStart() {
   const P = await pushInit(); if (!P || !SUBS.list) return;
   let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(OUT, 'seo', 'index.json'), 'utf8')); } catch (_) { return; }
   const now = Date.now(), tid = IX.tid || {}, up = [];
-  for (const e of IX.ev || []) { const dt = Date.parse(e.t) - now; if (e.st === 'pre' && dt > 0 && dt <= 61 * 60e3) up.push({ id: e.id, t: e.t, dt, keys: [tid[e.hs], tid[e.as]].filter(Boolean), title: `${e.h} vs ${e.a}`, body: `${e.c}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
+  for (const e of IX.ev || []) { const dt = Date.parse(e.t) - now; if (e.st === 'pre' && dt > 0 && dt <= 61 * 60e3) up.push({ id: e.id, t: e.t, dt, keys: [tid[e.hs], tid[e.as]].filter(Boolean), title: VS(e.h, e.a), body: `${LGS(e.c)}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
   try { for (const f of fs.readdirSync(path.join(OUT, 'sb', 'racing_f1'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', 'racing_f1', f), 'utf8')); for (const ev of j.events || []) for (const c of ev.competitions || []) { const nm = { Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SR: 'Sprint' }[c.type && c.type.abbreviation]; const dt = Date.parse(c.date) - now; if (!nm || dt <= 0 || dt > 61 * 60e3 || up.some(x => x.id === 'f1' + c.id)) continue; up.push({ id: 'f1' + c.id, t: c.date, dt, keys: ['f1:all'], title: `F1 · ${String(ev.name || '').replace(/^.*?(Gran Premio|Grand Prix)/i, 'GP')} · ${nm}`, body: 'Fórmula 1' }); } } } catch (_) {}
   if (!up.length) return;
   const S = sentLoad(); let n = 0;
@@ -469,7 +475,7 @@ async function preStart() {
     for (const e of up) {
       if (e.dt > u.pre * 60e3 || !e.keys.some(k => keys.has(k))) continue;
       const tag = 'pre' + e.id + hkey(u.ref.id).replace('.json', ''); if (S.has(tag)) continue; S.set(tag, now);
-      const m = Math.max(1, Math.round(e.dt / 60e3)); const d = { title: `⏰ En ${m} min: ${e.title}`, body: e.body, tag, url: './' };
+      const m = Math.max(1, Math.round(e.dt / 60e3)); const d = { title: e.title, body: `Empieza en ${m} min · ${e.body}`, tag, url: './' };
       for (const [h, sub] of Object.entries(u.subs)) { try { await P.webpush.sendNotification(sub, JSON.stringify(d), { TTL: 1800 }); } catch (er) { if (er.statusCode === 404 || er.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } } }
       n++;
     }
@@ -556,10 +562,10 @@ async function wrPoll() {
       const keys = ['ev:' + id, 'wr:' + m.teams[0].id, 'wr:' + m.teams[1].id];
       const prev = PREVW.get(id); PREVW.set(id, { st, sc: sc.join('-') });
       if (!WRSEEDED || !prev) continue;
-      const score = `${A} ${sc[0]} - ${sc[1]} ${B}`;
-      if (prev.st === 'U' && st !== 'U' && st !== 'C') QUEUE.push({ teams: keys, d: { title: `🏉 Empezó ${A} - ${B}`, body: lg, tag: 'ini' + id, url: './' } });
-      if (st === 'LHT' && prev.st !== 'LHT') QUEUE.push({ teams: keys, d: { title: `🏉 Entretiempo: ${score}`, body: lg, tag: 'ht' + id, url: './' } });
-      if (st === 'C' && prev.st !== 'C') QUEUE.push({ teams: keys, d: { title: `🏁 Final: ${score}`, body: lg, tag: 'fin' + id, url: './' } });
+      const score = SCO(A, sc[0], sc[1], B);
+      if (prev.st === 'U' && st !== 'U' && st !== 'C') QUEUE.push({ teams: keys, d: { title: VS(A, B), body: `Empezó · ${lg}`, tag: 'ini' + id, url: './' } });
+      if (st === 'LHT' && prev.st !== 'LHT') QUEUE.push({ teams: keys, d: { title: score, body: `Entretiempo · ${lg}`, tag: 'ht' + id, url: './' } });
+      if (st === 'C' && prev.st !== 'C') QUEUE.push({ teams: keys, d: { title: score, body: `Final · ${lg}`, tag: 'fin' + id, url: './' } });
     }
     WRSEEDED = true;
   } catch (e) { console.error('world rugby', e.message); }

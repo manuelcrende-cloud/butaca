@@ -39,7 +39,7 @@ body{{width:1080px;height:1920px;background:#0f1115;color:#fff;font-family:Monts
 .s1{{justify-content:center}} .s4{{justify-content:center;align-items:center;text-align:center}}
 h1{{font-weight:800;font-size:150px;line-height:1.0;letter-spacing:-3px}} .y{{color:#ffb000}}
 .sub{{margin-top:36px;font-size:44px;color:#9aa0aa;font-weight:600;line-height:1.3}}
-h2{{font-weight:800;font-size:120px;letter-spacing:-2px;line-height:1}} .dt{{margin-top:18px;font-size:40px;color:#9aa0aa;font-weight:600}}
+h2{{font-weight:800;font-size:120px;letter-spacing:-2px;line-height:1;text-transform:uppercase}} .dt{{margin-top:18px;font-size:40px;color:#9aa0aa;font-weight:600}}
 .rows{{margin-top:44px}}
 .row{{display:flex;align-items:center;gap:40px;padding:32px 0;border-top:2px solid #262a33}}
 .row:last-child{{border-bottom:2px solid #262a33}}

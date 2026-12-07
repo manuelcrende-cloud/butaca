@@ -1,0 +1,7 @@
+name: probe-tmp
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: for s in boise-state-broncos utah-utes equipo-que-no-existe river-plate; do curl -s -o /dev/null -w "%{http_code} $s\n" "https://butacadeportes.com/donde-ver/$s?x=$RANDOM"; done; curl -s "https://butacadeportes.com/donde-ver/utah-utes" | grep -o "<h1>[^<]*</h1>"

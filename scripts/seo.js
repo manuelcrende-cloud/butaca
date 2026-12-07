@@ -42,7 +42,11 @@ function build(out, html) {
     walk(j); } } catch (_) {}
   ev.forEach(e => delete e._ids);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid }));
+  // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
+  let kn = { t: {}, c: {}, a: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
+  for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
+  for (const k in ath) kn.a[k] = ath[k].n;
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn }));
   return ev.length;
 }
 

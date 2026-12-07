@@ -25,6 +25,12 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
   }
   const isTeam = teams.has(s), isComp = comps.has(s);
   if (!isTeam && !isComp && D.ath && D.ath[s]) return athPage(s, D.ath[s], D, ev, teams, now);
+  const kn = D.kn || {};
+  if (!isTeam && !isComp && (kn.t && kn.t[s] || kn.c && kn.c[s] || kn.a && kn.a[s])) {
+    const nm = kn.t && kn.t[s] ? kn.t[s][0] : kn.c && kn.c[s] ? kn.c[s] : kn.a[s], cs = kn.t && kn.t[s] ? kn.t[s][1] : null;
+    const body = `<h1>¿Cuándo juega ${esc(nm)} y dónde verlo?</h1><p class="sub">${esc(nm)} no tiene partidos en los próximos días. Apenas se confirme el próximo, lo vas a ver acá con el horario en hora argentina y el canal.</p>${cs && comps.has(cs) ? `<h2>Seguí el torneo</h2><div class="chips"><a href="/donde-ver/${cs}">${esc(comps.get(cs))}</a></div>` : ''}<a class="cta" href="/">Ver la agenda completa en Butaca</a>`;
+    return html(page({ title: `¿Cuándo juega ${nm} y dónde verlo? | Butaca`, desc: `Próximo partido de ${nm}: horario en hora argentina y dónde verlo. Agenda deportiva en Butaca.`, canonical: `${SITE}/donde-ver/${s}`, body }));
+  }
   if (!isTeam && !isComp) return new Response(page({ title: 'No encontramos ese equipo | Butaca', desc: '', canonical: `${SITE}/donde-ver/`, body: '<h1>No encontramos ese equipo o torneo</h1><p class="sub">Puede que no tenga partidos en los próximos días.</p><a class="cta" href="/donde-ver/">Ver todos los equipos</a>' }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
   const name = isTeam ? teams.get(s) : comps.get(s);
   const mine = ev.filter(e => isTeam ? (e.hs === s || e.as === s) : e.cs === s);

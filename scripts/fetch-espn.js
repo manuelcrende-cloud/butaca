@@ -135,7 +135,9 @@ async function fihPL(now) {
     for (const [g, sid] of Object.entries(FIH_SERIES)) {
       const mj = await J(`https://www.fih.hockey/default.aspx?methodtype=3&client=8696669363&sport=5&league=0&timezone=0530&language=en&tournament=${sid}`);
       for (const m of (mj && mj.matches) || []) {
-        const p = m.participants || []; const home = p.find(x => x.is_home === '1') || p[0], away = p.find(x => x !== home) || p[1];
+        const p = m.participants || []; let home = p.find(x => x.is_home === '1') || p[0], away = p.find(x => x !== home) || p[1];
+        const vc = ((m.venue_name || '').match(/\((\w{3})\)\s*$/) || [])[1]; // el local real es el país de la sede
+        if (vc && away && away.short_name === vc) [home, away] = [away, home];
         if (!home || !away || !m.start_date) continue;
         out.m.push({ id: m.game_id, g, t: new Date(m.start_date).toISOString(), a: home.name, b: away.name, sa: home.value || '', sb: away.value || '', st: m.event_state, res: m.result_sub_code || m.event_sub_status || '', ven: m.venue_name || '' });
       }

@@ -5,16 +5,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s "https://www.fih.hockey/events/fih-pro-league/standings-points-table" -o s.html; echo "HTML $(wc -c < s.html)"
-          grep -o 'methodtype=[0-9]*[^"'"'"' ]\{0,200\}' s.html | sort -u | head
-          grep -o -i 'women[^<]\{0,80\}' s.html | sort -u | head -20
-          grep -o 'data-[a-z-]*="[^"]\{0,60\}"' s.html | sort -u | grep -i "gender\|league\|series\|tour\|comp" | head -20
-          grep -o 'https\?://[^"'"'"' ]*\(json\|aspx\)[^"'"'"' ]*' s.html | sort -u | head -20
+          curl -s "https://www.fih.hockey/events/fih-pro-league/standings-points-table" -o s.html
           python3 - <<'PY'
-          import re
+          import re, json, urllib.parse
           h=open('s.html').read()
-          i=h.find('Argentina'); print('CTX', re.sub(r'\s+',' ',h[i-3000:i+400])[:3500])
-          print('COUNT_ARG', h.count('Argentina'))
+          for m in re.finditer(r'window\["([^"]+)"\]="([^"]+)"', h):
+            k=m.group(1); s=urllib.parse.unquote(m.group(2))
+            if 'oints' in s or 'standing' in s.lower():
+              try: j=json.loads(s)
+              except Exception as e: print('NOJSON',k,len(s)); continue
+              print('BLOB',k,len(s),list(j.keys())[:20])
+              def find(o,path=''):
+                if isinstance(o,dict):
+                  for kk,vv in o.items():
+                    if isinstance(vv,list) and vv and isinstance(vv[0],dict) and any('point' in x.lower() or 'team' in x.lower() for x in vv[0].keys()):
+                      print(' LIST',path+'/'+kk,len(vv),json.dumps(vv[0])[:900])
+                    find(vv,path+'/'+kk)
+                elif isinstance(o,list):
+                  for i,x in enumerate(o[:3]): find(x,path+'[%d]'%i)
+              find(j)
+          for m in re.finditer(r'(methodtype=\d+[^"\'\s<]{0,200})', h): pass
+          print('API', sorted(set(re.findall(r'[a-zA-Z]+\.aspx\?[^"\'\s<\\]{0,200}', urllib.parse.unquote(h))))[:20])
+          print('FEEDS', sorted(set(re.findall(r'https?://[^"\'\s<\\]*standing[^"\'\s<\\]*', urllib.parse.unquote(h))))[:20])
           PY
-          for f in $(grep -o '/static-assets/build/js/[^"]*\.js[^"]*' s.html | sort -u | head -8); do curl -s "https://www.fih.hockey$f" | grep -o 'methodtype=[^"&]*&[^"]\{0,160\}' | sort -u | head -5; done
-          curl -s "https://www.fih.hockey/static-assets/build/js/clientConfig.json?v=6.93" | head -c 1500; echo

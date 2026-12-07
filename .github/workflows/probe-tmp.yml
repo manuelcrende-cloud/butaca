@@ -6,18 +6,11 @@ jobs:
     steps:
       - run: |
           cat > p.js <<'JS'
-          const B='https://site.api.espn.com/apis/site/v2/sports/', S='https://site.api.espn.com/apis/v2/sports/';
-          const cups=['arg.copa','fifa.intercontinental_cup','conmebol.recopa','concacaf.champions','uefa.nations','eng.fa','eng.league_cup','esp.copa_del_rey','esp.super_cup','ita.coppa_italia','ger.dfb_pokal','fra.coupe_de_france','bra.copa_do_brazil','fifa.cwc','conmebol.sudamericana','fifa.worldq.conmebol'];
-          (async()=>{
-            for(const c of cups){ for(const y of ['2026','2025']){ try{const r=await fetch(`${B}soccer/${c}/scoreboard?dates=${y}&limit=500&lang=es&region=ar`);const j=await r.json();const cal=((j.leagues||[])[0]||{}).calendar||[];console.log(c,y,r.status,'ev',(j.events||[]).length,'cal',JSON.stringify(cal.map(x=>x.entries?x.entries.map(e=>e.label):x)).slice(0,400));}catch(e){console.log(c,y,'ERR',e.message)} }
-              try{const r=await fetch(`${S}soccer/${c}/standings?lang=es&region=ar`);const j=await r.json();console.log('  standings',r.status,(j.children||[]).map(x=>x.name+':'+((x.standings||{}).entries||[]).length).join(','))}catch(e){console.log('  st ERR')} }
-            for(const u of [S+'football/college-football/standings',S+'football/college-football/standings?group=80',B+'football/college-football/rankings',B+'football/college-football/scoreboard?seasontype=3&groups=80',B+'football/college-football/scoreboard?dates=20261201-20270125&groups=80&limit=300']){
-              try{const r=await fetch(u);const t=await r.text();console.log('\n##',u,r.status,t.length);const j=JSON.parse(t);
-                if(j.children)console.log(' children',j.children.map(x=>x.name+':'+((x.standings||{}).entries||[]).length+(x.children?'/sub'+x.children.length:'')).join(' | ').slice(0,1500));
-                if(j.rankings)console.log(' rankings',j.rankings.map(r=>r.name+':'+(r.ranks||[]).length).join(','),JSON.stringify((j.rankings[0].ranks||[]).slice(0,2)).slice(0,600));
-                if(j.events){console.log(' ev',j.events.length,JSON.stringify(((j.leagues||[])[0]||{}).calendar||[]).slice(0,800));for(const e of j.events.slice(0,40))console.log('  ',e.date.slice(0,10),e.name,'|',((e.competitions[0].notes||[])[0]||{}).headline,'|',(e.season||{}).slug)}
-                if(j.children&&j.children[0]){const en=(j.children[0].standings||{}).entries||[];if(en[0])console.log(' stats',en[0].stats.map(s=>s.name+'='+s.displayValue).join(' ').slice(0,700))}
-              }catch(e){console.log('ERR',e.message)}}
+          (async()=>{const j=await (await fetch('https://site.api.espn.com/apis/v2/sports/football/college-football/standings')).json();
+          const e=j.children[3].standings.entries[0];console.log(e.team.displayName,e.team.shortDisplayName,e.team.abbreviation);for(const s of e.stats)console.log(JSON.stringify({n:s.name,t:s.type,a:s.abbreviation,d:s.displayValue}));
+          const sb=j.children.find(c=>c.children);console.log('SUB',sb.name,sb.children.map(c=>c.name+':'+c.standings.entries.length));console.log(Object.keys(j.children[3]),JSON.stringify(j.children[3].standings).slice(0,0));
+          const r=await (await fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings')).json();const k=r.rankings[0].ranks[0];console.log(JSON.stringify(Object.keys(k)),k.recordSummary,JSON.stringify(k.team).slice(0,0));const sd=r.rankings[1];console.log(sd.name,JSON.stringify(sd.ranks.slice(0,3).map(x=>[x.current,x.team.location,x.recordSummary])));
+          const s3=await (await fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&groups=80')).json();const e3=s3.events.find(e=>/Quarterfinal/.test(JSON.stringify(e.competitions[0].notes)));console.log(JSON.stringify(e3.competitions[0].competitors.map(c=>[c.homeAway,c.team.displayName,c.curatedRank,c.score])));
           })();
           JS
           node p.js

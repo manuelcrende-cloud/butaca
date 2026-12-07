@@ -1715,7 +1715,7 @@ function renderMical(){
   let h=`<div class="ct"><h2><button class="backb" data-back aria-label="Volver">‹</button>Mis equipos</h2><p>Lo próximo, el último resultado y la tabla de lo que seguís.</p></div>`;
   if(!P.favs.length){$('list').innerHTML=h+'<div class="empty">Todavía no seguís nada. Tocá ☆ en un partido, buscá arriba o entrá a Personalizar.</div>';return}
   const ORD={live:0,prog:1,fin:2};
-  const cards=P.favs.map(n=>{const g=favEvs(n).sort(byTime);if(!g.some(e=>e.st==='fin')||!g.some(e=>e.st!=='fin')){const k=teamComp(n);if(k)try{loadSeason(k)}catch(_){}}const nx=g.filter(e=>e.st!=='fin').sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b))[0];const ls=g.filter(e=>e.st==='fin').pop();
+  const cards=P.favs.map(n=>{const g=favEvs(n).sort(byTime);if(!g.some(e=>e.st==='fin')||!g.some(e=>e.st!=='fin')){const k=teamComp(n);if(k)try{loadSeason(k)}catch(_){}}const nx=g.filter(e=>e.st!=='fin'&&!(e.st==='prog'&&!e.allday&&Date.parse(e.t)<Date.now()-6*3600e3)).sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b))[0];const ls=g.filter(e=>e.st==='fin'&&!e.nores).pop();
     const ref=nx||ls;const k=ref&&tkey(ref);const cl=k&&COMPS.some(c=>tkey(c)===k)?`<a class="cmpl" href="#" data-gocompv="${esc(k)}">🏆 ${esc(ref.comp)}: posiciones y fixture ›</a>`:'';
     return {n,nx,ls,html:`<section class="mine"><h3>${esc(n)}</h3>${nx?`<div class="mlab">${nx.st==='live'?'En vivo':'Próximo'}</div>`+row(nx,true,true):''}${ls?'<div class="mlab">Último resultado</div>'+row(ls,true,true):''}${!nx&&!ls?'<div class="nm">Sin partidos cargados en estos días.</div>':''}${cl}</section>`}});
   const key=c=>c.nx?(c.nx.st==='live'?0:Date.parse(c.nx.t)):9e15;
@@ -2014,6 +2014,11 @@ function merge(){
   const keep=STATIC.filter(x=>{if(LIVE.rugbyOK&&x.s==='rugby'&&RC.has(x.comp))return false;const L=LIVE.leagues.find(l=>l.comp===x.comp&&l.s===x.s);return !(L&&covered.has(L.p+'|'+etDate(x.t)))});
   const add=[];const seen=new Set();
   LIVE.cache.forEach(list=>list.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);add.push(e)}}));
+  // F1: la sesión en vivo (ESPN) reemplaza a la del calendario fijo; las del calendario ya pasadas (prácticas) quedan como terminadas
+  const f1T=add.filter(e=>e.s==='f1').map(e=>Date.parse(e.t));
+  for(let i=keep.length-1;i>=0;i--){const x=keep[i];if(x.s!=='f1')continue;const t=Date.parse(x.t);
+    if(f1T.some(u=>Math.abs(u-t)<2*3600e3)){keep.splice(i,1);continue}
+    if(x.st==='prog'&&t<Date.now()-3*3600e3)keep[i]=Object.assign({},x,{st:'fin',nores:1})}
   EV.length=0;EV.push(...keep,...add);
   add.forEach(e=>{if(!COMPS.some(c=>c.s===e.s&&c.comp===e.comp))COMPS.push({s:e.s,comp:e.comp})});
   LIVE.updated=new Date();canonAll();

@@ -69,6 +69,7 @@ async def run():
             if 'Cargando' in t: await pg.wait_for_timeout(3000); t = await main_text(pg)
             if 'Cargando' in t: bad(f'Día {d}: quedó cargando')
             elif not k: warn(f'Día {d}: sin eventos')
+            if 'resultado sin cargar' in t: bad(f'Día {d}: hay eventos con "resultado sin cargar" (quedaron colgados sin resultado)')
             # Partidos sin canal (columna "Dónde verlo" en "—"), por torneo
             sin = await pg.evaluate("(()=>{const m={};document.querySelectorAll('details.ev').forEach(d=>{const t=(d.querySelector('.tvq')||{}).innerText||'';if(t.trim()==='—'||!t.trim()){const g=d.closest('.grp');const n=((g&&g.querySelector('.gh b, .gh a span'))||{}).innerText||'?';m[n]=(m[n]||0)+1}});return m})()")
             if sin: warn(f'Día {d}: partidos sin canal — ' + ', '.join(f'{n} ({c})' for n, c in sin.items()))

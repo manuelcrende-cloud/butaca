@@ -1,0 +1,10 @@
+name: probe-tmp
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          d=$(TZ=America/Argentina/Buenos_Aires date +%Y%m%d)
+          for u in "d/$d.json" "status.json" "u/euroleague.json"; do curl -s "https://datos.butacadeportes.com/$u?x=$RANDOM" > f.json; echo "$u size=$(wc -c <f.json) espncdn=$(grep -o 'espncdn' f.json | wc -l) mine=$(grep -o 'datos.butacadeportes.com/lg/' f.json | wc -l) links=$(grep -o '"links"' f.json | wc -l) espnweb=$(grep -o 'www.espn' f.json | wc -l)"; done
+          l=$(curl -s "https://datos.butacadeportes.com/d/$d.json?x=1" | grep -o 'https://datos.butacadeportes.com/lg/[^"]*' | head -1); echo "$l"; curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" "$l"

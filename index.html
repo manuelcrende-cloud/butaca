@@ -2179,6 +2179,22 @@ async function loadSTV(){
       {id:'prom',label:'Promedios',tables:[{title:'Promedios 2026 · temporadas 2024, 2025 y 2026',cols:[CL,CT,{h:'Prom',pt:1},{h:'PJ'},{h:'Pts'},{h:'2026',sm:1},{h:'2025',sm:1},{h:'2024',sm:1}],rows:PROM26.map((r,i)=>[i+1,r[0],r[1],r[2],r[3],r[4],r[5],r[6]]),zones:PROM26.map((r,i)=>i===PROM26.length-1?'z4':''),legend:[['z4','Descenso por promedio']],foot:'Fuente: La Nación.',ptFirst:1}]}
     ];
   }).catch(()=>{}));
+  // Primera Nacional: zonas + final por el 1er ascenso + Reducido (2do ascenso)
+  jobs.push(Promise.all([getJSON('https://site.api.espn.com/apis/v2/sports/soccer/arg.2/standings?lang=es&region=ar').catch(()=>({})),getJSON(`${LIVE.base}soccer/arg.2/scoreboard?dates=${seasonRange()}&limit=900&lang=es&region=ar`).catch(()=>({}))]).then(([j,sb])=>{
+    const ch=(j.children||[]).filter(c=>c.standings&&(c.standings.entries||[]).length);
+    const conf=[[1,1,'z1','Final por el 1er ascenso'],[2,8,'z2','Reducido (2do ascenso)']];
+    const zonas=ch.map(c=>soccerTable(c.standings.entries,String(c.name||'').replace('Grupo','Zona'),conf));
+    const evs=(sb.events||[]).slice().sort((x,y)=>x.date.localeCompare(y.date));const slug=e=>(e.season&&e.season.slug)||'';
+    const RN=[['first-round','Primera ronda'],['quarterfinals','Cuartos de final'],['semifinals','Semifinales'],['final','Final']];
+    const red=RN.map(([k,l])=>[l,evs.filter(e=>/reducido/.test(slug(e))&&new RegExp('---'+k+'$').test(slug(e)))]).filter(r=>r[1].length).map(([l,list])=>[l,tiesFrom(list)]);
+    red.forEach((r,i)=>{const nx=red[i+1];if(!nx)return;const pas=new Set();nx[1].forEach(t=>{pas.add(t.a);pas.add(t.b)});r[1].forEach(t=>{if(!t.w){if(pas.has(t.a)&&!pas.has(t.b))t.w='a';else if(pas.has(t.b)&&!pas.has(t.a))t.w='b'}})});
+    const fin=evs.filter(e=>slug(e)==='championship-final');
+    const v=[];
+    if(red.length)v.push({id:'reducido',label:'Reducido',bracketData:red});
+    if(fin.length)v.push({id:'final1',label:'Final 1er ascenso',bracketData:[['Final',tiesFrom(fin)]]});
+    if(zonas.length)v.push({id:'zonas',label:'Zonas',tables:zonas});
+    if(v.length){STV['futbol|Primera Nacional']=v;if(!COMPS.some(c=>tkey(c)==='futbol|Primera Nacional'))COMPS.push({s:'futbol',comp:'Primera Nacional'})}
+  }));
   // NBA: conferencias
   jobs.push(getJSON('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?lang=es&region=ar').then(j=>{
     const ch=j.children||[];if(!ch.length)return;const conf=[[1,6,'z1','Playoffs'],[7,10,'z2','Play-in']];

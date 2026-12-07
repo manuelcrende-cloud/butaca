@@ -14,12 +14,24 @@ jobs:
               b=await p.chromium.launch(); pg=await b.new_page()
               urls=[]
               pg.on('response', lambda r: urls.append((r.status, r.request.resource_type, r.url)))
-              await pg.goto('https://www.fih.hockey/events/fih-pro-league/schedule-fixtures-results', wait_until='networkidle', timeout=60000)
+              await pg.goto('https://www.fih.hockey/events/fih-pro-league/standings-points-table', wait_until='networkidle', timeout=60000)
               await pg.wait_for_timeout(5000)
               for s,t,u in urls:
                 if t in ('xhr','fetch') or 'json' in u: print('NET',s,t,u[:250])
-              txt=await pg.inner_text('body'); i=txt.find('Argentina'); print('TXT', txt[max(0,i-600):i+1500].replace('\n',' | '))
               await b.close()
           asyncio.run(m())
           PY
           python p.py
+          for g in 1 2 4; do curl -s "https://www.fih.hockey/default.aspx?methodtype=3&client=8696669363&sport=5&league=0&timezone=0530&language=en&gamestate=$g" -o g$g.json; echo "G$g $(wc -c < g$g.json)"; done
+          python3 - <<'PY2'
+          import json
+          j=json.load(open('g4.json'))
+          print('KEYS', list(j.keys()) if isinstance(j,dict) else type(j))
+          def walk(o,d=0):
+            if isinstance(o,dict):
+              for k,v in o.items():
+                if isinstance(v,list) and v and isinstance(v[0],dict): print('LIST',k,len(v)); print('ITEM',json.dumps(v[0])[:1500]); return True
+                if walk(v,d+1): return True
+            return False
+          walk(j)
+          PY2

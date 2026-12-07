@@ -11,7 +11,7 @@ function parseHtml(html) {
 function build(out, html) {
   const { comps, WATCH } = parseHtml(html);
   const now = Date.now(), from = now - 2 * 864e5, to = now + 12 * 864e5;
-  const ev = [], seen = new Set();
+  const ev = [], seen = new Set(), old = [];
   let dirs = []; try { dirs = fs.readdirSync(path.join(out, 'sb')); } catch (_) { return; }
   for (const dir of dirs) {
     const p = dir.replace('_', '/'); const L = comps[p]; if (!L || !/^(soccer|rugby|basketball|football)\//.test(p)) continue;
@@ -19,7 +19,9 @@ function build(out, html) {
     for (const f of fs.readdirSync(path.join(out, 'sb', dir))) {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'sb', dir, f), 'utf8')); } catch (_) { continue; }
       for (const e of j.events || []) {
-        const t = Date.parse(e.date); if (!(t >= from && t <= to) || seen.has(e.id)) continue;
+        const t = Date.parse(e.date);
+        if (!(t >= from && t <= to)) { const cc = ((e.competitions || [])[0] || {}).competitors || []; cc.forEach(x => { const n = x.team && (x.team.displayName || x.team.name); if (n && !/^(TBD|Por definir)/i.test(n)) old.push([n, L.comp]); }); continue; }
+        if (seen.has(e.id)) continue;
         const c = (e.competitions || [])[0]; if (!c) continue;
         const h = (c.competitors || []).find(x => x.homeAway === 'home'), a = (c.competitors || []).find(x => x.homeAway === 'away');
         if (!h || !a || !h.team || !a.team) continue;
@@ -44,6 +46,7 @@ function build(out, html) {
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
   let kn = { t: {}, c: {}, a: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
+  for (const [n, c] of old) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
   for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
   for (const k in ath) kn.a[k] = ath[k].n;
   fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn }));

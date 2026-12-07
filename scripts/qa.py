@@ -69,6 +69,9 @@ async def run():
             if 'Cargando' in t: await pg.wait_for_timeout(3000); t = await main_text(pg)
             if 'Cargando' in t: bad(f'Día {d}: quedó cargando')
             elif not k: warn(f'Día {d}: sin eventos')
+            # Partidos sin canal (columna "Dónde verlo" en "—"), por torneo
+            sin = await pg.evaluate("(()=>{const m={};document.querySelectorAll('details.ev').forEach(d=>{const t=(d.querySelector('.tvq')||{}).innerText||'';if(t.trim()==='—'||!t.trim()){const g=d.closest('.grp');const n=((g&&g.querySelector('.gh b, .gh a span'))||{}).innerText||'?';m[n]=(m[n]||0)+1}});return m})()")
+            if sin: warn(f'Día {d}: partidos sin canal — ' + ', '.join(f'{n} ({c})' for n, c in sin.items()))
         ok(f'Días revisados: {len(days)}')
         today = await pg.evaluate("(document.querySelector('#days [data-day][aria-pressed]')||{}).dataset?.day")
         hoy = await pg.query_selector('#showhoy');
@@ -179,6 +182,19 @@ async def run():
         if fails: warn('Pedidos fallidos a nuestros dominios: ' + ' | '.join(sorted(set(fails))[:6]))
         if espn: bad(f'El navegador le pidió datos directo a ESPN ({len(espn)} pedidos), ej: {espn[0][:100]}')
         else: ok('El navegador no le pide nada directo a ESPN')
+        # 9. México: canales de hoy y los próximos 2 días (la región que más falta completar)
+        try:
+            cm = await b.new_context(viewport={'width': 1300, 'height': 900}, timezone_id='America/Mexico_City', locale='es-MX'); pm = await cm.new_page()
+            await pm.add_init_script("localStorage.setItem('bt-onb','1');localStorage.setItem('bt-favtoday','x')")
+            await pm.goto(URL, wait_until='domcontentloaded', timeout=30000); await pm.wait_for_timeout(9000)
+            dd = await pm.evaluate("[...document.querySelectorAll('#days [data-day]')].map(x=>x.dataset.day)")
+            i0 = dd.index(await pm.evaluate("(document.querySelector('#days [data-day][aria-pressed=true]')||document.querySelector('#days .on')||{}).dataset?.day")) if dd else 0
+            for d in dd[i0:i0 + 3]:
+                await pm.click(f'#days [data-day="{d}"]'); await pm.wait_for_timeout(1500)
+                sin = await pm.evaluate("(()=>{const m={};document.querySelectorAll('details.ev').forEach(d=>{const t=(d.querySelector('.tvq')||{}).innerText||'';if(t.trim()==='—'||!t.trim()){const g=d.closest('.grp');const n=((g&&g.querySelector('.gh b, .gh a span'))||{}).innerText||'?';m[n]=(m[n]||0)+1}});return m})()")
+                if sin: warn(f'México · {d}: partidos sin canal — ' + ', '.join(f'{n} ({c})' for n, c in sin.items()))
+            await cm.close()
+        except Exception as e: warn(f'México: no se pudo revisar canales ({str(e)[:80]})')
         await b.close()
 
     # 10. Páginas para Google y datos

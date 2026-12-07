@@ -130,6 +130,8 @@ async def run():
                     if len(tt) < 150 or 'Cargando' in tt: bad(f'{k} · {lbl}: cuadro vacío')
                     elif top < 18: await shot(pg, f'cuadro-{k}'); top += 1
             if empty and not tabs: bad(f'{k}: sin partidos ni tabla')
+            # Toda liga o copa tiene que tener algo más que el fixture (posiciones, zonas, cuadro, ranking…)
+            if len(tabs) <= 1 and not re.search(r'Amistosos|UFC|PFL|TC2000|LIV|Turismo|Natación', k): bad(f'{k}: solo tiene fixture/calendario (faltan posiciones, cuadro o ranking)')
         ok(f'Torneos revisados: {len(keys)}')
 
         # 7. Menú lateral: cada sección

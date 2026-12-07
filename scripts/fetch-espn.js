@@ -563,6 +563,8 @@ function writeIndex(now, st) {
     for (const p of Object.keys(idx[d])) { if (!idx[d][p].n || !leagues.includes(p)) continue; try { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', p.replace(/\//g, '_'), d + '.json'), 'utf8')); for (const l of j.leagues || []) delete l.calendar; for (const e of j.events || []) { delete e.links; for (const c of e.competitions || []) { delete c.headlines; delete c.odds; delete c.tickets; } } B.sb[p] = j; } catch (_) {} }
     fs.mkdirSync(path.join(OUT, 'd'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'd', d + '.json'), JSON.stringify(B));
   }
+  // datos.butacadeportes.com es solo para la app: que Google no lo rastree ni lo reporte como error
+  try { fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n'); } catch (_) {}
   fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify(Object.assign({ at: now.toISOString(), leagues: leagues.length, hot: [...hot], espnPause: ESPN_PAUSE > Date.now() ? new Date(ESPN_PAUSE).toISOString() : null }, st)));
 }
 

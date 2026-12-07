@@ -1,0 +1,17 @@
+name: probe-tmp
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.js <<'JS'
+          (async()=>{const S='https://butacadeportes.com';const sm=await (await fetch(S+'/sitemap.xml')).text();
+          let urls=[...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);console.log('sitemap',urls.length);
+          const seen=new Set(urls),bad=[],links=new Map();
+          async function chk(u,from){try{const r=await fetch(u,{redirect:'manual'});if(r.status!==200)bad.push(r.status+' '+u+(from?'  <- '+from:'')+(r.headers.get('location')?' -> '+r.headers.get('location'):''));if(r.status===200&&/\/donde-ver/.test(u)&&!from){const t=await r.text();for(const m of t.matchAll(/href="(\/[^"#?]*)"/g)){const x=S+m[1];if(!seen.has(x)){seen.add(x);links.set(x,u)}}}}catch(e){bad.push('ERR '+u)}}
+          for(let i=0;i<urls.length;i+=10)await Promise.all(urls.slice(i,i+10).map(u=>chk(u)));
+          const L=[...links];console.log('internal extra',L.length);for(let i=0;i<L.length;i+=10)await Promise.all(L.slice(i,i+10).map(([u,f])=>chk(u,f)));
+          console.log('BAD',bad.length);bad.slice(0,120).forEach(x=>console.log(x));})();
+          JS
+          node p.js

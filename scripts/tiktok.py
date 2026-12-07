@@ -36,7 +36,7 @@ def build(d):
           {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
         parts.append(scene(t, EV, total, inner, 'ev')); t += EV
     parts.append(scene(t, Q, total, f'<div class="q">{e(d.get("pregunta") or "¿Por dónde lo ves vos?")}</div><div class="sub">Contame en los comentarios 👇</div>', 'mid')); t += Q
-    parts.append(scene(t, C, total, f'<div class="ic">{ICON}</div><div class="end">Todo el día está en<br><span class="y">butacadeportes.com</span></div>', 'mid cen'))
+    parts.append(scene(t, C, total, f'<div class="ic">{ICON}</div><div class="end">Toda la agenda deportiva del día la encontrás en<br><span class="y">butacadeportes.com</span></div>', 'mid cen'))
     serie = e(d.get('serie') or 'LA AGENDA')
     return total, f'''<!doctype html><html><head><meta charset="utf-8"><style>
 *{{margin:0;box-sizing:border-box}}
@@ -55,7 +55,7 @@ body{{width:1080px;height:1920px;background:#0f1115;color:#fff;font-family:Monts
 .tv{{display:inline-block;align-self:flex-start;background:#1b1f27;border:2px solid #2c313c;color:#fff;font-weight:700;font-size:50px;padding:16px 28px;border-radius:18px;margin-top:26px}}
 .nota{{color:#d6dae2;font-weight:600;font-size:44px;margin-top:26px}}
 .q{{font-weight:800;font-size:112px;line-height:1.04;letter-spacing:-2px}}
-.ic svg{{width:170px;height:170px}} .end{{font-weight:800;font-size:76px;line-height:1.15;margin-top:36px}} .y{{color:#ffb000}}
+.ic svg{{width:170px;height:170px}} .end{{font-weight:800;font-size:64px;line-height:1.18;margin-top:36px}} .end .y{{font-size:72px}} .y{{color:#ffb000}}
 @keyframes in{{from{{opacity:0;transform:translateY(24px)}}to{{opacity:1;transform:none}}}}
 @keyframes out{{to{{opacity:0}}}}
 @keyframes up{{from{{opacity:0;transform:translateY(40px)}}to{{opacity:1;transform:none}}}}

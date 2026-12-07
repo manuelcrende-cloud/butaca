@@ -88,6 +88,15 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }
 
+const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+function cuandoTxt(t, now) {
+  const d = x => new Date(new Date(x).toLocaleString('en-US', { timeZone: AR })); const a = d(t), b = d(now);
+  const days = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+  if (days === 0) return 'hoy';
+  if (days === 1) return `mañana ${DOW[a.getDay()]} ${a.getDate()}`;
+  if (days > 1 && days < 7) return `este ${DOW[a.getDay()]} ${a.getDate()}`;
+  return `el ${DOW[a.getDay()]} ${a.getDate()} de ${a.toLocaleDateString('es-AR', { month: 'long' })}`;
+}
 // Página por partido: "River Plate vs Independiente: a qué hora juegan y dónde verlo" (hora y canal de Argentina y México)
 function matchPage(s, a, b, D, ev, teams, comps, now) {
   const pair = ev.filter(e => (e.hs === a && e.as === b) || (e.hs === b && e.as === a)).sort((x, y) => x.t.localeCompare(y.t));
@@ -99,15 +108,18 @@ function matchPage(s, a, b, D, ev, teams, comps, now) {
   const H = e ? e.h : reg[0], A = e ? e.a : reg[1], hs = e ? e.hs : reg[2], as = e ? e.as : reg[3], cs = e ? e.cs : reg[4];
   const canon = `${SITE}/donde-ver/${hs}-vs-${as}`;
   const live = e && e.st === 'in', done = e && e.st === 'post';
-  const verb = e && e.s === 'f1' ? 'corren' : 'juegan';
-  const title = `${H} vs ${A}: a qué hora ${verb} y dónde verlo | Butaca`;
-  const desc = e && !done ? `${H} vs ${A} (${e.c}): ${fecha(e.t)}, ${hora(e.t)} h de Argentina y ${horaZ(e.t, MX)} h de México${e.tv ? '. En Argentina, por ' + e.tv[0] : ''}${e.tm ? '; en México, por ' + e.tm[0] : ''}.` : `${H} vs ${A}: horario y dónde ver el próximo partido en Argentina y México.`;
+  // Título que responde la búsqueda: "River vs Independiente hoy: hora, canal y dónde ver" (o "este sábado 12" / "el sábado 12 de diciembre")
+  const cuando = e && !done ? cuandoTxt(e.t, now) : '';
+  const head = done ? `${H} vs ${A}: resultado, hora y dónde ver` : e ? `${H} vs ${A} ${cuando}: hora, canal y dónde ver` : `${H} vs ${A}: hora, canal y dónde ver`;
+  const title = `${head} | Butaca`;
+  const ch = (t) => t ? ` (${t[0].replace(/\s*\(.*?\)\s*/g, ' ').trim()})` : '';
+  const desc = e && !done ? `${H} vs ${A} ${cuando}: ${hora(e.t)} h en Argentina${ch(e.tv)} y ${horaZ(e.t, MX)} h en México${ch(e.tm)}, por ${e.c}.` : done && e.sc ? `${H} ${e.sc[0]}-${e.sc[1]} ${A} (${e.c}, ${fecha(e.t)}). Resultado, y horario y dónde ver el próximo cruce en Argentina y México.` : `${H} vs ${A}: horario y dónde ver el próximo partido en Argentina y México.`;
   const box = !e ? `<div class="next"><div class="when">Sin partido confirmado en los próximos días</div><div class="d">Apenas se confirme, el horario y el canal aparecen acá.</div></div>`
    : `<div class="next"><div class="d">${live ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : done ? 'Último partido' : 'Próximo partido'} · ${esc(e.c)}${e.stg ? ' · ' + esc(e.stg) : ''}</div>
 <div class="when">${esc(H)} vs ${esc(A)}${done && e.sc ? ` <span class="r">${esc(e.sc[0])}-${esc(e.sc[1])}</span>` : ''}</div><div>${esc(fecha(e.t))}</div>
 ${done ? '' : `<div class="mt" style="margin-top:10px"><div><div class="d">🇦🇷 Argentina</div><b>${esc(hora(e.t))} h</b>${e.tv ? `<div class="tv">📺 ${esc(e.tv[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div><div><div class="d">🇲🇽 México</div><b>${esc(horaZ(e.t, MX))} h</b>${e.tm ? `<div class="tv">📺 ${esc(e.tm[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div></div>`}</div>`;
   const more = pair.filter(x => x !== e && x.st !== 'post').slice(0, 4);
-  const body = `<h1>${esc(H)} vs ${esc(A)}: a qué hora ${verb} y dónde verlo</h1>
+  const body = `<h1>${esc(head)}</h1>
 <p class="sub">Horario de Argentina y México · actualizado ${esc(hora(D._at))} h (ARG)</p>
 ${box}
 ${more.length ? `<h2>Próximos cruces</h2><ul class="m">${more.map(x => line(x, null)).join('')}</ul>` : ''}

@@ -2284,7 +2284,7 @@ async function loadCup(key,path,groupConf,groupLabel,allKO){
       const evs=sb.events||[];const rounds=[];
       cal.forEach(r=>{const es=RD_ES[r.label]||r.label;if(/Group|Grupos|League Phase/i.test(r.label))return;
         const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),!allKO&&!/Octavos|Cuartos|Semifinal|^Final|Playoffs/i.test(es)])});
-      if(!cal.length&&evs.length&&!(st.children||[]).length)rounds.push(['Final',tiesFrom(evs),false]);
+      if(!cal.length&&evs.length&&!(st.children||[]).length){const t=tiesFrom(evs);rounds.push([t.length>=8?'Octavos de final':t.length>=4?'Cuartos de final':t.length>=2?'Semifinales':'Final',t,false])}
       return rounds};
     let rounds=mk(sb);
     /* copas que se juegan a comienzo del año siguiente (ej. Supercopa de España en febrero): si este año no hay cruces, probar el próximo */

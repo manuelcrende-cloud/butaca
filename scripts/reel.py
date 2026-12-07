@@ -2,6 +2,8 @@
 # Uso: python3 scripts/reel.py datos.json salida.mp4
 # datos.json: {"sat":{"title":"Sábado","date":"5 de diciembre","events":[{"hora":"09:30","comp":"Premier League","match":"Chelsea – Liverpool","tv":"ESPN · Disney+"}, ...]},
 #              "sun":{...mismo formato...}}   (hasta 4 eventos por día)
+# Opcional: "intro" (título de la portada, ej. "La semana" o "Noche de Champions") y "sub" (bajada). Las dos escenas de
+# eventos son "sat" y "sun" aunque no sean sábado y domingo (ej. martes y miércoles: title "Martes" / "Miércoles").
 # En vez de grabar la pantalla (que en headless da 5-8 cuadros por segundo), pausa las animaciones CSS
 # y saca una captura por cuadro moviendo el reloj de las animaciones; después ffmpeg arma el MP4.
 import asyncio, json, sys, os, html, tempfile, subprocess, shutil
@@ -50,7 +52,7 @@ h2{{font-weight:800;font-size:120px;letter-spacing:-2px;line-height:1}} .dt{{mar
 @keyframes up{{from{{opacity:0;transform:translateY(120px)}}to{{opacity:1;transform:none}}}}
 @keyframes pop{{0%{{transform:scale(.6);opacity:0}}70%{{transform:scale(1.06);opacity:1}}100%{{transform:scale(1)}}}}
 </style></head><body>
-{scene(0, S1, '<h1>El finde<br>en <span class="y">Butaca</span></h1><div class="sub">Lo que no te podés perder<br>· hora argentina</div>', 's1')}
+{scene(0, S1, f'<h1>{e(data.get("intro", "El finde"))}<br>en <span class="y">Butaca</span></h1><div class="sub">{e(data.get("sub", "Lo que no te podés perder"))}<br>· hora argentina</div>', 's1')}
 {scene(T2, S2, day(data['sat'], T2))}
 {scene(T3, S3, day(data['sun'], T3))}
 {scene(T4, S4, f'<div class="ic" style="animation: pop .6s ease-out {T4+0.1:.2f}s both">{ICON}</div><div class="url">butacadeportes.com</div><div class="tag">Qué ver, cuándo y dónde</div>', 's4')}

@@ -6,10 +6,28 @@ function line(e, me) {
   const res = e.st === 'post' && e.sc ? ` <span class="r">${esc(e.h)} ${esc(e.sc[0])}-${esc(e.sc[1])} ${esc(e.a)}</span>` : '';
   return `<li><div class="d">${esc(fecha(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : esc(hora(e.t)) + ' h'} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${tit}${res}</div>${e.tv && e.st !== 'post' ? `<div class="d">📺 ${esc(e.tv[0])}</div>` : ''}</li>`;
 }
-function ldEvent(e) {
-  return { '@type': 'SportsEvent', name: `${e.h} vs ${e.a}`, startDate: e.t, sport: e.s === 'futbol' ? 'Soccer' : e.s, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: SITE }, homeTeam: { '@type': 'SportsTeam', name: e.h }, awayTeam: { '@type': 'SportsTeam', name: e.a }, performer: [{ '@type': 'SportsTeam', name: e.h }, { '@type': 'SportsTeam', name: e.a }], organizer: { '@type': 'Organization', name: e.c, url: `${SITE}/donde-ver/${e.cs}` }, description: `${e.h} vs ${e.a} por ${e.c}${e.tv ? '. Se ve por ' + e.tv[0] : ''}. Horario en hora argentina y dónde verlo.`, image: [`${SITE}/icon-512.png`] };
+// Datos estructurados SportsEvent: solo si la fuente trae el estadio (sin estadio no se inventa: no se publica el markup)
+function ldEvent(e, url) {
+  if (!e.v) return null;
+  return { '@type': 'SportsEvent', name: `${e.h} vs ${e.a}`, startDate: e.t, endDate: new Date(Date.parse(e.t) + 2 * 3600e3).toISOString(), sport: e.s === 'futbol' ? 'Soccer' : e.s === 'basquet' ? 'Basketball' : e.s === 'rugby' ? 'Rugby' : e.s === 'nfl' ? 'American football' : e.s,
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: e.v, address: e.vc || e.v },
+    homeTeam: { '@type': 'SportsTeam', name: e.h }, awayTeam: { '@type': 'SportsTeam', name: e.a },
+    performer: [{ '@type': 'SportsTeam', name: e.h }, { '@type': 'SportsTeam', name: e.a }],
+    organizer: { '@type': 'SportsOrganization', name: e.c, url: `${SITE}/donde-ver/${e.cs}` },
+    description: `${e.h} vs ${e.a} por ${e.c}, en ${e.v}${e.tv ? '. En Argentina se ve por ' + e.tv[0] : ''}${e.tm ? '; en México, por ' + e.tm[0] : ''}.`,
+    image: [`${SITE}/icon-512.png`], url: url || `${SITE}/donde-ver/${e.hs}-vs-${e.as}` };
 }
-export async function onRequest({ params }) {
+const ldGraph = list => { const g = list.map(x => ldEvent(x)).filter(Boolean); return g.length ? { '@context': 'https://schema.org', '@graph': g } : null; };
+// País de quien entra (Cloudflare): Argentina ve solo su hora y canal, México solo los suyos; el resto (y Google) ve los dos
+let CC = '';
+const boxTZ = (t, tv, tm) => {
+  const ar = `<div><div class="d">Argentina</div><b>${esc(hora(t))} h</b>${tv ? `<div class="tv">📺 ${esc(tv[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div>`;
+  const mx = `<div><div class="d">México</div><b>${esc(horaZ(t, MX))} h</b>${tm ? `<div class="tv">📺 ${esc(tm[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div>`;
+  return `<div class="mt" style="margin-top:10px">${CC === 'AR' ? ar : CC === 'MX' ? mx : ar + mx}</div>`;
+};
+export async function onRequest({ params, request }) {
+  CC = (request && request.cf && request.cf.country) || '';
   const s = Array.isArray(params.slug) ? params.slug.join('/') : (params.slug || '');
   let D; try { D = await loadIndex(); } catch (e) { return html(page({ title: 'Butaca', desc: '', canonical: SITE, body: '<p>Estamos actualizando los datos. Probá de nuevo en un minuto.</p><a class="cta" href="/">Abrir Butaca</a>' }), 30); }
   const ev = D.ev || [], now = Date.now();
@@ -44,13 +62,13 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
   const related = isTeam ? [...new Set(mine.map(e => e.cs))].map(k => `<a href="/donde-ver/${k}">${esc(comps.get(k))}</a>`).join('') : [...new Set(mine.flatMap(e => [e.hs, e.as]))].slice(0, 40).map(k => `<a href="/donde-ver/${k}">${esc(teams.get(k))}</a>`).join('');
   const body = `<h1>${isTeam ? `¿A qué hora juega ${esc(name)} y dónde verlo?` : `${esc(name)}: horarios y dónde ver los partidos`}</h1>
 <p class="sub">Horarios en hora argentina · actualizado ${esc(hora(D._at))} h</p>
-${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${esc(nx.h)} vs ${esc(nx.a)}</div><div>${esc(fecha(nx.t))} · ${esc(hora(nx.t))} h</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}${nx.tv && nx.tv[1] && nx.tv[1] !== 'A confirmar' ? `<div class="d" style="margin-top:6px">Repetición: ${esc(nx.tv[1])}</div>` : ''}</div>` : `<p>No hay partidos de ${esc(name)} confirmados en los próximos días.</p>`}
-${up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, 12).map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
+${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when"><a class="lk" href="/donde-ver/${mk(nx)}">${esc(nx.h)} vs ${esc(nx.a)}</a></div><div>${esc(fecha(nx.t))} · ${esc(hora(nx.t))} h</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}${nx.tv && nx.tv[1] && nx.tv[1] !== 'A confirmar' ? `<div class="d" style="margin-top:6px">Repetición: ${esc(nx.tv[1])}</div>` : ''}</div>` : `<p>No hay partidos de ${esc(name)} confirmados en los próximos días.</p>`}
+${up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, isTeam ? 12 : 40).map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
 <a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">${isTeam ? `Seguí a ${esc(name)} en Butaca y recibí avisos` : 'Ver toda la agenda en Butaca'}</a>
 ${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}`;
-  const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(ldEvent) } : null;
+  const ld = ldGraph(up.slice(0, 5));
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }
 
@@ -69,22 +87,22 @@ function athPage(s, a, D, ev, teams, now) {
   const nx = up[0];
   const ttl = (e) => e.s === 'f1' ? GP(e) : e.s === 'padel' ? `${e.h} · ${e.a}` : (e.hs || e.as) ? `${e.h} vs ${e.a}` : `${a.n} vs ${e.h === a.n ? e.a : e.h}`;
   const res = e => e.s === 'f1' ? (e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '') : e.sc ? ` <span class="r">${esc(e.h)} ${esc(e.sc[0])}-${esc(e.sc[1])} ${esc(e.a)}</span>` : e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '';
-  const li = e => `<li><div class="d">${esc(fecha(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : esc(HR(e))} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${esc(ttl(e))}${e.st === 'post' ? res(e) : ''}</div>${e.tv && e.st !== 'post' ? `<div class="d">📺 ${esc(e.tv[0])}</div>` : ''}</li>`;
+  const li = e => `<li><div class="d">${esc(fecha(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : esc(HR(e))} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${e.hs ? `<a class="lk" href="/donde-ver/${mk(e)}">${esc(ttl(e))}</a>` : esc(ttl(e))}${e.st === 'post' ? res(e) : ''}</div>${e.tv && e.st !== 'post' ? `<div class="d">📺 ${esc(e.tv[0])}</div>` : ''}</li>`;
   const verb = corre ? 'corre' : 'juega';
   const clubK = a.club ? [...teams.keys()].find(k => teams.get(k) === a.club) : null;
   const sub = a.sp === 'futbol' || a.sp === 'rugby' ? `Juega en ${clubK ? `<a href="/donde-ver/${clubK}">${esc(a.club)}</a>` : esc(a.club)} · ` : corre ? `Fórmula 1 · ${esc(a.club)} · ` : a.sp === 'padel' ? 'Pádel · Premier Padel · ' : `Tenis · ${esc(a.club)} · `;
-  const title = `¿A qué hora ${verb} ${a.n} y dónde verlo? | Butaca`;
+  const title = corre ? `${a.n}: cuándo corre, hora y dónde ver su próxima carrera | Butaca` : `${a.n}: cuándo juega, hora y dónde ver su próximo partido | Butaca`;
   const desc = nx ? `${ttl(nx)}: ${fecha(nx.t)}${nx.ad ? '' : ' a las ' + hora(nx.t) + ' (hora argentina)'}${nx.tv ? ', por ' + nx.tv[0] : ''}. Horarios de ${a.n} y dónde verlo en Argentina.` : `Próximos ${corre ? 'grandes premios' : 'partidos'} de ${a.n}, horarios en hora argentina y dónde verlo.`;
-  const body = `<h1>¿A qué hora ${verb} ${esc(a.n)} y dónde verlo?</h1>
+  const body = `<h1>${esc(a.n)}: cuándo ${verb}, hora y dónde ver su ${corre ? 'próxima carrera' : 'próximo partido'}</h1>
 <p class="sub">${sub}horarios en hora argentina · actualizado ${esc(hora(D._at))} h</p>
-${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : corre ? 'Próxima sesión' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${esc(ttl(nx))}</div><div>${esc(fecha(nx.t))} · ${esc(HR(nx))}</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}</div>`
+${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : corre ? 'Próxima sesión' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${nx.hs ? `<a class="lk" href="/donde-ver/${mk(nx)}">${esc(ttl(nx))}</a>` : esc(ttl(nx))}</div><div>${esc(fecha(nx.t))}</div>${nx.ad ? '<div class="d">Horario a confirmar</div>' : boxTZ(nx.t, nx.tv, nx.tm)}${nx.hs ? `<div class="d" style="margin-top:8px"><a href="/donde-ver/${mk(nx)}">Ver la página del partido ›</a></div>` : ''}</div>`
  : `<div class="next"><div class="when">Sin ${corre ? 'carreras' : 'partidos'} confirmados en los próximos días</div><div class="d">Apenas se confirme el próximo, el horario y el canal aparecen acá.</div></div>`}
 ${up.length > 1 ? `<h2>${corre ? 'Próximas sesiones' : 'Próximos partidos'}</h2><ul class="m">${up.slice(1, 12).map(li).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('')}</ul>` : ''}
 <a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">Seguí a ${esc(a.n)} en Butaca y recibí avisos</a>
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;
-  const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(e => ({ '@type': 'SportsEvent', name: ttl(e), startDate: e.t, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: `${SITE}/donde-ver/${s}` }, performer: { '@type': 'Person', name: a.n }, organizer: { '@type': 'Organization', name: e.c }, description: `${ttl(e)} (${e.c})${e.tv ? '. Se ve por ' + e.tv[0] : ''}. Horario en hora argentina y dónde verlo.`, image: [`${SITE}/icon-512.png`] })) } : null;
+  const ld = ldGraph(up.filter(x => x.hs).slice(0, 5));
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }
 
@@ -117,16 +135,16 @@ function matchPage(s, a, b, D, ev, teams, comps, now) {
   const box = !e ? `<div class="next"><div class="when">Sin partido confirmado en los próximos días</div><div class="d">Apenas se confirme, el horario y el canal aparecen acá.</div></div>`
    : `<div class="next"><div class="d">${live ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : done ? 'Último partido' : 'Próximo partido'} · ${esc(e.c)}${e.stg ? ' · ' + esc(e.stg) : ''}</div>
 <div class="when">${esc(H)} vs ${esc(A)}${done && e.sc ? ` <span class="r">${esc(e.sc[0])}-${esc(e.sc[1])}</span>` : ''}</div><div>${esc(fecha(e.t))}</div>
-${done ? '' : `<div class="mt" style="margin-top:10px"><div><div class="d">🇦🇷 Argentina</div><b>${esc(hora(e.t))} h</b>${e.tv ? `<div class="tv">📺 ${esc(e.tv[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div><div><div class="d">🇲🇽 México</div><b>${esc(horaZ(e.t, MX))} h</b>${e.tm ? `<div class="tv">📺 ${esc(e.tm[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div></div>`}</div>`;
+${done ? '' : boxTZ(e.t, e.tv, e.tm)}</div>`;
   const more = pair.filter(x => x !== e && x.st !== 'post').slice(0, 4);
   const body = `<h1>${esc(head)}</h1>
-<p class="sub">Horario de Argentina y México · actualizado ${esc(hora(D._at))} h (ARG)</p>
+<p class="sub">${CC === 'MX' ? 'Hora de México' : CC === 'AR' ? 'Hora argentina' : 'Horario de Argentina y México'} · actualizado ${esc(CC === 'MX' ? horaZ(D._at, MX) : hora(D._at))} h</p>
 ${box}
 ${more.length ? `<h2>Próximos cruces</h2><ul class="m">${more.map(x => line(x, null)).join('')}</ul>` : ''}
-<a class="cta" style="background:#25d366;color:#fff" href="${WA}">💬 Recibí la agenda diaria por WhatsApp</a>
-<a class="cta" href="/">Todos los partidos de hoy y dónde verlos</a>
+${e && !done ? `<a class="cta" style="background:#25d366;color:#fff" href="https://wa.me/?text=${encodeURIComponent(`${ICO[e.s] || '⚽'} ${H} vs ${A} — ${cuando} ${CC === 'MX' ? horaZ(e.t, MX) + ' h (hora de México)' + (e.tm ? ' por ' + e.tm[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '') : hora(e.t) + ' h (hora argentina)' + (e.tv ? ' por ' + e.tv[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '')}. Todo en butacadeportes.com\n${canon}`)}" target="_blank" rel="noopener">📲 Compartir por WhatsApp</a>` : ''}
+<a class="cta" style="background:#fff;color:#0f1115;border:2px solid #25d366" href="${WA}">💬 Recibí la agenda diaria por WhatsApp</a>
+<a class="cta" href="/partidos-de-hoy">Todos los partidos de hoy y dónde verlos</a>
 <h2>Más de estos equipos</h2><div class="chips"><a href="/donde-ver/${hs}">${esc(H)}</a><a href="/donde-ver/${as}">${esc(A)}</a>${cs && comps.has(cs) ? `<a href="/donde-ver/${cs}">${esc(comps.get(cs))}</a>` : ''}<a href="/partidos-de-hoy">Partidos de hoy</a></div>`;
-  const ld = e && !done ? { '@context': 'https://schema.org', ...ldEvent(e) } : null;
-  if (ld) { ld.location = { '@type': 'VirtualLocation', url: canon }; ld.description = desc; }
+  const le = e && !done ? ldEvent(e, canon) : null; const ld = le ? { '@context': 'https://schema.org', ...le } : null;
   return html(page({ title, desc, canonical: canon, body, ld, foot: 'Horarios de Argentina y México. Los canales pueden cambiar.' }));
 }

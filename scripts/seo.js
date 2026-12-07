@@ -29,7 +29,7 @@ function build(out, html) {
         if (!hn || !an || /^(TBD|Por definir)/i.test(hn + an)) continue;
         seen.add(e.id); const hid = String(h.team.id || ''), aid = String(a.team.id || '');
         const st = e.status && e.status.type && e.status.type.state;
-        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
+        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, v: (c.venue && c.venue.fullName) || '', vc: (c.venue && c.venue.address && [c.venue.address.city, c.venue.address.country].filter(Boolean).join(', ')) || '', stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
       }
     }
   }

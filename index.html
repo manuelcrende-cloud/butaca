@@ -1632,7 +1632,7 @@ function pushOffer(force){
   const m=document.createElement('div');m.className='howto onb';m.id='pof';
   m.innerHTML=`<div role="dialog" aria-label="Avisos"><h3>¿Te avisamos cuando jueguen?</h3><p class="hint" style="margin:0 0 12px">Te llega una notificación cuando arranca y cuando termina lo de ${esc(names)}.${ios?' En iPhone primero hay que agregar Butaca a la pantalla de inicio; te mostramos cómo.':''}</p><div class="onbf"><button id="pofno" class="onbx">No, gracias</button><button id="pofok" class="onbg">${ios?'Ver cómo':'Sí, avisame'}</button></div></div>`;
   document.body.appendChild(m);
-  m.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='pofno'||id==='pof'){m.remove();gcEv('push-no');return}
+  m.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='pofno'||id==='pof'){m.remove();try{localStorage.setItem('bt-pofno',Date.now())}catch(_){}gcEv('push-no');return}
     if(id!=='pofok')return;m.remove();
     if(ios){try{localStorage.setItem('bt-pushwant','1')}catch(_){}gcEv('push-ios');howto();return}
     if(!await pushEnsure())return;P.pushTeams=P.pushTeams||[];keys.forEach(k=>{if(!P.pushTeams.some(x=>x.k===k.k))P.pushTeams.push({k:k.k,n:k.n})});save();render();await window.btPushSync();gcEv('push-si');toast('Listo: te avisamos de '+names)});
@@ -1852,7 +1852,10 @@ function renderSettings(){
     return `<div class="grp">${v[0]}</div>`+cs.map(e=>`<label class="chk"><input type="checkbox" data-comp="${esc(tkey(e))}" ${P.hideComps.includes(tkey(e))?'':'checked'} ${P.hideSports.includes(k)?'disabled':''}>${esc(e.comp)}</label>`).join('');
   }).join('');
 }
-function toggleFav(t){P.favs=P.favs.includes(t)?P.favs.filter(x=>x!==t):P.favs.concat(t);save();render();renderSettings()}
+function toggleFav(t){const add=!P.favs.includes(t);P.favs=add?P.favs.concat(t):P.favs.filter(x=>x!==t);save();render();renderSettings();
+  /* al empezar a seguir algo (nunca al entrar): ofrecer avisos, si todavía no los tiene y no dijo que no hace poco */
+  if(add)try{const no=+localStorage.getItem('bt-pofno')||0;const on=(P.pushTeams||[]).length&&'Notification' in window&&Notification.permission==='granted';
+    if(!on&&!document.getElementById('pof')&&!document.querySelector('.onb')&&Date.now()-no>14*864e5&&!('Notification' in window&&Notification.permission==='denied'))setTimeout(()=>pushOffer(),500)}catch(_){}}
 function closeSide(){$('side').classList.remove('on');$('sov').classList.remove('on');$('menu').setAttribute('aria-expanded','false')}
 function openSheet(){renderSettings();$('ov').classList.add('on');$('close').focus()}
 function closeSheet(){$('ov').classList.remove('on');$('open').focus()}

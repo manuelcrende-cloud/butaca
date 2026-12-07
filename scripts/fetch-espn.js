@@ -67,7 +67,7 @@ function extraUrls(now) {
   u.push(`${S}basketball/nba/standings?lang=es&region=ar`, `${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`, `${S}racing/f1/standings`);
   for (const id of [270559, 267979, 271937, 270557]) u.push(`${S}rugby/${id}/standings?season=${RY}`);
   u.push(`${S}rugby/242041/standings`, `${S}rugby/271937/standings?season=${RY - 1}`);
-  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf'].concat(CUPS)) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
+  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf'].concat(CUPS)) for (const y of now.getUTCMonth() >= 9 ? [Y, Y + 1] : [Y]) u.push(`${BASE}${p}/scoreboard?dates=${y}&limit=500&lang=es&region=ar`); // oct-dic: también el año próximo (copas de enero/febrero, ej. Supercopa de España)
   u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
   u.push('https://api.worldaquatics.com/fina/competitions/5052/events');
   for (const p of ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl']) u.push(`${BASE}${p}/scoreboard?dates=${Y}`);

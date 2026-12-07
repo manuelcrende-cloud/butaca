@@ -2278,12 +2278,17 @@ function tiesFrom(evs){
 }
 async function loadCup(key,path,groupConf,groupLabel,allKO){
   try{
-    const [sb,st]=await Promise.all([getJSON(`${LIVE.base}${path}/scoreboard?dates=${TODAY.slice(0,4)}&limit=500&lang=es&region=ar`),getJSON(`https://site.api.espn.com/apis/v2/sports/${path}/standings?lang=es&region=ar`).catch(()=>({}))]);
-    const cal=(sb.leagues&&sb.leagues[0]&&sb.leagues[0].calendar&&sb.leagues[0].calendar[0]&&sb.leagues[0].calendar[0].entries)||[];
-    const evs=sb.events||[];const rounds=[];
-    cal.forEach(r=>{const es=RD_ES[r.label]||r.label;if(/Group|Grupos|League Phase/i.test(r.label))return;
-      const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),!allKO&&!/Octavos|Cuartos|Semifinal|^Final|Playoffs/i.test(es)])});
-    if(!cal.length&&evs.length&&!(st.children||[]).length)rounds.push(['Final',tiesFrom(evs),false]);
+    const sbU=y=>`${LIVE.base}${path}/scoreboard?dates=${y}&limit=500&lang=es&region=ar`,Y=+TODAY.slice(0,4);
+    const [sb,st]=await Promise.all([getJSON(sbU(Y)),getJSON(`https://site.api.espn.com/apis/v2/sports/${path}/standings?lang=es&region=ar`).catch(()=>({}))]);
+    const mk=sb=>{const cal=(sb.leagues&&sb.leagues[0]&&sb.leagues[0].calendar&&sb.leagues[0].calendar[0]&&sb.leagues[0].calendar[0].entries)||[];
+      const evs=sb.events||[];const rounds=[];
+      cal.forEach(r=>{const es=RD_ES[r.label]||r.label;if(/Group|Grupos|League Phase/i.test(r.label))return;
+        const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),!allKO&&!/Octavos|Cuartos|Semifinal|^Final|Playoffs/i.test(es)])});
+      if(!cal.length&&evs.length&&!(st.children||[]).length)rounds.push(['Final',tiesFrom(evs),false]);
+      return rounds};
+    let rounds=mk(sb);
+    /* copas que se juegan a comienzo del año siguiente (ej. Supercopa de España en febrero): si este año no hay cruces, probar el próximo */
+    if(!rounds.length&&!(st.children||[]).length){try{rounds=mk(await getJSON(sbU(Y+1)))}catch(_){}}
     const views=[];
     const ch=st.children||[];
     if(ch.length)views.push({id:'grupos',label:groupLabel||'Fase de grupos',tables:ch.map(c=>soccerTable(c.standings.entries,ch.length>1?c.name:'',groupConf))});

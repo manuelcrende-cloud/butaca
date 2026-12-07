@@ -2506,7 +2506,23 @@ const _today=()=>{const n=new Date();return `${n.getFullYear()}-${_p(n.getMonth(
 setInterval(()=>{if(_today()!==TODAY)location.reload()},30e3);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(_today()!==TODAY){location.reload();return}refreshLive(true)});
 window.addEventListener('pageshow',e=>{if(e.persisted&&_today()!==TODAY)location.reload()});
-setupPadel();setupMore();setupRugbyComps();render();refreshLive();loadStandings();loadSTV();loadTennis();const _more=()=>{loadGolf();loadCombat();loadSwim()};_more();setInterval(()=>{if(!document.hidden)_more()},2*60e3);
+/* hockey sobre césped (carga manual): Leonas y Leones en la FIH Pro League 2026/27. Fuentes: CAH (cahockey.org.ar) y Hoy Día Córdoba (TV). */
+function setupHockey(){
+  SPORTS.hockey=['Hockey','#0f8a5f'];
+  const ICO='<path d="M15.5 2.5l-6.2 14.2c-.5 1.2-1.9 1.9-3.2 1.5l-2.4-.8" stroke-width="2"/><circle cx="18" cy="19" r="2.2" fill="currentColor" stroke="none"/>';
+  try{if(!SVGI.hockey)SVGI.hockey=ICO}catch(e){}
+  try{if(!SICO.hockey)SICO.hockey='<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M14.6 5.5l-4 9.4c-.4.8-1.2 1.2-2 1l-1.4-.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="15.6" cy="16.2" r="1.5" fill="#fff"/>'}catch(e){}
+  WATCH['FIH Pro League']={AR:['ESPN · Disney+','Disney+'],sur:['ESPN · Disney+','Disney+']};
+  Object.assign(FLAG,{'Las Leonas':'ar','Los Leones':'ar','China':'cn','Gran Bretaña':'gb'});
+  try{addPerson('Las Leonas','Hockey · Selección');addPerson('Los Leones','Hockey · Selección')}catch(e){}
+  try{Object.assign(ALIAS,{leonas:['Las Leonas','t'],'las leonas':['Las Leonas','t'],leones:['Los Leones','t'],'los leones':['Los Leones','t'],hockey:['FIH Pro League','c'],'pro league':['FIH Pro League','c']})}catch(e){}
+  COMPS.push({s:'hockey',comp:'FIH Pro League'});
+  const V='Estadio Provincial de Hockey Soledad García, Córdoba';
+  [['09','Los Leones','Francia','22:00'],['10','Las Leonas','China','00:30'],['10','Los Leones','Gran Bretaña','22:00'],['11','Las Leonas','Gran Bretaña','00:30'],
+   ['12','Los Leones','Francia','22:00'],['13','Las Leonas','China','00:30'],['13','Los Leones','Gran Bretaña','22:00'],['14','Las Leonas','Gran Bretaña','00:30']]
+  .forEach(([d,a,b,h])=>{const e={real:1,id:'hk'+d+a.slice(-6),s:'hockey',comp:'FIH Pro League',stage:'Córdoba · '+(a==='Las Leonas'?'femenino':'masculino'),t:'2026-12-'+d+'T'+h+':00Z',a,b,st:'prog',tier:4,nat:1,c:['AR'],venue:V};STATIC.push(e);EV.push(e)});
+}
+setupPadel();setupHockey();setupMore();setupRugbyComps();render();refreshLive();loadStandings();loadSTV();loadTennis();const _more=()=>{loadGolf();loadCombat();loadSwim()};_more();setInterval(()=>{if(!document.hidden)_more()},2*60e3);
 loadCup('futbol|Copa Libertadores','soccer/conmebol.libertadores',[[1,2,'z1','Octavos de final'],[3,3,'z2','Pasa a la Sudamericana']]);
 loadCup('futbol|Europa League','soccer/uefa.europa',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');
 loadCup('futbol|Conference League','soccer/uefa.europa.conf',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');

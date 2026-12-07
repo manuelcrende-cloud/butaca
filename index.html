@@ -2202,7 +2202,7 @@ async function loadSTV(){
   jobs.push((async()=>{try{const r=await fetch(MIRROR.replace(/sb\/$/,'')+'u/ncaaf.json?t='+Math.floor(Date.now()/60e3),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=[];
     const RN=[[/First Round/i,'Primera ronda'],[/Quarterfinal/i,'Cuartos de final'],[/Semifinal/i,'Semifinales'],[/National Championship/i,'Final']];
     const bowl=nt=>(String(nt).match(/(?:at the|at) (?:the )?(.+?)(?: Presented by.*)?$/i)||[])[1]||'';
-    const rounds=RN.map(([re,l])=>[l,(j.post||[]).filter(x=>re.test(x.nt)).sort((x,y)=>x.t.localeCompare(y.t)).map(x=>{const nm=s=>(s.r?s.r+' ':'')+s.n;const started=x.st&&x.st!=='pre';
+    const rounds=RN.map(([re,l])=>[l,(j.post||[]).filter(x=>re.test(x.nt)).sort((x,y)=>x.t.localeCompare(y.t)).map(x=>{const nm=s=>/^TBD$/i.test(s.n||'')?'A definir':(s.r?s.r+' ':'')+s.n;const started=x.st&&x.st!=='pre';
       return {a:nm(x.a),b:nm(x.h),sa:started?String(x.a.s):null,sb:started?String(x.h.s):null,w:x.a.w?'a':x.h.w?'b':null,info:new Date(x.t).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:tz()})+(bowl(x.nt)?' · '+bowl(x.nt).replace(/^(Vrbo|Goodyear|Chick-fil-A|Capital One|Allstate|Prudential) /,''):'')}})]).filter(r=>r[1].length);
     if(rounds.length)v.push({id:'playoff',label:'Playoff',bracketData:rounds});
     if((j.seeds||[]).length)v.push({id:'siembra',label:'Siembra',tables:[{title:'College Football Playoff · 12 equipos',cols:[CL,CT,{h:'Récord',pt:1}],rows:j.seeds.map(x=>[x.r,x.t,x.rec]),zones:j.seeds.map(x=>x.bye||x.r<=4?'z1':''),legend:[['z1','Pasa directo a cuartos']]}]});

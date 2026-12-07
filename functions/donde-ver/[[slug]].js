@@ -1,7 +1,8 @@
-import { loadIndex, page, html, esc, fecha, hora, ICO, SITE } from '../_lib.js';
+import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WA } from '../_lib.js';
+const mk = e => `${e.hs}-vs-${e.as}`;
 function line(e, me) {
   const vs = me ? (e.hs === me ? e.a : e.h) : null;
-  const tit = me ? `${e.hs === me ? 'vs' : 'vs'} ${esc(vs)}${e.hs === me ? ' (local)' : ' (visitante)'}` : `${esc(e.h)} vs ${esc(e.a)}`;
+  const tit = `<a class="lk" href="/donde-ver/${mk(e)}">${me ? `vs ${esc(vs)}${e.hs === me ? ' (local)' : ' (visitante)'}` : `${esc(e.h)} vs ${esc(e.a)}`}</a>`;
   const res = e.st === 'post' && e.sc ? ` <span class="r">${esc(e.h)} ${esc(e.sc[0])}-${esc(e.sc[1])} ${esc(e.a)}</span>` : '';
   return `<li><div class="d">${esc(fecha(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : esc(hora(e.t)) + ' h'} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${tit}${res}</div>${e.tv && e.st !== 'post' ? `<div class="d">📺 ${esc(e.tv[0])}</div>` : ''}</li>`;
 }
@@ -23,6 +24,8 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
 <a class="cta" href="/">Ver la agenda completa en Butaca</a>`;
     return html(page({ title: 'Dónde ver fútbol, rugby, NBA y más hoy | Butaca', desc: 'A qué hora juega tu equipo y por qué canal verlo en Argentina: fútbol argentino, Libertadores, Champions, Premier, NBA, rugby y más.', canonical: `${SITE}/donde-ver/`, body }));
   }
+  const vm = s.match(/^(.+?)-vs-(.+)$/);
+  if (vm && !teams.has(s) && !comps.has(s)) return matchPage(s, vm[1], vm[2], D, ev, teams, comps, now);
   const isTeam = teams.has(s), isComp = comps.has(s);
   if (!isTeam && !isComp && D.ath && D.ath[s]) return athPage(s, D.ath[s], D, ev, teams, now);
   const kn = D.kn || {};
@@ -83,4 +86,35 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;
   const ld = up.length ? { '@context': 'https://schema.org', '@graph': up.slice(0, 5).map(e => ({ '@type': 'SportsEvent', name: ttl(e), startDate: e.t, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: `${SITE}/donde-ver/${s}` }, performer: { '@type': 'Person', name: a.n }, organizer: { '@type': 'Organization', name: e.c }, description: `${ttl(e)} (${e.c})${e.tv ? '. Se ve por ' + e.tv[0] : ''}. Horario en hora argentina y dónde verlo.`, image: [`${SITE}/icon-512.png`] })) } : null;
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
+}
+
+// Página por partido: "River Plate vs Independiente: a qué hora juegan y dónde verlo" (hora y canal de Argentina y México)
+function matchPage(s, a, b, D, ev, teams, comps, now) {
+  const pair = ev.filter(e => (e.hs === a && e.as === b) || (e.hs === b && e.as === a)).sort((x, y) => x.t.localeCompare(y.t));
+  const up = pair.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3), last = pair.filter(e => e.st === 'post').pop();
+  const e = up[0] || last;
+  const kp = (D.kn && D.kn.p) || {};
+  const reg = kp[`${a}-vs-${b}`] || kp[`${b}-vs-${a}`];
+  if (!e && !reg) return new Response(page({ title: 'No encontramos ese partido | Butaca', desc: '', canonical: `${SITE}/donde-ver/`, body: '<h1>No encontramos ese partido</h1><p class="sub">Puede que no esté en los próximos días.</p><a class="cta" href="/donde-ver/">Ver todos los equipos</a>' }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  const H = e ? e.h : reg[0], A = e ? e.a : reg[1], hs = e ? e.hs : reg[2], as = e ? e.as : reg[3], cs = e ? e.cs : reg[4];
+  const canon = `${SITE}/donde-ver/${hs}-vs-${as}`;
+  const live = e && e.st === 'in', done = e && e.st === 'post';
+  const verb = e && e.s === 'f1' ? 'corren' : 'juegan';
+  const title = `${H} vs ${A}: a qué hora ${verb} y dónde verlo | Butaca`;
+  const desc = e && !done ? `${H} vs ${A} (${e.c}): ${fecha(e.t)}, ${hora(e.t)} h de Argentina y ${horaZ(e.t, MX)} h de México${e.tv ? '. En Argentina, por ' + e.tv[0] : ''}${e.tm ? '; en México, por ' + e.tm[0] : ''}.` : `${H} vs ${A}: horario y dónde ver el próximo partido en Argentina y México.`;
+  const box = !e ? `<div class="next"><div class="when">Sin partido confirmado en los próximos días</div><div class="d">Apenas se confirme, el horario y el canal aparecen acá.</div></div>`
+   : `<div class="next"><div class="d">${live ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : done ? 'Último partido' : 'Próximo partido'} · ${esc(e.c)}${e.stg ? ' · ' + esc(e.stg) : ''}</div>
+<div class="when">${esc(H)} vs ${esc(A)}${done && e.sc ? ` <span class="r">${esc(e.sc[0])}-${esc(e.sc[1])}</span>` : ''}</div><div>${esc(fecha(e.t))}</div>
+${done ? '' : `<div class="mt" style="margin-top:10px"><div><div class="d">🇦🇷 Argentina</div><b>${esc(hora(e.t))} h</b>${e.tv ? `<div class="tv">📺 ${esc(e.tv[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div><div><div class="d">🇲🇽 México</div><b>${esc(horaZ(e.t, MX))} h</b>${e.tm ? `<div class="tv">📺 ${esc(e.tm[0])}</div>` : '<div class="d">Canal a confirmar</div>'}</div></div>`}</div>`;
+  const more = pair.filter(x => x !== e && x.st !== 'post').slice(0, 4);
+  const body = `<h1>${esc(H)} vs ${esc(A)}: a qué hora ${verb} y dónde verlo</h1>
+<p class="sub">Horario de Argentina y México · actualizado ${esc(hora(D._at))} h (ARG)</p>
+${box}
+${more.length ? `<h2>Próximos cruces</h2><ul class="m">${more.map(x => line(x, null)).join('')}</ul>` : ''}
+<a class="cta" style="background:#25d366;color:#fff" href="${WA}">💬 Recibí la agenda diaria por WhatsApp</a>
+<a class="cta" href="/">Todos los partidos de hoy y dónde verlos</a>
+<h2>Más de estos equipos</h2><div class="chips"><a href="/donde-ver/${hs}">${esc(H)}</a><a href="/donde-ver/${as}">${esc(A)}</a>${cs && comps.has(cs) ? `<a href="/donde-ver/${cs}">${esc(comps.get(cs))}</a>` : ''}<a href="/partidos-de-hoy">Partidos de hoy</a></div>`;
+  const ld = e && !done ? { '@context': 'https://schema.org', ...ldEvent(e) } : null;
+  if (ld) { ld.location = { '@type': 'VirtualLocation', url: canon }; ld.description = desc; }
+  return html(page({ title, desc, canonical: canon, body, ld, foot: 'Horarios de Argentina y México. Los canales pueden cambiar.' }));
 }

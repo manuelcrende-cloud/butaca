@@ -15,7 +15,7 @@ function build(out, html) {
   let dirs = []; try { dirs = fs.readdirSync(path.join(out, 'sb')); } catch (_) { return; }
   for (const dir of dirs) {
     const p = dir.replace('_', '/'); const L = comps[p]; if (!L || !/^(soccer|rugby|basketball|football)\//.test(p)) continue;
-    const W = WATCH[L.comp]; const tv = W ? (W.AR || W.sur || W.all || null) : null;
+    const W = WATCH[L.comp]; const tv = W ? (W.AR || W.sur || W.all || null) : null; const tvm = W ? (W.MX || W.all || null) : null;
     for (const f of fs.readdirSync(path.join(out, 'sb', dir))) {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'sb', dir, f), 'utf8')); } catch (_) { continue; }
       for (const e of j.events || []) {
@@ -29,7 +29,7 @@ function build(out, html) {
         if (!hn || !an || /^(TBD|Por definir)/i.test(hn + an)) continue;
         seen.add(e.id); const hid = String(h.team.id || ''), aid = String(a.team.id || '');
         const st = e.status && e.status.type && e.status.type.state;
-        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
+        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
       }
     }
   }
@@ -45,8 +45,9 @@ function build(out, html) {
   ev.forEach(e => delete e._ids);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
-  let kn = { t: {}, c: {}, a: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
+  let kn = { t: {}, c: {}, a: {}, p: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
   for (const [n, c] of old) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
+  kn.p = kn.p || {}; for (const e of ev) kn.p[e.hs + '-vs-' + e.as] = [e.h, e.a, e.hs, e.as, e.cs];
   for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
   for (const k in ath) kn.a[k] = ath[k].n;
   fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn }));

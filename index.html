@@ -2195,6 +2195,20 @@ async function loadSTV(){
     if(zonas.length)v.push({id:'zonas',label:'Zonas',tables:zonas});
     if(v.length){STV['futbol|Primera Nacional']=v;if(!COMPS.some(c=>tkey(c)==='futbol|Primera Nacional'))COMPS.push({s:'futbol',comp:'Primera Nacional'})}
   }));
+  // Eliminatorias Conmebol: tabla
+  jobs.push(getJSON('https://site.api.espn.com/apis/v2/sports/soccer/fifa.worldq.conmebol/standings?lang=es&region=ar').then(j=>{const ch=(j.children||[]).filter(c=>c.standings&&(c.standings.entries||[]).length);if(!ch.length)return;
+    STV['futbol|Eliminatorias Conmebol']=[{id:'tabla',label:'Posiciones',tables:ch.map(c=>soccerTable(c.standings.entries,'',[[1,6,'z1','Clasifica al Mundial'],[7,7,'z2','Repechaje']]))}]}).catch(()=>{}));
+  // NCAA (universitario): cuadro del Playoff, ranking del comité y conferencias
+  jobs.push((async()=>{try{const r=await fetch(MIRROR.replace(/sb\/$/,'')+'u/ncaaf.json?t='+Math.floor(Date.now()/60e3),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=[];
+    const RN=[[/First Round/i,'Primera ronda'],[/Quarterfinal/i,'Cuartos de final'],[/Semifinal/i,'Semifinales'],[/National Championship/i,'Final']];
+    const bowl=nt=>(String(nt).match(/(?:at the|at) (?:the )?(.+?)(?: Presented by.*)?$/i)||[])[1]||'';
+    const rounds=RN.map(([re,l])=>[l,(j.post||[]).filter(x=>re.test(x.nt)).sort((x,y)=>x.t.localeCompare(y.t)).map(x=>{const nm=s=>(s.r?s.r+' ':'')+s.n;const started=x.st&&x.st!=='pre';
+      return {a:nm(x.a),b:nm(x.h),sa:started?String(x.a.s):null,sb:started?String(x.h.s):null,w:x.a.w?'a':x.h.w?'b':null,info:new Date(x.t).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:tz()})+(bowl(x.nt)?' · '+bowl(x.nt).replace(/^(Vrbo|Goodyear|Chick-fil-A|Capital One|Allstate|Prudential) /,''):'')}})]).filter(r=>r[1].length);
+    if(rounds.length)v.push({id:'playoff',label:'Playoff',bracketData:rounds});
+    if((j.seeds||[]).length)v.push({id:'siembra',label:'Siembra',tables:[{title:'College Football Playoff · 12 equipos',cols:[CL,CT,{h:'Récord',pt:1}],rows:j.seeds.map(x=>[x.r,x.t,x.rec]),zones:j.seeds.map(x=>x.bye?'z1':''),legend:[['z1','Pasa directo a cuartos']]}]});
+    if((j.rank||[]).length)v.push({id:'ranking',label:'Ranking',tables:[{title:/Committee/.test(j.rkName)?'Ranking del comité del Playoff':'Ranking AP',cols:[CL,CT,{h:'Récord',pt:1}],rows:j.rank.map(x=>[x.r,x.t,x.rec]),zones:[],legend:[]}]});
+    if((j.confs||[]).length)v.push({id:'conf',label:'Conferencias',tables:j.confs.map(c=>({title:c.n.replace(/ Conference$/,''),cols:[CL,CT,{h:'Conf.'},{h:'Total',pt:1}],rows:c.rows.map((x,i)=>[i+1,x.t,x.c,x.o]),zones:[],legend:[]}))});
+    if(v.length)STV['nfl|NCAA (universitario)']=v}catch(_){}})());
   // NBA: conferencias
   jobs.push(getJSON('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?lang=es&region=ar').then(j=>{
     const ch=j.children||[];if(!ch.length)return;const conf=[[1,6,'z1','Playoffs'],[7,10,'z2','Play-in']];
@@ -2247,7 +2261,7 @@ function tablesHTML(v){
 }
 
 /* ---------- copas, tenis, rugby y pádel ---------- */
-const RD_ES={'First Stage':'Primera fase','Second Stage':'Segunda fase','Third Stage':'Tercera fase','Rd of 16':'Octavos de final','Round of 16':'Octavos de final','Quarterfinals':'Cuartos de final','Semifinals':'Semifinales','Final':'Final','Knockout Round Playoffs':'Playoffs','Knockout Playoffs':'Playoffs'};
+const RD_ES={'Round of 64':'32avos de final','Round of 32':'16avos de final','First Round':'Primera ronda','Second Round':'Segunda ronda','Third Round':'Tercera ronda','Fourth Round':'Cuarta ronda','Fifth Round':'Quinta ronda','Seventh Round':'Séptima ronda','Eighth Round':'Octava ronda','Round One':'Primera ronda','Preliminary Round':'Ronda preliminar','Qualifying Round':'Ronda previa','Qualifying Play-In':'Repechaje','Playoff':'Desempate','Finals':'Final','Final ':'Final','Octavos de Final':'Octavos de final','Cuartos de Final':'Cuartos de final','First Stage':'Primera fase','Second Stage':'Segunda fase','Third Stage':'Tercera fase','Rd of 16':'Octavos de final','Round of 16':'Octavos de final','Quarterfinals':'Cuartos de final','Semifinals':'Semifinales','Final':'Final','Knockout Round Playoffs':'Playoffs','Knockout Playoffs':'Playoffs'};
 function tiesFrom(evs){
   const m=new Map();
   evs.forEach(ev=>{const c=ev.competitions[0];const H=c.competitors.find(x=>x.homeAway==='home'),A=c.competitors.find(x=>x.homeAway==='away');if(!H||!A)return;
@@ -2262,13 +2276,14 @@ function tiesFrom(evs){
     const info=legs.length>1?(done?`Global · ${legs.map(l=>`${l.H.score}-${l.A.score}`).join(' / ')}`:'Ida y vuelta'):(new Date(legs[0].ev.date).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:tz()})+(legs[0].c.venue?' · '+legs[0].c.venue.fullName:''));
     return {a,b,sa:started?String(sa)+(pa!=null?` (${pa})`:''):null,sb:started?String(sb)+(pb!=null?` (${pb})`:''):null,w,info}});
 }
-async function loadCup(key,path,groupConf,groupLabel){
+async function loadCup(key,path,groupConf,groupLabel,allKO){
   try{
     const [sb,st]=await Promise.all([getJSON(`${LIVE.base}${path}/scoreboard?dates=${TODAY.slice(0,4)}&limit=500&lang=es&region=ar`),getJSON(`https://site.api.espn.com/apis/v2/sports/${path}/standings?lang=es&region=ar`).catch(()=>({}))]);
     const cal=(sb.leagues&&sb.leagues[0]&&sb.leagues[0].calendar&&sb.leagues[0].calendar[0]&&sb.leagues[0].calendar[0].entries)||[];
     const evs=sb.events||[];const rounds=[];
-    cal.forEach(r=>{const es=RD_ES[r.label]||r.label;if(/Group|League Phase/i.test(r.label))return;
-      const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),/Stage|Qualif|Prelim|Round [123]\b/i.test(r.label)])});
+    cal.forEach(r=>{const es=RD_ES[r.label]||r.label;if(/Group|Grupos|League Phase/i.test(r.label))return;
+      const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),!allKO&&!/Octavos|Cuartos|Semifinal|^Final|Playoffs/i.test(es)])});
+    if(!cal.length&&evs.length&&!(st.children||[]).length)rounds.push(['Final',tiesFrom(evs),false]);
     const views=[];
     const ch=st.children||[];
     if(ch.length)views.push({id:'grupos',label:groupLabel||'Fase de grupos',tables:ch.map(c=>soccerTable(c.standings.entries,ch.length>1?c.name:'',groupConf))});
@@ -2468,6 +2483,8 @@ setupPadel();setupMore();setupRugbyComps();render();refreshLive();loadStandings(
 loadCup('futbol|Copa Libertadores','soccer/conmebol.libertadores',[[1,2,'z1','Octavos de final'],[3,3,'z2','Pasa a la Sudamericana']]);
 loadCup('futbol|Europa League','soccer/uefa.europa',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');
 loadCup('futbol|Conference League','soccer/uefa.europa.conf',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');
+loadCup('futbol|Copa Sudamericana','soccer/conmebol.sudamericana',[[1,1,'z1','Octavos de final'],[2,2,'z2','Playoffs de octavos']]);
+[['Copa Argentina','arg.copa',1],['Copa Intercontinental','fifa.intercontinental_cup',1],['Recopa Sudamericana','conmebol.recopa',1],['Concacaf Champions','concacaf.champions',1],['FA Cup','eng.fa'],['Carabao Cup','eng.league_cup'],['Copa del Rey','esp.copa_del_rey'],['Supercopa de España','esp.super_cup',1],['Coppa Italia','ita.coppa_italia'],['DFB Pokal','ger.dfb_pokal'],['Copa de Francia','fra.coupe_de_france'],['Copa do Brasil','bra.copa_do_brazil'],['UEFA Nations League','uefa.nations'],['Mundial de Clubes','fifa.cwc']].forEach(([c,id,all])=>loadCup('futbol|'+c,'soccer/'+id,[[1,2,'z1','Octavos de final']],'Fase de grupos',all));
 loadCup('futbol|Champions League','soccer/uefa.champions',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');
 }
 </script>

@@ -67,7 +67,7 @@ function extraUrls(now) {
   u.push(`${S}basketball/nba/standings?lang=es&region=ar`, `${S}football/nfl/standings?lang=es&region=ar`, `${S}football/nfl/standings?level=3`, `${S}racing/f1/standings`);
   for (const id of [270559, 267979, 271937, 270557]) u.push(`${S}rugby/${id}/standings?season=${RY}`);
   u.push(`${S}rugby/242041/standings`, `${S}rugby/271937/standings?season=${RY - 1}`);
-  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf']) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
+  for (const p of ['soccer/conmebol.libertadores', 'soccer/uefa.champions', 'soccer/conmebol.sudamericana', 'soccer/uefa.europa', 'soccer/uefa.europa.conf'].concat(CUPS)) u.push(`${BASE}${p}/scoreboard?dates=${Y}&limit=500&lang=es&region=ar`);
   u.push(`${BASE}tennis/atp/scoreboard?dates=${Y}`, `${BASE}tennis/wta/scoreboard?dates=${Y}`, `${BASE}tennis/atp/rankings`, `${BASE}tennis/wta/rankings`);
   u.push('https://api.worldaquatics.com/fina/competitions/5052/events');
   for (const p of ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl']) u.push(`${BASE}${p}/scoreboard?dates=${Y}`);
@@ -101,6 +101,28 @@ async function probe(now) {
     try { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)', Accept: 'application/json' } }); const t = await r.text(); fs.mkdirSync(path.join(OUT, 'probe'), { recursive: true }); fs.writeFileSync(path.join(OUT, 'probe', i + '.txt'), `${u}\n${r.status} ${r.headers.get('content-type')}\n` + t.slice(0, 200000)); } catch (e) { console.error('sondeo', u, e.message); }
     await sleep(300);
   }
+}
+
+// Copas de fútbol (cuadro de cruces en la app): se baja el año completo
+const CUPS = ['soccer/arg.copa', 'soccer/fifa.intercontinental_cup', 'soccer/conmebol.recopa', 'soccer/concacaf.champions', 'soccer/uefa.nations', 'soccer/eng.fa', 'soccer/eng.league_cup', 'soccer/esp.copa_del_rey', 'soccer/esp.super_cup', 'soccer/ita.coppa_italia', 'soccer/ger.dfb_pokal', 'soccer/fra.coupe_de_france', 'soccer/bra.copa_do_brazil', 'soccer/fifa.cwc'];
+
+// NCAA de fútbol americano: conferencias, ranking del comité, siembra y cuadro del College Football Playoff (archivo liviano)
+async function ncaaf(now) {
+  try {
+    const H = { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } }, F = u => fetch(u, H).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const [st, rk, ps] = await Promise.all([F('https://site.api.espn.com/apis/v2/sports/football/college-football/standings'), F(`${BASE}football/college-football/rankings`), F(`${BASE}football/college-football/scoreboard?seasontype=3&groups=80&limit=200`)]);
+    const g = (e, t) => ((e.stats || []).find(x => x.type === t) || {}).displayValue || '';
+    const conf = c => ({ n: c.name, rows: ((c.standings || {}).entries || []).map(e => ({ t: e.team.shortDisplayName || e.team.displayName, seed: +g(e, 'playoffseed') || 99, c: g(e, 'vsconf'), o: g(e, 'total') })).sort((a, b) => a.seed - b.seed) });
+    const confs = (st.children || []).flatMap(c => c.children ? c.children.map(conf) : [conf(c)]).filter(c => c.rows.length);
+    const R = rk.rankings || [], pick = re => R.find(x => re.test(x.name || ''));
+    const rl = x => (x ? (x.ranks || []).map(r => ({ r: r.current, t: (r.team && (r.team.nickname || r.team.location)) || '', rec: r.recordSummary || '', seed: r.seed || null, bye: !!r.firstRoundBye })) : []);
+    const rank = rl(pick(/Committee/) || pick(/AP Top/)), seeds = rl(pick(/Seeding/)), rkName = (pick(/Committee/) || pick(/AP Top/) || {}).name || '';
+    const side = c => c ? { n: (c.team && (c.team.shortDisplayName || c.team.displayName)) || 'A definir', s: c.score, w: !!c.winner, r: (c.curatedRank && c.curatedRank.current < 99) ? c.curatedRank.current : null } : { n: 'A definir' };
+    const post = (ps.events || []).map(e => { const c = (e.competitions || [])[0] || {}, nt = ((c.notes || [])[0] || {}).headline || ''; const cs = c.competitors || []; return { id: e.id, t: e.date, nt, st: e.status && e.status.type && e.status.type.state, h: side(cs.find(x => x.homeAway === 'home')), a: side(cs.find(x => x.homeAway === 'away')), v: c.venue && c.venue.fullName }; }).filter(x => /College Football Playoff|National Championship/i.test(x.nt));
+    if (!confs.length && !rank.length && !post.length) return;
+    const f = path.join(OUT, 'u', 'ncaaf.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ _at: now.toISOString(), rkName, rank, seeds, confs, post }));
+  } catch (e) { console.error('falló ncaaf', e.message); }
 }
 
 // EuroLeague (API oficial pública): calendario completo + tabla, en un archivo liviano
@@ -612,6 +634,7 @@ function publish() {
     if (n % 15 === 1) await extras(new Date());
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 3 === 0) await euroleague(new Date());
+    if (n % 6 === 2) await ncaaf(new Date());
     if (n % 3 === 1) await aquatics(new Date());
     if (n % 2 === 0) await extras(new Date(), FREQ);
     await basket(new Date());

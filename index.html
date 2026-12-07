@@ -2476,7 +2476,7 @@ function setupPadel(){
 
 setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);
 setTimeout(loadRugbyESPN,2500);
-setupXV();const _bk=()=>{loadEuroleague();loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
+setupXV();const _bk=()=>{loadEuroleague();/* Liga Nacional, ACB y vóley: apagados (el plan gratis de API-Sports no da la temporada actual). Prender con AS_ON=true si se paga. */if(typeof AS_ON!=='undefined'&&AS_ON){loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')}};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
 {const _r=render;render=function(){_r.apply(this,arguments);try{liveEnter()}catch(_){}}}
 window.__bt={COMPS,tkey,render,go:(v,t)=>{VIEW=v;TAB=t;render()},LIVE,argOf,keyOf,get EV(){return EV},setDay:k=>{DAY=k;render()}};
 setInterval(()=>{if(document.hidden)return;LIVE.standDone=false;loadStandings();loadSTV()},5*60e3);

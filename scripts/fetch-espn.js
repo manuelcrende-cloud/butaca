@@ -637,8 +637,8 @@ function publish() {
     if (n % 6 === 2) await ncaaf(new Date());
     if (n % 3 === 1) await aquatics(new Date());
     if (n % 2 === 0) await extras(new Date(), FREQ);
-    await basket(new Date());
-    await volley(new Date());
+    if (process.env.AS_ON) await basket(new Date()); // plan gratis de API-Sports no da la temporada actual
+    if (process.env.AS_ON) await volley(new Date());
     await flushPush();
     await digest();
     await preStart();

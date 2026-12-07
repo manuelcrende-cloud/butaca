@@ -28,7 +28,7 @@ def day(d, start):
     for i, ev in enumerate(d['events'][:4]):
         delay = start + 0.35 + i * 0.28
         rows += f'''<div class="row" style="animation: up .55s cubic-bezier(.2,.8,.2,1) {delay:.2f}s both">
-          <div class="h">{e(ev["hora"])}</div><div><div class="c">{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="tv">{e(ev.get("tv") or "")}</div></div></div>'''
+          <div class="h{' hl' if len(ev['hora'])>5 else ''}">{e(ev["hora"]).replace(' ','<br>',1) if len(ev['hora'])>5 else e(ev["hora"])}</div><div><div class="c">{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="tv">{e(ev.get("tv") or "")}</div></div></div>'''
     return f'<h2>{e(d["title"])}</h2><div class="dt">{e(d["date"])} · hora argentina</div><div class="rows">{rows}</div>'
 
 def page(data):
@@ -43,7 +43,7 @@ h2{{font-weight:800;font-size:120px;letter-spacing:-2px;line-height:1}} .dt{{mar
 .rows{{margin-top:44px}}
 .row{{display:flex;align-items:center;gap:40px;padding:32px 0;border-top:2px solid #262a33}}
 .row:last-child{{border-bottom:2px solid #262a33}}
-.h{{color:#ffb000;font-weight:800;font-size:76px;width:250px;flex:none;letter-spacing:-1px}}
+.h{{color:#ffb000;font-weight:800;font-size:76px;width:250px;flex:none;letter-spacing:-1px}} .h.hl{{font-size:64px;line-height:1.02}}
 .c{{color:#9aa0aa;font-weight:700;font-size:26px;letter-spacing:3px;text-transform:uppercase}}
 .m{{font-weight:800;font-size:50px;line-height:1.1;margin-top:4px}} .tv{{color:#c9ccd3;font-size:32px;margin-top:6px;font-weight:500}}
 .ic svg{{width:240px;height:240px}} .url{{margin-top:44px;font-weight:800;font-size:64px}} .tag{{margin-top:18px;color:#ffb000;font-weight:800;font-size:48px}}

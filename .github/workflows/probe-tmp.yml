@@ -1,8 +1,0 @@
-name: probe-tmp
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          for u in donde-ver/guiseley-vs-notts-county donde-ver/barcelona-vs-manchester-city donde-ver/arsenal-vs-real-madrid; do curl -s "https://butacadeportes.com/$u" -o f.html; echo "== $u"; grep -o "<title>[^<]*" f.html; grep -o 'name="description" content="[^"]*' f.html; done

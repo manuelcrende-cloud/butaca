@@ -398,7 +398,7 @@ function detect(p, j) {
     const s = evState(e); if (!s) continue; const id = 'espn' + e.id;
     const prev = PREV.get(id); PREV.set(id, { st: s.st, name: s.name, per: s.per, sh: s.sh, sa: s.sa, reds: s.reds });
     if (!prev) continue;
-    const H = s.h.team.shortDisplayName || s.h.team.displayName, A = s.a.team.shortDisplayName || s.a.team.displayName;
+    const tn = t => { const x = String(t.shortDisplayName || '').trim(); return !x || /^[A-Z]{2,5}$/.test(x) ? t.displayName : x; }; const H = tn(s.h.team), A = tn(s.a.team);
     const keys = ['ev:' + id, sport + ':' + s.h.team.id, sport + ':' + s.a.team.id];
     const score = SCO(H, s.sh, s.sa, A), vs = VS(H, A), lgs = LGS(lg);
     const ico = { soccer: '⚽', basketball: '🏀', football: '🏈', rugby: '🏉' }[sport] || '•';

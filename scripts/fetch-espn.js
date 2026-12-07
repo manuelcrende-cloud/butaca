@@ -125,6 +125,30 @@ async function ncaaf(now) {
   } catch (e) { console.error('falló ncaaf', e.message); }
 }
 
+// Hockey: FIH Pro League (datos públicos de fih.hockey): partidos con resultado y tablas de varones y mujeres
+const FIH_SERIES = { M: 1953, F: 1954 }; // 2026-27
+async function fihPL(now) {
+  try {
+    const H = { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } };
+    const J = u => fetch(u, H).then(r => r.ok ? r.json() : null).catch(() => null);
+    const out = { _at: now.toISOString(), m: [], tab: {} };
+    for (const [g, sid] of Object.entries(FIH_SERIES)) {
+      const mj = await J(`https://www.fih.hockey/default.aspx?methodtype=3&client=8696669363&sport=5&league=0&timezone=0530&language=en&tournament=${sid}`);
+      for (const m of (mj && mj.matches) || []) {
+        const p = m.participants || []; const home = p.find(x => x.is_home === '1') || p[0], away = p.find(x => x !== home) || p[1];
+        if (!home || !away || !m.start_date) continue;
+        out.m.push({ id: m.game_id, g, t: new Date(m.start_date).toISOString(), a: home.name, b: away.name, sa: home.value || '', sb: away.value || '', st: m.event_state, res: m.result_sub_code || m.event_sub_status || '', ven: m.venue_name || '' });
+      }
+      const sj = await J(`https://www.fih.hockey/datafeeds/static/json/en/standings/${sid}_standings.json`);
+      const teams = (((((sj || {}).standings || {}).groups || [])[0] || {}).teams || {}).team || [];
+      out.tab[g] = teams.map(t => ({ pos: +t.position, n: t.team_name, pj: +t.played || 0, w: +t.wins || 0, d: +t.draws || 0, l: +t.lost || 0, sow: +t.so_win || 0, gf: +t.gf || 0, ga: +t.ga || 0, pts: +t.points || 0 })).sort((x, y) => x.pos - y.pos);
+    }
+    if (!out.m.length && !Object.values(out.tab).some(x => x.length)) return;
+    const f = path.join(OUT, 'u', 'fih_pl.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify(out));
+  } catch (e) { console.error('falló fihPL', e.message); }
+}
+
 // EuroLeague (API oficial pública): calendario completo + tabla, en un archivo liviano
 async function euroleague(now) {
   try {
@@ -637,6 +661,7 @@ function publish() {
     else if (n % 5 === 3) await quickStand(new Date());
     if (n % 3 === 0) await euroleague(new Date());
     if (n % 6 === 2) await ncaaf(new Date());
+    if (n % 3 === 1) await fihPL(new Date());
     if (n % 3 === 1) await aquatics(new Date());
     if (n % 2 === 0) await extras(new Date(), FREQ);
     if (process.env.AS_ON) await basket(new Date()); // plan gratis de API-Sports no da la temporada actual

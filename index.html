@@ -2521,7 +2521,24 @@ function setupHockey(){
   const V='Estadio Provincial de Hockey Soledad García, Córdoba';
   [['09','Los Leones','Francia','22:00'],['10','Las Leonas','China','00:30'],['10','Los Leones','Gran Bretaña','22:00'],['11','Las Leonas','Gran Bretaña','00:30'],
    ['12','Los Leones','Francia','22:00'],['13','Las Leonas','China','00:30'],['13','Los Leones','Gran Bretaña','22:00'],['14','Las Leonas','Gran Bretaña','00:30']]
-  .forEach(([d,a,b,h])=>{const e={real:1,id:'hk'+d+a.slice(-6),s:'hockey',comp:'FIH Pro League',stage:'Córdoba · '+(a==='Las Leonas'?'femenino':'masculino'),t:'2026-12-'+d+'T'+h+':00Z',a,b,st:'prog',tier:4,nat:1,c:['AR'],venue:V};STATIC.push(e);EV.push(e)});
+  .forEach(([d,a,b,h])=>{const e={real:1,hkst:1,id:'hk'+d+a.slice(-6),s:'hockey',comp:'FIH Pro League',stage:'Córdoba · '+(a==='Las Leonas'?'femenino':'masculino'),t:'2026-12-'+d+'T'+h+':00Z',a,b,st:'prog',tier:4,nat:1,c:['AR'],venue:V};STATIC.push(e);EV.push(e)});
+  loadFIH();setInterval(()=>{if(!document.hidden)loadFIH()},90e3);
+}
+/* FIH Pro League en vivo (robot → u/fih_pl.json): todos los partidos con resultado y las tablas de varones y mujeres */
+const FIH_ES={'France':'Francia','Great Britain':'Gran Bretaña','Belgium':'Bélgica','Netherlands':'Países Bajos','Germany':'Alemania','Spain':'España','Australia':'Australia','India':'India','China':'China','England':'Inglaterra','Ireland':'Irlanda','New Zealand':'Nueva Zelanda','USA':'Estados Unidos','Japan':'Japón','Pakistan':'Pakistán','Argentina':'Argentina'};
+const FIH_FL={'Francia':'fr','Gran Bretaña':'gb','Bélgica':'be','Países Bajos':'nl','Alemania':'de','España':'es','Australia':'au','India':'in','China':'cn','Inglaterra':'gb-eng','Irlanda':'ie','Nueva Zelanda':'nz','Estados Unidos':'us','Japón':'jp','Pakistán':'pk'};
+async function loadFIH(){
+  try{const r=await fetch(MIRROR.replace(/sb\/$/,'')+'u/fih_pl.json?t='+Math.floor(Date.now()/60e3),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    const nm=(x,g)=>x==='Argentina'?(g==='F'?'Las Leonas':'Los Leones'):(FIH_ES[x]||x);
+    try{Object.assign(FLAG,FIH_FL)}catch(_){}
+    const list=(j.m||[]).map(m=>{const st=m.st==='R'?'fin':m.st==='L'?'live':'prog';const a=nm(m.a,m.g),b=nm(m.b,m.g);const arg=/^L(os|as) Leon/.test(a+b)||/Leon/.test(b);
+      return {real:1,id:'fih'+m.id,s:'hockey',comp:'FIH Pro League',t:m.t,a,b,st,sa:st!=='prog'&&m.sa!==''?String(m.sa):null,sb:st!=='prog'&&m.sb!==''?String(m.sb):null,stage:(m.g==='F'?'Mujeres':'Varones')+(m.ven?' · '+m.ven.replace(/^.*?,\s*/,'').replace(/\s*\((\w+)\)$/,''):'')+(st==='fin'&&/shoot/i.test(m.res||'')?' · definido por shoot-out':''),tier:/Leon/.test(a+b)?4:2,nat:/Leon/.test(a+b)?1:0,c:/Leon/.test(a+b)?['AR']:undefined,venue:m.ven||''}});
+    if(list.length){for(let i=STATIC.length-1;i>=0;i--)if(STATIC[i].hkst)STATIC.splice(i,1);for(let i=EV.length-1;i>=0;i--)if(EV[i].hkst)EV.splice(i,1);LIVE.cache.set('fih|pl',list)}
+    const T=(rows,g)=>({title:g==='F'?'Mujeres · Las Leonas':'Varones · Los Leones',cols:[CL,CT,{h:'PJ'},{h:'G'},{h:'E'},{h:'P'},{h:'DG',dif:1},{h:'Pts',pt:1}],rows:rows.map(x=>[x.pos,nm(x.n,g),x.pj,x.w,x.d,x.l,(x.gf-x.ga>0?'+':'')+(x.gf-x.ga),x.pts]),zones:rows.map((x,i)=>i===0?'z1':i===rows.length-1?'z4':''),legend:[['z1','Campeón'],['z4','Desciende a la Nations Cup']],foot:'Victoria 3 pts · empate y shoot-out ganado 2 · empate y shoot-out perdido 1. Fuente: FIH.'});
+    const v=[];if((j.tab||{}).M&&j.tab.M.length)v.push({id:'varones',label:'Varones',tables:[T(j.tab.M,'M')]});if((j.tab||{}).F&&j.tab.F.length)v.push({id:'mujeres',label:'Mujeres',tables:[T(j.tab.F,'F')]});
+    if(v.length)STV['hockey|FIH Pro League']=v;
+    merge();render();
+  }catch(_){}
 }
 setupPadel();setupHockey();setupMore();setupRugbyComps();render();refreshLive();loadStandings();loadSTV();loadTennis();const _more=()=>{loadGolf();loadCombat();loadSwim()};_more();setInterval(()=>{if(!document.hidden)_more()},2*60e3);
 loadCup('futbol|Copa Libertadores','soccer/conmebol.libertadores',[[1,2,'z1','Octavos de final'],[3,3,'z2','Pasa a la Sudamericana']]);

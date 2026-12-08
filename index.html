@@ -1081,13 +1081,14 @@ const REL=["futbol|Torneo Clausura", "futbol|Copa Argentina", "futbol|Eliminator
 const relBase=k=>{const L=(P.relOrder&&P.relOrder.length)?P.relOrder:REL;const i=L.indexOf(k);return i<0?(L===REL?99:200+REL.indexOf(k)):i};
 const sportIdx=s=>{const so=(P.sportOrder&&P.sportOrder.length)?P.sportOrder:[];const i=so.indexOf(s);if(i>=0)return i;const ks=Object.keys(SPORTS);return 50+ks.indexOf(s)};
 const relOf=k=>{if(!k)return 1e6;const pi=(P.pins||[]).indexOf(k);if(pi>=0)return pi;const di=(P.down||[]).indexOf(k);if(di>=0)return 100000+di;return 1000+relBase(k)};
+const agOrd=k=>{const r=relOf(k);if(r<1000||r>=100000)return r;return 2000+sportIdx(k.split('|')[0])*1000+relBase(k)};
 const IND=['tenis','f1','padel','golf','motor','combate','olimp'];
 function unitFor(s,n){const U={tenis:['torneo','torneos'],f1:['sesión','sesiones'],padel:['jornada','jornadas'],golf:['ronda','rondas'],motor:['carrera','carreras'],combate:['velada','veladas'],olimp:['jornada','jornadas']}[s]||['partido','partidos'];return n+' '+(n===1?U[0]:U[1])}
 function byComp(evs){
   const m=new Map();evs.forEach(e=>{const k=tkey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
   const ORD={live:0,prog:1,fin:2};const gs=[...m.entries()].map(([k,g])=>({k,g:g.sort((a,b)=>((ORD[a.st]??1)-(ORD[b.st]??1))||byTime(a,b)),fav:g.some(isFav),s:Math.max(...g.map(e=>score(e).s))}));
   const hl=g=>g.some(e=>(e.s==='f1'&&/carrera/i.test((e.one||'')+' '+(e.stage||'')))||/^(Argentina|Los Pumas)$/.test(e.a||'')||/^(Argentina|Los Pumas)$/.test(e.b||''));
-  const rk=x=>{const r=relOf(x.k);return r>=1000&&r<100000&&hl(x.g)?Math.min(r,1000.5):r};
+  const rk=x=>{const r=agOrd(x.k);return r>=1000&&r<100000&&hl(x.g)?1000.5:r};
   gs.sort((x,y)=>(y.fav-x.fav)||(rk(x)-rk(y))||(y.s-x.s));
   return gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?' '+cflag(k):' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');const lg=llogo(k);return group(k,lg+title,lg?null:sp[1],g,fav?'f':'',false,k)}).join('');
 }
@@ -1562,9 +1563,9 @@ function render(){
     gs.sort((x,y)=>(y.fav-x.fav)||(relOf(x.k)-relOf(y.k))||(y.s-x.s));
     html=gs.map(({k,g,fav})=>{const e=g[0];const sp=SPORTS[e.s];const title=e.comp===sp[0]?esc(sp[0]):esc(e.comp)+(e.s==='futbol'?'':' <span style="font-weight:500;color:var(--mut)">· '+esc(sp[0])+'</span>');return group(k,title,sp[1],g,fav?'f':'',false,k)}).join('');
   }
-  const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(relOf(tkey(x))-relOf(tkey(y))));
+  const lv=evs.filter(e=>e.st==='live').sort((x,y)=>(isFav(y)-isFav(x))||(agOrd(tkey(x))-agOrd(tkey(y))));
   if(lv.length){const lg=new Map();lv.forEach(e=>{const k=tkey(e);if(!lg.has(k))lg.set(k,[]);lg.get(k).push(e)});
-    const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(relOf(x[0])-relOf(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];const go=COMPS.some(c=>tkey(c)===k);return `<${go?'a href="#" data-gocompv="'+esc(k)+'"':'div'} class="lvg${go?' lvgo':''}">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}${go?'<span class="lvar">Tabla y fixture ›</span>':''}</${go?'a':'div'}>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
+    const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(agOrd(x[0])-agOrd(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];const go=COMPS.some(c=>tkey(c)===k);return `<${go?'a href="#" data-gocompv="'+esc(k)+'"':'div'} class="lvg${go?' lvgo':''}">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}${go?'<span class="lvar">Tabla y fixture ›</span>':''}</${go?'a':'div'}>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
     html=`<section class="livebox grp"><div class="gh"><button class="lvt" id="lvtog" aria-expanded="${!P.liveHide}" title="${P.liveHide?'Mostrar':'Ocultar'} los partidos en vivo"><span class="car">${P.liveHide?'▸':'▾'}</span><b class="lvh"><i class="ldot"></i>En vivo</b></button><small>${lv.length}</small></div>${P.liveHide?'':'<div class="gb">'+COLHD+body+'</div>'}</section>`+html}
   if(evs.length<5&&(LIVE.updated||LIVE.gaveUp)){
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!compHidden(tkey(e))&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))

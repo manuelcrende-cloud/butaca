@@ -5,7 +5,7 @@
 #  "serie": "LA AGENDA",                     # opcional (otras series: "ARGENTINOS POR EL MUNDO", "EL PARTIDO DEL DÍA")
 #  "gancho": "Hoy hay Champions a las 17.\nTe digo dónde se ve.",
 #  "eventos": [{"hora": "17:00", "comp": "Champions League", "match": "Barcelona – Manchester City",
-#               "tv": "ESPN · Fox Sports", "nota": "Juega Enzo Fernández"}],   # 1 a 3 eventos; "nota" opcional
+#               "tv": "Disney+ Premium", "nota": "Juega Enzo Fernández"}],   # 1 a 3 eventos; "nota" opcional
 #  "pregunta": "¿Por dónde lo ves vos?"}
 # Zonas seguras de TikTok: nada importante en los 220 px de arriba, los 480 px de abajo ni los 150 px de la derecha.
 import asyncio, json, sys, os, html, tempfile, subprocess, shutil

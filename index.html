@@ -1107,6 +1107,9 @@ function score(e){
 
 /* ---------- agenda ---------- */
 let LOGO={};try{LOGO=JSON.parse(localStorage.getItem('bt-logos')||'{}')}catch(e){}
+// Equipos con el mismo nombre que otro de otra liga (ESPN uid → nombre propio), así no comparten escudo
+const TUID={'s:600~t:5492':'Liverpool (Montevideo)'};
+for(const k in LOGO)if(/\/soccer\/500\/5492\.png/.test(LOGO[k])&&k!=='Liverpool (Montevideo)')delete LOGO[k];
 {const U='https://urbaimagenes-cddyfadwc8dqcchn.z03.azurefd.net//img/clubs/';Object.entries({'Newman':'newman','CASI':'casi','Hindú':'hindu','Alumni':'alumni','SIC':'sic','Los Tilos':'lostilos','Belgrano Athletic':'belgrano','Regatas Bella Vista':'regatasbellavista','CUBA':'cuba','Atlético del Rosario':'rosario','La Plata':'laplata','Buenos Aires C&RC':'bacrc','Los Matreros':'losmatreros','Champagnat':'champagnat'}).forEach(([n,f])=>LOGO[n]=U+f+'.png')}
 const FLAG={'Argentina':'ar','Pumas 7':'ar','Francia':'fr','Inglaterra':'gb-eng','Irlanda':'ie','Escocia':'gb-sct','Gales':'gb-wls','Italia':'it','Sudáfrica':'za','Nueva Zelanda':'nz','Australia':'au','Japón':'jp','Fiyi':'fj','España':'es','Estados Unidos':'us','Uruguay':'uy','Chile':'cl','Brasil':'br','Alemania':'de','Portugal':'pt','Canadá':'ca','Kenia':'ke','Gran Bretaña':'gb','Samoa':'ws','Tonga':'to','Georgia':'ge','Países Bajos':'nl','Bélgica':'be','Croacia':'hr','México':'mx','Colombia':'co','Paraguay':'py','Perú':'pe','Rumania':'ro','Bolivia':'bo'};
 const PUSHWHAT={futbol:'inicio, goles, rojas, entretiempo y final',basquet:'inicio, fin de cada cuarto y final',nfl:'inicio, cada anotación, entretiempo y final',rugby:'inicio, tries, entretiempo y final',tenis:'inicio, cada set y final',f1:'inicio de cada sesión, cambios de líder en carrera y resultado con podio y Colapinto'};
@@ -1145,7 +1148,7 @@ const SHIELD='<svg class="cr gen" viewBox="0 0 24 24" aria-hidden="true"><path d
 window.SHIELD=SHIELD;
 function crest(n){const u=LOGO[n]||f1logo(n)||(FLAG[n]?`https://flagcdn.com/w40/${FLAG[n]}.png`:'');return u?`<img class="cr${FLAG[n]&&!LOGO[n]?' fl':''}" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML=SHIELD">`:SHIELD}
 let _lsT;function harvest(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>harvest(x,d+1));return}
-  if(o.team&&typeof o.team==='object'){const t=o.team;const u=t.logo||(t.logos&&t.logos[0]&&t.logos[0].href);if(u)[t.displayName,t.shortDisplayName,t.name,(NAME[t.displayName]||'')].forEach(n=>{if(n&&!LOGO[n])LOGO[n]=u})}
+  if(o.team&&typeof o.team==='object'){const t=o.team;const rn=TUID[t.uid];if(rn){t.displayName=t.name=rn;t.shortDisplayName=rn}const u=t.logo||(t.logos&&t.logos[0]&&t.logos[0].href);if(u)[t.displayName,t.shortDisplayName,t.name,(NAME[t.displayName]||'')].forEach(n=>{if(n&&!LOGO[n])LOGO[n]=u})}
   for(const k in o)if(o[k]&&typeof o[k]==='object')harvest(o[k],d+1);
   clearTimeout(_lsT);_lsT=setTimeout(()=>{try{localStorage.setItem('bt-logos',JSON.stringify(LOGO))}catch(e){}},800)}
 function teamTxt(name){const f=P.favs.includes(name);return `<span class="tn${f?' f':''}">${crest(name)}${f?STAR:''}${esc(name)}</span>`}
@@ -1220,7 +1223,7 @@ function fromRugbyAll(j){return (j.events||[]).map(ev=>{const m=(ev.uid||'').mat
 async function loadEuroleague(){
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);const r=await fetch(MIRROR.replace(/sb\/$/,'')+'u/euroleague.json?t='+Math.floor(Date.now()/60e3),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)return;const j=await r.json();
     const nm=x=>canon(x.ab||x.n);const now=Date.now();
-    const list=(j.games||[]).filter(g=>g.utc&&Math.abs(Date.parse(g.utc)-now)<45*864e5).map(g=>{const t=Date.parse(g.utc);[g.h,g.a].forEach(x=>{if(x.crest&&!LOGO[nm(x)])LOGO[nm(x)]=x.crest});
+    const list=(j.games||[]).filter(g=>g.utc&&Math.abs(Date.parse(g.utc)-now)<45*864e5).map(g=>{const t=Date.parse(g.utc);[g.h,g.a].forEach(x=>{if(x.crest)[nm(x),canon(x.n)].forEach(k=>{if(k&&!LOGO[k])LOGO[k]=x.crest})});
       const live=!g.played&&t<=now&&now-t<3*3600e3&&(g.h.s||g.a.s);
       return {real:1,id:'el'+g.id,s:'basquet',comp:'EuroLeague',t:new Date(t).toISOString(),a:nm(g.h),b:nm(g.a),fa:g.h.code?'el:'+g.h.code:'',fb:g.a.code?'el:'+g.a.code:'',st:g.played?'fin':live?'live':'prog',sa:g.played||live?String(g.h.s):null,sb:g.played||live?String(g.a.s):null,stage:(g.phase&&g.phase!=='Regular Season'?g.phase+' · ':'')+'Fecha '+g.round,tier:3,venue:g.venue?g.venue.replace(/\w\S*/g,w=>w[0]+w.slice(1).toLowerCase()):''}});
     LIVE.cache.set('euroleague|all',list);

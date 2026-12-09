@@ -505,6 +505,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .tvq,.rpq{display:flex!important;align-items:center;gap:4px;min-width:0}
 .tvn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tvq .more,.rpq .more{flex:none;margin-left:2px}
+.time.tbc{font-size:10px;line-height:1.1;white-space:normal;letter-spacing:.02em}
 .ev>summary>.sg{font-weight:500}
 .ev .lv{display:inline-flex;align-items:center;gap:4px;background:none!important;color:#d4343a!important;font:800 12px/1 Inter,system-ui,sans-serif!important;padding:0!important}
 .ev .lv::before{content:'';width:6px;height:6px;border-radius:50%;background:#e5484d;animation:lp 1.2s infinite}
@@ -610,7 +611,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (max-width:760px){
  .ev>summary,.grp .ev>summary{grid-template-columns:46px minmax(0,1fr) auto!important;gap:8px!important;padding:9px 12px!important;min-height:44px}
  .ev>summary>.sg,.rpq,.colh{display:none!important}
- .tvq{grid-column:auto!important;margin:0!important;max-width:70px;justify-content:flex-end;font-size:11px}
+ .tvq{grid-column:auto!important;margin:0!important;max-width:78px;justify-content:flex-end;font-size:11px;text-align:right}
+ .tvq .tvn,.tvq .tvn .ch{white-space:normal!important;line-height:1.15;text-overflow:clip}
  .tvq .tvn .sep,.tvq .tvn .sep~*{display:none}
  .more.dsk{display:none}.more.mob{display:inline-block}
  .ev .mt{white-space:normal;line-height:1.25}
@@ -1181,6 +1183,7 @@ const WATCH={
  'WTA':{IT:['Sky Sport · NOW','A confirmar'],AR:['Disney+ Premium','A confirmar'],all:['Disney+ Premium · WTA TV','A confirmar'],ES:['DAZN','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
  'Champions League':{IT:['Sky Sport · NOW · Prime Video (miércoles)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium'],MX:['HBO Max · FOX One (según el partido)','HBO Max · FOX One'],ES:['Movistar+','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['Stan Sport','A confirmar']},
  'Torneo Clausura':{AR:['ESPN Premium o TNT Sports','ESPN Premium o TNT Sports'],ES:['Movistar+ · Fanatiz','A confirmar'],US:['TyC Sports Internacional · Fanatiz','A confirmar'],MX:['Disney+ Premium · Fanatiz','A confirmar']},
+ 'Copa Intercontinental':{MX:['ViX Premium · TUDN','ViX Premium']},
  'Liga MX':{MX:['Según el partido: Canal 5 · TUDN · ViX / Azteca 7 · FOX','ViX'],sur:['Disney+ Premium','Disney+ Premium'],US:['TUDN · ViX · FOX (según el partido)','A confirmar']},
  'Copa Libertadores':{AR:['Disney+ Premium','Disney+ Premium'],all:['ESPN · Disney+ Premium','Disney+ Premium'],US:['beIN Sports · Fanatiz','A confirmar']},
  'Fórmula 1':{IT:['Sky Sport · NOW · TV8 (algunos GP)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],sur:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],MX:['Sky Sports F1 · Televisa','F1 TV Pro'],ES:['DAZN','A confirmar'],US:['Apple TV','A confirmar'],AU:['Kayo · Foxtel','A confirmar']},
@@ -1287,7 +1290,7 @@ function scorers(e){
   if(e.leaders){const f=x=>x?`${esc(x.who)} ${esc(x.val)} ${esc(x.cat.toLowerCase())}`:'';return `<span class="scr"><span>${f(e.leaders.a)}</span><span>${f(e.leaders.b)}</span></span>`}
   return '';
 }
-const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarplus.es'],['ESPN+','plus.espn.com'],['Peacock','peacocktv.com'],['USA Network','usanetwork.com'],['NBC','nbc.com'],['CBS','cbs.com'],['beIN Sports','beinsports.com'],['Fandango','fandango.com'],['Stan Sport','stan.com.au'],['Kayo','kayosports.com.au'],['Foxtel','foxtel.com.au'],['7plus','7plus.com.au'],['Tennis Channel','tennischannel.com'],['WTA TV','wtatv.com'],['NBA League Pass','nba.com'],['NFL Game Pass','nfl.com'],['RugbyPass TV','rugbypass.tv'],['ESPN Premium','espn.com'],['Disney+ Premium','disneyplus.com'],['Disney+','disneyplus.com'],['TNT Sports','tntsports.com.ar'],['Fox Sports','foxsports.com'],['FOX One','foxone.com'],['FOX','fox.com'],['DSPORTS','directvsports.com'],['DGO','www.directvgo.com'],['Fanatiz','fanatiz.com'],['Flow','www.flow.com.ar'],['HBO Max','hbomax.com'],['Prime Video','primevideo.com'],['Sky Sports F1','skysports.com'],['Sky Sport','sport.sky.it'],['NOW','nowtv.it'],['TV8','tv8.it'],['Sky Sports','skysports.com'],['F1 TV Pro','formula1.com'],['F1 TV','formula1.com'],['DAZN','dazn.com'],['TUDN','tudn.com'],['Televisa','televisa.com'],['ViX','vix.com'],['Azteca 7','tvazteca.com'],['Canal 5','televisa.com'],['TyC Sports','tycsports.com'],['TV Pública','tvpublica.com.ar'],['Telefe','telefe.com'],['Apple TV','tv.apple.com'],['YouTube','youtube.com'],['Paramount+','paramountplus.com'],['ESPN','espn.com']];
+const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarplus.es'],['ESPN+','plus.espn.com'],['Peacock','peacocktv.com'],['USA Network','usanetwork.com'],['NBC','nbc.com'],['CBS','cbs.com'],['beIN Sports','beinsports.com'],['Fandango','fandango.com'],['Stan Sport','stan.com.au'],['Kayo','kayosports.com.au'],['Foxtel','foxtel.com.au'],['7plus','7plus.com.au'],['Tennis Channel','tennischannel.com'],['WTA TV','wtatv.com'],['NBA League Pass','nba.com'],['NFL Game Pass','nfl.com'],['RugbyPass TV','rugbypass.tv'],['ESPN Premium','espn.com'],['Disney+ Premium','disneyplus.com'],['Disney+','disneyplus.com'],['TNT Sports','tntsports.com.ar'],['Fox Sports','foxsports.com'],['FOX One','foxone.com'],['FOX','fox.com'],['DSPORTS','directvsports.com'],['DGO','www.directvgo.com'],['Fanatiz','fanatiz.com'],['Flow','www.flow.com.ar'],['HBO Max','hbomax.com'],['Prime Video','primevideo.com'],['Sky Sports F1','skysports.com'],['Sky Sport','sport.sky.it'],['NOW','nowtv.it'],['TV8','tv8.it'],['Sky Sports','skysports.com'],['F1 TV Pro','formula1.com'],['F1 TV','formula1.com'],['DAZN','dazn.com'],['ViX Premium','vix.com'],['TUDN','tudn.com'],['Televisa','televisa.com'],['ViX','vix.com'],['Azteca 7','tvazteca.com'],['Canal 5','televisa.com'],['TyC Sports','tycsports.com'],['TV Pública','tvpublica.com.ar'],['Telefe','telefe.com'],['Apple TV','tv.apple.com'],['YouTube','youtube.com'],['Paramount+','paramountplus.com'],['ESPN','espn.com']];
 const CHRE=new RegExp('('+CHD.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\wÀ-ÿ])','g'); // el nombre más largo primero ("Sky Sports" antes que "Sky Sport") y palabra completa
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
 const F1L=[[/^mercedes/i,'mercedes'],[/^(scuderia )?ferrari/i,'ferrari'],[/^mclaren/i,'mclaren'],[/^(oracle )?red ?bull( racing)?( honda| rbpt)?$/i,'redbullracing'],[/^(atlassian )?williams( racing)?$/i,'williams'],[/^(bwt )?alpine/i,'alpine'],[/^aston martin/i,'astonmartin'],[/^(moneygram )?haas/i,'haasf1team'],[/racing bulls|^v?carb$|^rb$|^rb f1|^visa cash app/i,'racingbulls'],[/^audi\b|sauber/i,'audi'],[/^cadillac/i,'cadillac']];
@@ -1309,7 +1312,7 @@ window.sico=sico;
 function llogo(k){const u=LLOGO[k]||(FAVL[k]?`https://www.google.com/s2/favicons?domain=${FAVL[k]}&sz=64`:'');const sp=String(k).split('|')[0];return u?`<img class="ll" src="${esc(u)}" alt="" loading="lazy" onerror="this.outerHTML=sico('${sp}')">`:sico(sp)}
 const CHRANK=['Movistar+','DAZN','NBC','Peacock','ESPN+','Paramount+','CBS','Stan Sport','beIN Sports','Kayo','7plus','Tennis Channel','TyC Sports Internacional','TV Pública','Telefe','TyC Sports','ESPN Premium','TNT Sports','ESPN','Fox Sports','Disney+ Premium','Disney+','DSPORTS','DGO','Apple TV','Fanatiz','NBA League Pass','NFL Game Pass','F1 TV Pro','WTA TV','RugbyPass TV','Flow'];
 function chList(str){return String(str||'').replace(/\([^)]*\)/g,'').split(/ · | o | \/ |, /).map(x=>x.trim()).filter(x=>x&&!/^según el partido:?$/i.test(x)).map(x=>x.replace(/^Según el partido: /i,'')).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>{const ra=CHRANK.findIndex(c=>a.startsWith(c)),rb=CHRANK.findIndex(c=>b.startsWith(c));return (ra<0?99:ra)-(rb<0?99:rb)})}
-const CHS={'Disney+ Premium':'Disney+'};
+const CHS={};
 function chShort(str,max){const l=chList(str);if(!l.length)return '';return `<span class="tvn">${l.slice(0,max).map(x=>chHTML(CHS[x]||x)).join('<span class="sep"> · </span>')}</span>`+(l.length>max?`<span class="more dsk" title="${esc(l.join(', '))}">+${l.length-max}</span>`:'')+(l.length>1?`<span class="more mob">+${l.length-1}</span>`:'')}
 function tvQ(e){const t=tvFor(e);const v=t&&t.v;const rep=v&&v[1]&&v[1]!=='A confirmar'?v[1]:'';return `<span class="tvq" title="${v?'TV: '+esc(v[0])+(rep?' · Repetición: '+esc(rep):''):'Transmisión todavía sin confirmar'}">${v?chShort(v[0],2):'<em class="tvx">—</em>'}</span><span class="rpq">${rep?'<i>↺</i>'+chShort(rep,1):''}</span>`}
 function tvQ_old(e){const t=tvFor(e);return `<span class="tvq" title="${t&&t.v?'TV: '+esc(t.v[0])+(t.v[1]?' · Repetición: '+esc(t.v[1]):''):'Transmisión todavía sin confirmar'}">${t&&t.v?chHTML(t.v[0]):'<em class="tvx">—</em>'}</span>`}
@@ -2520,7 +2523,7 @@ function setupHockey(){
   const ICO='<path d="M15.5 2.5l-6.2 14.2c-.5 1.2-1.9 1.9-3.2 1.5l-2.4-.8" stroke-width="2"/><circle cx="18" cy="19" r="2.2" fill="currentColor" stroke="none"/>';
   try{if(!SVGI.hockey)SVGI.hockey=ICO}catch(e){}
   try{if(!SICO.hockey)SICO.hockey='<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M14.6 5.5l-4 9.4c-.4.8-1.2 1.2-2 1l-1.4-.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="15.6" cy="16.2" r="1.5" fill="#fff"/>'}catch(e){}
-  WATCH['FIH Pro League']={AR:['ESPN · Disney+','Disney+'],sur:['ESPN · Disney+','Disney+']};
+  WATCH['FIH Pro League']={AR:['Disney+ Premium','Disney+ Premium'],sur:['Disney+ Premium','Disney+ Premium'],MX:['Disney+ Premium','Disney+ Premium']};
   Object.assign(FLAG,{'Las Leonas':'ar','Los Leones':'ar','China':'cn','Gran Bretaña':'gb'});
   try{addPerson('Las Leonas','Hockey · Selección');addPerson('Los Leones','Hockey · Selección')}catch(e){}
   try{Object.assign(ALIAS,{leonas:['Las Leonas','t'],'las leonas':['Las Leonas','t'],leones:['Los Leones','t'],'los leones':['Los Leones','t'],hockey:['FIH Pro League','c'],'pro league':['FIH Pro League','c']})}catch(e){}

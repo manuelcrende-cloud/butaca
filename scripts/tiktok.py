@@ -2,10 +2,12 @@
 # Uso: python3 scripts/tiktok.py datos.json salida.mp4
 # datos.json:
 # {"fecha": "martes 8",                      # va en la etiqueta fija de arriba: "LA AGENDA · martes 8"
-#  "serie": "LA AGENDA",                     # opcional (otras series: "ARGENTINOS POR EL MUNDO", "EL PARTIDO DEL DÍA")
+#  "serie": "LA AGENDA",                     # opcional (otras series: "ARGENTINOS HOY", "EL PARTIDO DEL DÍA")
 #  "gancho": "Hoy hay Champions a las 17.\nTe digo dónde se ve.",
 #  "eventos": [{"hora": "17:00", "comp": "Champions League", "match": "Barcelona – Manchester City",
-#               "tv": "Disney+ Premium", "nota": "Juega Enzo Fernández"}],   # 1 a 3 eventos; "nota" opcional
+#               "tv": "Disney+ Premium", "nota": "Juega Enzo Fernández"}],   # 1 a 8 eventos; "nota" opcional
+#  1 a 3 eventos: 5,4 s cada uno. 4 a 8 eventos: formato rápido, 2,4 s cada uno (agenda completa o argentinos hoy).
+#  Serie "ARGENTINOS HOY": en "match" va el argentino o la selección y en "comp" "Competencia · Partido".
 #  "pregunta": "¿Por dónde lo ves vos?"}
 # Zonas seguras de TikTok: nada importante en los 220 px de arriba, los 480 px de abajo ni los 150 px de la derecha.
 import asyncio, json, sys, os, html, tempfile, subprocess, shutil
@@ -23,19 +25,21 @@ def scene(start, dur, total, inner, cls=''):
     return f'<section class="sc {cls}" style="animation: in {FADE}s ease-out {start:.2f}s both{out}">{inner}</section>'
 
 def build(d):
-    evs = d['eventos'][:3]
-    total = G + EV * len(evs) + Q + C
+    evs = d['eventos'][:8]
+    rapido = len(evs) > 3                  # formato rápido: de 4 a 8 eventos, ~2,4 s cada uno
+    g, ev_d, k = (1.8, 2.4, 0.45) if rapido else (G, EV, 1.0)   # k acelera las animaciones de entrada
+    total = g + ev_d * len(evs) + Q + C
     t = 0; parts = []
-    parts.append(scene(t, G, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += G
+    parts.append(scene(t, G, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
     for i, ev in enumerate(evs):
         inner = (f'<div class="n">{i+1}/{len(evs)}</div>' if len(evs) > 1 else '') + f'''
-          <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15:.2f}s both">{e(ev["comp"])}</div>
-          <div class="m" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.3:.2f}s both">{e(ev["match"])}</div>
-          <div class="h" style="animation: pop .5s cubic-bezier(.2,.8,.2,1) {t+.55:.2f}s both">{e(ev["hora"])}</div>
-          <div class="sub" style="margin-top:0;animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.7:.2f}s both">hora argentina</div>
-          <div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85:.2f}s both">📺 {e(ev.get("tv") or "Canal a confirmar")}</div>
-          {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
-        parts.append(scene(t, EV, total, inner, 'ev')); t += EV
+          <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15*k:.2f}s both">{e(ev["comp"])}</div>
+          <div class="m" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.3*k:.2f}s both">{e(ev["match"])}</div>
+          <div class="h" style="animation: pop .5s cubic-bezier(.2,.8,.2,1) {t+.55*k:.2f}s both">{e(ev["hora"])}</div>
+          <div class="sub" style="margin-top:0;animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.7*k:.2f}s both">hora argentina</div>
+          <div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85*k:.2f}s both">📺 {e(ev.get("tv") or "Canal a confirmar")}</div>
+          {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15*k:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
+        parts.append(scene(t, ev_d, total, inner, 'ev')); t += ev_d
     parts.append(scene(t, Q, total, f'<div class="q">{e(d.get("pregunta") or "¿Por dónde lo ves vos?")}</div><div class="sub">Contame en los comentarios 👇</div>', 'mid')); t += Q
     parts.append(scene(t, C, total, f'<div class="ic">{ICON}</div><div class="end">Toda la agenda deportiva del día la encontrás en<br><span class="y">butacadeportes.com</span></div>', 'mid cen'))
     serie = e(d.get('serie') or 'LA AGENDA')

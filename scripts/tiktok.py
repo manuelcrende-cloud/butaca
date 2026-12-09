@@ -26,12 +26,13 @@ def build(d):
     evs = d['eventos'][:3]
     total = G + EV * len(evs) + Q + C
     t = 0; parts = []
-    parts.append(scene(t, G, total, f'<div class="hook">{e(d["gancho"])}</div><div class="sub">hora argentina</div>', 'mid')); t += G
+    parts.append(scene(t, G, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += G
     for i, ev in enumerate(evs):
-        inner = f'''<div class="n">{i+1}/{len(evs)}</div>
+        inner = (f'<div class="n">{i+1}/{len(evs)}</div>' if len(evs) > 1 else '') + f'''
           <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15:.2f}s both">{e(ev["comp"])}</div>
           <div class="m" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.3:.2f}s both">{e(ev["match"])}</div>
           <div class="h" style="animation: pop .5s cubic-bezier(.2,.8,.2,1) {t+.55:.2f}s both">{e(ev["hora"])}</div>
+          <div class="sub" style="margin-top:0;animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.7:.2f}s both">hora argentina</div>
           <div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85:.2f}s both">📺 {e(ev.get("tv") or "Canal a confirmar")}</div>
           {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
         parts.append(scene(t, EV, total, inner, 'ev')); t += EV

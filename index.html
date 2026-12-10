@@ -1166,6 +1166,7 @@ const hasAlert=e=>P.alertEv.includes(evKey(e))||(P.alertBefore&&isFav(e)&&e.st!=
 const WATCH={
  'Premier League':{IT:['Sky Sport · NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max'],ES:['DAZN','A confirmar'],US:['NBC · Peacock · USA Network','A confirmar'],AU:['Stan Sport','A confirmar']},
  'LaLiga':{IT:['DAZN','DAZN'],sur:['Disney+ Premium o DGO','Disney+ Premium o DGO'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports'],ES:['Movistar+ · DAZN (según el partido)','A confirmar'],US:['ESPN · ESPN+','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Premier Padel':{sur:['Disney+ Premium','Disney+ Premium'],MX:['Disney+ Premium','Disney+ Premium']},
  'Serie A':{IT:['DAZN · Sky Sport (3 por fecha)','DAZN'],AR:['Disney+ Premium','Disney+ Premium'],all:['ESPN · Disney+ Premium','Disney+ Premium'],ES:['DAZN','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['beIN Sports','A confirmar']},
  'Bundesliga':{IT:['Sky Sport · NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['USA Network · Fandango','A confirmar'],AU:['beIN Sports','A confirmar']},
  'Ligue 1':{sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['beIN Sports','A confirmar']},
@@ -2492,6 +2493,24 @@ async function loadSwim(){
 const PADEL_CAL=[['P1','Riad (Arabia Saudita)','7–14 feb','Tapia / Coello','A. Sánchez / Ustero'],['P2','Gijón (España)','1–8 mar','Galán / Chingotto','Brea / Triay'],['P2','Cancún (México)','15–22 mar','Tapia / Coello','Brea / Triay'],['P1','Miami (EE.UU.)','22–29 mar','Galán / Chingotto','B. González / Josemaría'],['P2','Giza (Egipto)','13–18 abr','Galán / Chingotto','B. González / Josemaría'],['P2','Bruselas (Bélgica)','20–26 abr','Lebrón / Augsburger','B. González / Josemaría'],['P2','Asunción (Paraguay)','4–10 may','Galán / Chingotto','B. González / Josemaría'],['P1','Buenos Aires (Argentina)','11–17 may','Galán / Chingotto','B. González / Josemaría'],['Major','Italia Major (Roma)','1–7 jun','Tapia / Coello','Brea / Triay'],['P1','Valencia (España)','8–14 jun','Tapia / Coello','A. Sánchez / Ustero'],['P2','Valladolid (España)','22–28 jun','Tapia / Coello','B. González / Josemaría'],['P2','Burdeos (Francia)','29 jun–5 jul','Tapia / Coello','Jensen / Icardo'],['P1','Málaga (España)','13–19 jul','Tapia / Coello','Brea / Triay'],['P1','Pretoria (Sudáfrica)','27 jul–2 ago','Galán / Chingotto','Brea / Triay'],['P1','Londres (Reino Unido)','3–9 ago','Tapia / Coello','C. Fernández / Calvo'],['P1','Madrid (España)','31 ago–6 sep','Galán / Chingotto','Brea / Triay'],['Major','París Major (Francia)','7–13 sep','Tapia / Coello','A. Sánchez / Ustero'],['P2','Rotterdam (Países Bajos)','28 sep–4 oct','Tapia / Coello','A. Sánchez / Ustero'],['P2','Düsseldorf (Alemania)','5–11 oct','Tapia / Coello','C. Fernández / Calvo'],['P1','Milán (Italia)','12–18 oct','Tapia / Coello','A. Sánchez / Ustero'],['Major','Kuwait Major','26–31 oct','Tapia / Coello','Brea / Triay'],['P1','Dubái (EAU)','8–15 nov','Lebrón / Augsburger','C. Fernández / Calvo'],['Major','México Major (Acapulco)','23–29 nov','A confirmar','A confirmar'],['Finals','Premier Padel Finals (Barcelona)','10–13 dic','Por jugarse','Por jugarse']];
 const PADEL_M=[['Arturo Coello','ESP',20320],['Agustín Tapia','ARG',20320],['Alejandro Galán','ESP',12880],['Federico Chingotto','ARG',12880],['Juan Lebrón','ESP',8200],['Leandro Augsburger','ARG',8200],['Franco Stupaczuk','ARG',6000],['Francisco Navarro','ESP',4900],['Miguel Yanguas','ESP',4860],['Martín Di Nenno','ARG',4850]];
 const PADEL_F=[['Gemma Triay','ESP',15460],['Delfina Brea','ARG',15460],['Beatriz González','ESP',14080],['Paula Josemaría','ESP',13180],['Ariana Sánchez','ESP',12920],['Andrea Ustero','ESP',12720],['Claudia Fernández','ESP',11570],['Martina Calvo','ESP',9740],['Sofía Araújo','POR',5680],['Claudia Jensen','ARG',5265]];
+/* Premier Padel Finals Barcelona 10-13/12 (UTC). [hora, M/F, ronda, pareja A o título, pareja B, hora aprox.] Fuentes: Premier Padel, Padelstar, Padel Addict */
+const PADEL_FIN=[
+['2026-12-10T12:00:00Z','F','Cuartos de final','Josemaría / B. González','Alonso / Guinart',0],
+['2026-12-10T14:00:00Z','M','Cuartos de final','Guerrero / Yanguas','Stupaczuk / Sanz',1],
+['2026-12-10T16:00:00Z','F','Cuartos de final','Triay / Salazar','Ortega / Araújo',0],
+['2026-12-10T18:00:00Z','M','Cuartos de final','Coello / Tapia','Navarro / Di Nenno',1],
+['2026-12-11T12:00:00Z','F','Cuartos de final','Icardo / Jensen','A. Sánchez / Ustero',0],
+['2026-12-11T14:00:00Z','M','Cuartos de final','Lebrón / Augsburger','Arce / Tello',1],
+['2026-12-11T16:00:00Z','F','Cuartos de final','C. Fernández / Calvo','Osoro / Virseda',0],
+['2026-12-11T18:00:00Z','M','Cuartos de final','Alfonso / Libaak','Galán / Chingotto',1],
+['2026-12-12T10:00:00Z','F','Semifinal','Josemaría / B. González o Alonso / Guinart','Triay / Salazar o Ortega / Araújo',0],
+['2026-12-12T12:00:00Z','M','Semifinal','Guerrero / Yanguas o Stupaczuk / Sanz','Coello / Tapia o Navarro / Di Nenno',1],
+['2026-12-12T15:00:00Z','F','Semifinal','Icardo / Jensen o A. Sánchez / Ustero','C. Fernández / Calvo o Osoro / Virseda',0],
+['2026-12-12T17:00:00Z','M','Semifinal','Lebrón / Augsburger o Arce / Tello','Alfonso / Libaak o Galán / Chingotto',1],
+['2026-12-13T10:00:00Z','F','Tercer puesto','Premier Padel Finals · Tercer puesto femenino','',0],
+['2026-12-13T12:00:00Z','M','Tercer puesto','Premier Padel Finals · Tercer puesto masculino','',0],
+['2026-12-13T15:00:00Z','F','Final','Premier Padel Finals · Final femenina','',0],
+['2026-12-13T17:00:00Z','M','Final','Premier Padel Finals · Final masculina','',1]];
 function setupPadel(){
   SPORTS.padel=['Pádel','#0aa5a5'];
   const PF={ESP:'es',ARG:'ar',POR:'pt',ITA:'it',FRA:'fr',BEL:'be',PAR:'py',BRA:'br',SWE:'se',NED:'nl',MEX:'mx',CHI:'cl',URU:'uy',QAT:'qa',USA:'us',GER:'de'};try{PADEL_M.concat(PADEL_F).forEach(x=>{if(PF[x[1]]&&!FLAG[x[0]])FLAG[x[0]]=PF[x[1]]})}catch(e){}
@@ -2504,7 +2523,7 @@ function setupPadel(){
     {id:'rm',label:'Ranking masculino',side:1,tables:[rkT(PADEL_M,'Ranking FIP masculino'),rkA(PADEL_M,'Argentinos en el top 10')]},
     {id:'rf',label:'Ranking femenino',side:1,tables:[rkT(PADEL_F,'Ranking FIP femenino'),rkA(PADEL_F,'Argentinas en el top 10')]}];
   COMPS.push({s:'padel',comp:'Premier Padel'});
-  ['2026-12-10','2026-12-11','2026-12-12','2026-12-13'].forEach((d,i)=>{const e={real:1,id:'pf'+d,s:'padel',comp:'Premier Padel',t:d+'T15:00:00Z',allday:1,one:'Premier Padel Finals · Barcelona',stage:['Fase de grupos','Fase de grupos','Semifinales','Finales'][i],st:'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};STATIC.push(e);EV.push(e)});
+  PADEL_FIN.forEach((r,i)=>{const [t,g,rd,a,b,ap]=r;const e={real:1,id:'pf'+i,s:'padel',comp:'Premier Padel',t,stage:'Finals · '+rd+' · '+(g==='M'?'Masculino':'Femenino')+(ap?' · hora aprox.':''),st:Date.parse(t)+3*3600e3<Date.now()?'fin':'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};if(b){e.a=a;e.b=b}else e.one=a;STATIC.push(e);EV.push(e)});
 }
 
 setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);

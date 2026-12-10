@@ -2495,16 +2495,16 @@ const PADEL_M=[['Arturo Coello','ESP',20320],['Agustín Tapia','ARG',20320],['Al
 const PADEL_F=[['Gemma Triay','ESP',15460],['Delfina Brea','ARG',15460],['Beatriz González','ESP',14080],['Paula Josemaría','ESP',13180],['Ariana Sánchez','ESP',12920],['Andrea Ustero','ESP',12720],['Claudia Fernández','ESP',11570],['Martina Calvo','ESP',9740],['Sofía Araújo','POR',5680],['Claudia Jensen','ARG',5265]];
 /* Premier Padel Finals Barcelona 10-13/12 (UTC). [hora, M/F, ronda, pareja A o título, pareja B, hora aprox.] Fuentes: Premier Padel, Padelstar, Padel Addict */
 const PADEL_FIN=[
-['2026-12-10T12:00:00Z','F','Cuartos de final','Josemaría / B. González','Alonso / Guinart',0],
-['2026-12-10T14:00:00Z','M','Cuartos de final','Guerrero / Yanguas','Stupaczuk / Sanz',1],
-['2026-12-10T16:00:00Z','F','Cuartos de final','Triay / Salazar','Ortega / Araújo',0],
-['2026-12-10T18:00:00Z','M','Cuartos de final','Coello / Tapia','Navarro / Di Nenno',1],
+['2026-12-10T12:00:00Z','F','Cuartos de final','Josemaría / B. González','Alonso / Guinart',0,[2,1,'6-7, 6-0, 6-2']],
+['2026-12-10T14:00:00Z','M','Cuartos de final','Guerrero / Yanguas','Stupaczuk / Sanz',1,[0,2,'2-6, 4-6']],
+['2026-12-10T16:00:00Z','F','Cuartos de final','Triay / Salazar','Ortega / Araújo',0,['Ret.','','abandono por lesión de Triay con 3-2 en el primer set']],
+['2026-12-10T18:00:00Z','M','Cuartos de final','Coello / Tapia','Navarro / Di Nenno',1,[2,0,'6-1, 6-2']],
 ['2026-12-11T12:00:00Z','F','Cuartos de final','Icardo / Jensen','A. Sánchez / Ustero',0],
 ['2026-12-11T14:00:00Z','M','Cuartos de final','Lebrón / Augsburger','Arce / Tello',1],
 ['2026-12-11T16:00:00Z','F','Cuartos de final','C. Fernández / Calvo','Osoro / Virseda',0],
 ['2026-12-11T18:00:00Z','M','Cuartos de final','Alfonso / Libaak','Galán / Chingotto',1],
-['2026-12-12T10:00:00Z','F','Semifinal','Josemaría / B. González o Alonso / Guinart','Triay / Salazar o Ortega / Araújo',0],
-['2026-12-12T12:00:00Z','M','Semifinal','Guerrero / Yanguas o Stupaczuk / Sanz','Coello / Tapia o Navarro / Di Nenno',1],
+['2026-12-12T10:00:00Z','F','Semifinal','Josemaría / B. González','Ortega / Araújo',0],
+['2026-12-12T12:00:00Z','M','Semifinal','Coello / Tapia','Stupaczuk / Sanz',1],
 ['2026-12-12T15:00:00Z','F','Semifinal','Icardo / Jensen o A. Sánchez / Ustero','C. Fernández / Calvo o Osoro / Virseda',0],
 ['2026-12-12T17:00:00Z','M','Semifinal','Lebrón / Augsburger o Arce / Tello','Alfonso / Libaak o Galán / Chingotto',1],
 ['2026-12-13T10:00:00Z','F','Tercer puesto','Premier Padel Finals · Tercer puesto femenino','',0],
@@ -2523,7 +2523,7 @@ function setupPadel(){
     {id:'rm',label:'Ranking masculino',side:1,tables:[rkT(PADEL_M,'Ranking FIP masculino'),rkA(PADEL_M,'Argentinos en el top 10')]},
     {id:'rf',label:'Ranking femenino',side:1,tables:[rkT(PADEL_F,'Ranking FIP femenino'),rkA(PADEL_F,'Argentinas en el top 10')]}];
   COMPS.push({s:'padel',comp:'Premier Padel'});
-  PADEL_FIN.forEach((r,i)=>{const [t,g,rd,a,b,ap]=r;const e={real:1,id:'pf'+i,s:'padel',comp:'Premier Padel',t,stage:'Finals · '+rd+' · '+(g==='M'?'Masculino':'Femenino')+(ap?' · hora aprox.':''),st:Date.parse(t)+3*3600e3<Date.now()?'fin':'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};if(b){e.a=a;e.b=b}else e.one=a;STATIC.push(e);EV.push(e)});
+  PADEL_FIN.forEach((r,i)=>{const [t,g,rd,a,b,ap,res]=r;const e={real:1,id:'pf'+i,s:'padel',comp:'Premier Padel',t,stage:'Finals · '+rd+' · '+(g==='M'?'Masculino':'Femenino')+(res?' · '+res[2]:ap?' · hora aprox.':''),st:res||Date.parse(t)+3*3600e3<Date.now()?'fin':'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};if(b){e.a=a;e.b=b}else e.one=a;if(res){e.sa=res[0];e.sb=res[1]}STATIC.push(e);EV.push(e)});
 }
 
 setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);

@@ -10,7 +10,11 @@ const API = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {
   for (let i = 0; i < 3; i++) {
-    try { const r = await fetch(url, { headers: { 'user-agent': 'butaca-bot' } }); if (r.ok) return await r.json(); } catch (_) {}
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)', Accept: 'application/json' } });
+      if (r.ok) return await r.json();
+      if (i === 2) console.error('ESPN', r.status, url);
+    } catch (e) { if (i === 2) console.error('ESPN', e.message, url); }
     await sleep(800 * (i + 1));
   }
   return null;

@@ -1,0 +1,34 @@
+name: argentinos-por-club
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argid
+  cancel-in-progress: false
+jobs:
+  argid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Planteles actuales de ESPN → u/argid.json
+        run: node scripts/argid.js gen
+      - name: Publicar en la rama data
+        run: |
+          git config --global user.name "butaca-bot"
+          git config --global user.email "butaca-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            rm -rf out; git fetch origin data && git worktree add -f out origin/data && break; sleep 5
+          done
+          mkdir -p out/u && cp gen/u/argid.json out/u/argid.json
+          cd out && git add u/argid.json
+          git diff --cached --quiet && { echo "sin cambios"; exit 0; }
+          git commit -m "argentinos por club (planteles ESPN)"
+          for i in 1 2 3 4 5; do git push origin HEAD:data && exit 0; git fetch origin data && git rebase origin/data; sleep 3; done
+          exit 1

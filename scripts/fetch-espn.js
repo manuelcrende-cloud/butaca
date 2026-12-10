@@ -466,7 +466,7 @@ function detectBasket(idPrefix, games, lg, keyOf) {
 async function flushPush() {
   if (!QUEUE.length) return; const P = await pushInit(); if (!P) { QUEUE.length = 0; return; }
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {}, man: (d.data().push || {}).man || [] })) }; }
     const S = sentLoad(); const items = QUEUE.splice(0).filter(it => { const k = it.d.tag; if (!k) return true; if (S.has(k)) return false; S.set(k, Date.now()); return true; }); sentSave();
     if (!items.length) return;
     for (const u of SUBS.list) for (const it of items) {
@@ -485,7 +485,7 @@ async function flushPush() {
 async function digest() {
   const P = await pushInit(); if (!P) return;
   try {
-    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {} })) }; }
+    if (Date.now() - SUBS.at > 120e3) { const q = await P.db.collection('users').where('push.on', '==', true).get(); SUBS = { at: Date.now(), list: q.docs.map(d => ({ ref: d.ref, teams: new Set((d.data().push || {}).teams || []), fav: new Set((d.data().push || {}).fav || []), tz: (d.data().push || {}).tz || '', dig: (d.data().push || {}).dig !== false, pre: (d.data().push || {}).pre == null ? 15 : +(d.data().push || {}).pre, subs: (d.data().push || {}).subs || {}, man: (d.data().push || {}).man || [] })) }; }
     let IX = null; try { IX = JSON.parse(fs.readFileSync(path.join(OUT, 'seo', 'index.json'), 'utf8')); } catch (_) { return; }
     const tid = IX.tid || {}; const S = sentLoad(); let n = 0;
     for (const u of SUBS.list) {
@@ -516,8 +516,19 @@ async function preStart() {
   const now = Date.now(), tid = IX.tid || {}, up = [];
   for (const e of IX.ev || []) { const dt = Date.parse(e.t) - now; if (e.st === 'pre' && dt > 0 && dt <= 61 * 60e3) up.push({ id: e.id, t: e.t, dt, keys: [tid[e.hs], tid[e.as]].filter(Boolean), title: VS(e.h, e.a), body: `${LGS(e.c)}${e.tv ? ' · ' + e.tv[0] : ''}` }); }
   try { for (const f of fs.readdirSync(path.join(OUT, 'sb', 'racing_f1'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, 'sb', 'racing_f1', f), 'utf8')); for (const ev of j.events || []) for (const c of ev.competitions || []) { const nm = { Qual: 'Clasificación', Race: 'Carrera', Sprint: 'Sprint', SR: 'Sprint' }[c.type && c.type.abbreviation]; const dt = Date.parse(c.date) - now; if (!nm || dt <= 0 || dt > 61 * 60e3 || up.some(x => x.id === 'f1' + c.id)) continue; up.push({ id: 'f1' + c.id, t: c.date, dt, keys: ['f1:all'], title: `F1 · ${String(ev.name || '').replace(/^.*?(Gran Premio|Grand Prix)/i, 'GP')} · ${nm}`, body: 'Fórmula 1' }); } } } catch (_) {}
-  if (!up.length) return;
   const S = sentLoad(); let n = 0;
+  // Eventos cargados a mano (hockey, etc.): aviso antes del inicio para quien tocó la campanita
+  for (const u of SUBS.list) {
+    if (!Object.keys(u.subs).length) continue;
+    for (const x of u.man || []) {
+      const dt = Date.parse(x.t) - now; if (!(dt > 0 && dt <= (u.pre || 15) * 60e3)) continue;
+      const tag = 'man' + String(x.k).replace(/[^A-Za-z0-9]/g, '') + hkey(u.ref.id).replace('.json', ''); if (S.has(tag)) continue; S.set(tag, now);
+      const m = Math.max(1, Math.round(dt / 60e3)); const d = { title: x.n || 'Butaca', body: `Empieza en ${m} min${x.c ? ' · ' + x.c : ''}`, tag, url: './' };
+      for (const [h, sub] of Object.entries(u.subs)) { try { await P.webpush.sendNotification(sub, JSON.stringify(d), { TTL: 1800 }); } catch (er) { if (er.statusCode === 404 || er.statusCode === 410) { delete u.subs[h]; await u.ref.update({ ['push.subs.' + h]: P.admin.firestore.FieldValue.delete() }).catch(() => {}); } } }
+      n++;
+    }
+  }
+  if (!up.length) { if (n) sentSave(S); return; }
   for (const u of SUBS.list) {
     if (!u.pre || !Object.keys(u.subs).length) continue; const keys = new Set([...u.fav, ...u.teams]);
     for (const e of up) {

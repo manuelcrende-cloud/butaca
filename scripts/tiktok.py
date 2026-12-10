@@ -30,7 +30,7 @@ def build(d):
     g, ev_d, k = (1.8, 2.4, 0.45) if rapido else (G, EV, 1.0)   # k acelera las animaciones de entrada
     total = g + ev_d * len(evs) + Q + C
     t = 0; parts = []
-    parts.append(scene(t, G, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
+    parts.append(scene(t, g, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
     for i, ev in enumerate(evs):
         inner = (f'<div class="n">{i+1}/{len(evs)}</div>' if len(evs) > 1 else '') + f'''
           <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15*k:.2f}s both">{e(ev["comp"])}</div>

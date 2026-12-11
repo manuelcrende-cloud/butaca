@@ -941,6 +941,8 @@ const EV=[
  {real:1,s:'futbol',comp:'Ligue 1',stage:'Fecha 13',t:'2026-12-06T19:45Z',a:'Marsella',b:'Niza',st:'prog',tier:4,clasico:1},
  {real:1,s:'rugby',comp:'Circuito Seven',stage:'Ciudad del Cabo · día 1',t:'2026-12-05T08:00Z',one:'Seven de Ciudad del Cabo · Pumas 7',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Sábado 5. Horarios de cada partido a confirmar.'},
  {real:1,s:'rugby',comp:'Circuito Seven',stage:'Ciudad del Cabo · día 2 y finales',t:'2026-12-06T08:00Z',one:'Seven de Ciudad del Cabo · finales',st:'prog',tier:4,nat:1,c:['AR'],venue:'Cape Town Stadium',tbc:'Domingo 6. Horarios de cada partido a confirmar.'},
+ {real:1,s:'basquet',comp:'NBA',stage:'Final Copa NBA',t:'2026-12-12T01:00Z',a:'Celtics',b:'Spurs',st:'prog',tier:2,final:1,venue:'Hinkle Fieldhouse, Indianápolis',tv:{all:['Prime Video','A confirmar'],US:['Prime Video','A confirmar']}},
+ {real:1,s:'futbol',comp:'Liga MX Femenil',stage:'Semifinal · ida',t:'2026-12-12T01:00Z',a:'Pumas',b:'América',st:'prog',tier:4,semi:1,c:['MX'],venue:'Estadio Olímpico Universitario',tv:{MX:['ViX','ViX']}},
  {real:1,s:'basquet',comp:'NBA',stage:'Copa NBA · cuartos de final',t:'2026-12-05T00:30Z',one:'Copa NBA · cuartos de final',st:'prog',tier:3,tbc:'Viernes 4. Cruces y horarios a definir.'},
  {real:1,s:'basquet',comp:'NBA',stage:'Copa NBA · cuartos de final',t:'2026-12-06T00:30Z',one:'Copa NBA · cuartos de final',st:'prog',tier:3,tbc:'Sábado 5. Cruces y horarios a definir.'},
  {real:1,s:'nfl',comp:'NFL',stage:'Semana 13',t:'2026-12-04T01:15Z',a:'Chiefs',b:'Rams',st:'prog',tier:3,c:['MX'],big:1},
@@ -1321,7 +1323,7 @@ const CHRANK=['Movistar+','DAZN','NBC','Peacock','ESPN+','Paramount+','CBS','Sta
 function chList(str){return String(str||'').replace(/\([^)]*\)/g,'').split(/ · | o | \/ |, /).map(x=>x.trim()).filter(x=>x&&!/^según el partido:?$/i.test(x)).map(x=>x.replace(/^Según el partido: /i,'')).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>{const ra=CHRANK.findIndex(c=>a.startsWith(c)),rb=CHRANK.findIndex(c=>b.startsWith(c));return (ra<0?99:ra)-(rb<0?99:rb)})}
 const CHS={};
 function chShort(str,max){const l=chList(str);if(!l.length)return '';return `<span class="tvn">${l.slice(0,max).map(x=>chHTML(CHS[x]||x)).join('<span class="sep"> · </span>')}</span>`+(l.length>max?`<span class="more dsk" title="${esc(l.join(', '))}">+${l.length-max}</span>`:'')+(l.length>1?`<span class="more mob">+${l.length-1}</span>`:'')}
-function tvQ(e){const t=tvFor(e);const v=t&&t.v;const rep=v&&v[1]&&v[1]!=='A confirmar'?v[1]:'';return `<span class="tvq" title="${v?'TV: '+esc(v[0])+(rep?' · Repetición: '+esc(rep):''):'Transmisión todavía sin confirmar'}">${v?chShort(v[0],2):'<em class="tvx">—</em>'}</span><span class="rpq">${rep?'<i>↺</i>'+chShort(rep,1):''}</span>`}
+function tvQ(e){const t=tvFor(e);const v=t&&t.v;const rep=v&&v[1]&&v[1]!=='A confirmar'?v[1]:'';return `<span class="tvq" title="${v?'TV: '+esc(v[0])+(rep?' · Repetición: '+esc(rep):''):'Transmisión todavía sin confirmar'}">${v?chShort(v[0],2):'<em class="tvx">—</em>'}</span><span class="rpq">${rep?'<i>↺</i>'+chShort(rep,1):v?'<em class="tvx" title="Todavía sin confirmar dónde ver la repetición">A confirmar</em>':''}</span>`}
 function tvQ_old(e){const t=tvFor(e);return `<span class="tvq" title="${t&&t.v?'TV: '+esc(t.v[0])+(t.v[1]?' · Repetición: '+esc(t.v[1]):''):'Transmisión todavía sin confirmar'}">${t&&t.v?chHTML(t.v[0]):'<em class="tvx">—</em>'}</span>`}
 function tvBlock(e){
   const t=tvFor(e);

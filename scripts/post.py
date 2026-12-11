@@ -5,6 +5,7 @@
 # En "arg": "comp" es "Competencia · Partido" y "match" son los argentinos.
 import asyncio, json, sys, os, html
 from playwright.async_api import async_playwright
+DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ '}   # "dep" opcional en cada evento
 e = lambda s: html.escape(s or '')
 ICON = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icon.svg')).read() \
     .replace('<rect width="32" height="32" fill="#0f1115"/>', '')
@@ -17,9 +18,9 @@ def build(d):
     for ev in evs:
         nota = f' · <span class="no">{e(ev["nota"])}</span>' if ev.get('nota') else ''
         if arg:
-            rows += f'<div class="ra"><div class="c">{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="t"><span class="y">{e(ev["hora"])}</span> · {e(ev["tv"])}{nota}</div></div>'
+            rows += f'<div class="ra"><div class="c">{('<span style="font-size:1.45em;vertical-align:-.12em">'+DEP[ev['dep']]+'</span>') if ev.get('dep') in DEP else ''}{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="t"><span class="y">{e(ev["hora"])}</span>{" · "+e(ev["tv"]) if ev.get("tv") else ""}{nota}</div></div>'
         else:
-            rows += f'<div class="r"><div class="h">{e(ev["hora"])}</div><div><div class="c">{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="t">{e(ev["tv"])}{nota}</div></div></div>'
+            rows += f'<div class="r"><div class="h">{e(ev["hora"])}</div><div><div class="c">{('<span style="font-size:1.45em;vertical-align:-.12em">'+DEP[ev['dep']]+'</span>') if ev.get('dep') in DEP else ''}{e(ev["comp"])}</div><div class="m">{e(ev["match"])}</div><div class="t">{e(ev.get("tv") or "")}{nota if ev.get("tv") else nota[3:]}</div></div></div>'
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 *{{margin:0;box-sizing:border-box}}
 body{{width:1080px;height:1350px;background:#0f1115;color:#fff;font-family:Montserrat;padding:80px 80px 0;position:relative;--k:{big}}}

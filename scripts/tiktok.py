@@ -18,6 +18,7 @@ G, EV, Q, C = 2.6, 5.4, 2.6, 3.2      # duración: gancho, cada evento, pregunta
 FADE = 0.3
 ICON = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icon.svg')).read() \
     .replace('<rect width="32" height="32" fill="#0f1115"/>', '')
+DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ '}   # "dep" opcional en cada evento
 e = lambda s: html.escape(s or '').replace('\n', '<br>')
 
 def scene(start, dur, total, inner, cls=''):
@@ -33,11 +34,11 @@ def build(d):
     parts.append(scene(t, g, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
     for i, ev in enumerate(evs):
         inner = (f'<div class="n">{i+1}/{len(evs)}</div>' if len(evs) > 1 else '') + f'''
-          <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15*k:.2f}s both">{e(ev["comp"])}</div>
+          <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15*k:.2f}s both">{('<span style="font-size:1.45em;vertical-align:-.12em">'+DEP[ev['dep']]+'</span>') if ev.get('dep') in DEP else ''}{e(ev["comp"])}</div>
           <div class="m" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.3*k:.2f}s both">{e(ev["match"])}</div>
           <div class="h" style="animation: pop .5s cubic-bezier(.2,.8,.2,1) {t+.55*k:.2f}s both">{e(ev["hora"])}</div>
           <div class="sub" style="margin-top:0;animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.7*k:.2f}s both">hora argentina</div>
-          <div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85*k:.2f}s both">📺 {e(ev.get("tv") or "Canal a confirmar")}</div>
+          {f'<div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85*k:.2f}s both">📺 {e(ev["tv"])}</div>' if ev.get("tv") else ''}
           {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15*k:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
         parts.append(scene(t, ev_d, total, inner, 'ev')); t += ev_d
     parts.append(scene(t, Q, total, f'<div class="q">{e(d.get("pregunta") or "¿Por dónde lo ves vos?")}</div><div class="sub">Contame en los comentarios 👇</div>', 'mid')); t += Q

@@ -1196,10 +1196,12 @@ const WATCH={
 };
 const TVI='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M3 5h18v12H3zM8 20h8v1.5H8z"/></svg>';
 const STRICT=['ES','US','AU','IT'];
+/* NFL en México por partido (semana 14). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
+const NFL_MX={'patriots-vikings':'FOX One','bengals-chiefs':'Canal 9','bears-dolphins':'FOX One','commanders-texans':'FOX One','chargers-raiders':'FOX One','49ers-rams':'Canal 9','giants-seahawks':'FOX One','bills-packers':'Disney+ Premium','jaguars-steelers':'Disney+ Premium','browns-falcons':'FOX One'};
 function tvFor(e){
   const st=STRICT.includes(P.country);
   if(e.tv){const v=st?e.tv[P.country]:(e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all);if(v)return {v,own:1}}
-  if(e.comp==='NFL'&&P.country==='MX'){/* TNF en México: FOX / FOX One; el resto varía por partido */const d=new Date(Date.parse(e.t)-5*3600e3).getUTCDay();return d===4?{v:['FOX One','NFL Game Pass (DAZN)'],own:0}:null}
+  if(e.comp==='NFL'&&P.country==='MX'){const k=[e.a,e.b].map(x=>String(x||'').split(' ').pop().toLowerCase()).sort().join('-');const c=NFL_MX[k];return {v:[c||'NFL Game Pass (DAZN)','NFL Game Pass (DAZN)'],own:!!c}}
   const W=WATCH[e.comp];if(!W)return null;
   const v=st?W[P.country]:(W[P.country]||(P.country==='MX'?W.MX:W.sur)||W.all);return v?{v,own:0}:null;
 }

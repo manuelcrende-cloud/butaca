@@ -1201,7 +1201,7 @@ const STRICT=['ES','US','AU','IT'];
 /* NFL en México por partido (semana 14). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
 const NFL_MX={'patriots-vikings':'FOX One','bengals-chiefs':'Canal 9','bears-dolphins':'FOX One','commanders-texans':'FOX One','chargers-raiders':'FOX One','49ers-rams':'Canal 9','giants-seahawks':'FOX One','bills-packers':'Disney+ Premium','jaguars-steelers':'Disney+ Premium','browns-falcons':'FOX One'};
 /* Canal en México por partido para ligas repartidas (Premier: HBO Max / FOX One). Clave: 'Liga|equipo-equipo' (últimas palabras, en minúscula y ordenadas) */
-const TV_MX={};
+const TV_MX={'Premier League|liverpool-united':'HBO Max','Premier League|chelsea-city':'FOX One'};
 function tvFor(e){
   const st=STRICT.includes(P.country);
   if(e.tv){const v=st?e.tv[P.country]:(e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all);if(v)return {v,own:1}}

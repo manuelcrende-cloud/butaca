@@ -1199,6 +1199,7 @@ const STRICT=['ES','US','AU','IT'];
 function tvFor(e){
   const st=STRICT.includes(P.country);
   if(e.tv){const v=st?e.tv[P.country]:(e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all);if(v)return {v,own:1}}
+  if(e.comp==='NFL'&&P.country==='MX'){/* TNF en México: FOX / FOX One; el resto varía por partido */const d=new Date(Date.parse(e.t)-5*3600e3).getUTCDay();return d===4?{v:['FOX One','NFL Game Pass (DAZN)'],own:0}:null}
   const W=WATCH[e.comp];if(!W)return null;
   const v=st?W[P.country]:(W[P.country]||(P.country==='MX'?W.MX:W.sur)||W.all);return v?{v,own:0}:null;
 }

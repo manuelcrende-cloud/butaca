@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: node scripts/tvcheck.js
       - run: python scripts/qa.py https://butacadeportes.com
       - run: python scripts/stats.py
         continue-on-error: true

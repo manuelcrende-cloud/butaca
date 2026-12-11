@@ -1164,33 +1164,33 @@ const BELL='<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" 
 const evKey=e=>String(e.id||((e.one||(e.a+' vs '+e.b))+'|'+e.t));
 const hasAlert=e=>P.alertEv.includes(evKey(e))||(P.alertBefore&&isFav(e)&&e.st!=='fin');
 const WATCH={
- 'Premier League':{IT:['Sky Sport · NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max'],ES:['DAZN','A confirmar'],US:['NBC · Peacock · USA Network','A confirmar'],AU:['Stan Sport','A confirmar']},
- 'LaLiga':{IT:['DAZN','DAZN'],sur:['Disney+ Premium o DGO','Disney+ Premium o DGO'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports'],ES:['Movistar+ · DAZN (según el partido)','A confirmar'],US:['ESPN · ESPN+','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Premier League':{IT:['NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['TNT Sports · HBO Max · FOX','HBO Max'],ES:['DAZN','A confirmar'],US:['NBC · Peacock · USA Network','A confirmar'],AU:['Stan Sport','A confirmar']},
+ 'LaLiga':{IT:['DAZN','DAZN'],sur:['Disney+ Premium','Disney+ Premium'],MX:['Sky Sports (un partido por fecha en Canal 5)','Sky Sports'],ES:['Movistar+ · DAZN (según el partido)','A confirmar'],US:['ESPN+','A confirmar'],AU:['beIN Sports','A confirmar']},
  'Premier Padel':{sur:['Disney+ Premium','Disney+ Premium'],MX:['Disney+ Premium','Disney+ Premium']},
- 'Serie A':{IT:['DAZN · Sky Sport (3 por fecha)','DAZN'],AR:['Disney+ Premium','Disney+ Premium'],all:['ESPN · Disney+ Premium','Disney+ Premium'],ES:['DAZN','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['beIN Sports','A confirmar']},
- 'Bundesliga':{IT:['Sky Sport · NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['USA Network · Fandango','A confirmar'],AU:['beIN Sports','A confirmar']},
- 'Ligue 1':{sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX · FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['beIN Sports','A confirmar']},
+ 'Serie A':{IT:['DAZN · Sky Sport (3 por fecha)','DAZN'],AR:['Disney+ Premium','Disney+ Premium'],all:['Disney+ Premium','Disney+ Premium'],ES:['DAZN','A confirmar'],US:['Paramount+','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Bundesliga':{IT:['NOW','A confirmar'],sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['USA Network · Fandango','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Ligue 1':{sur:['Disney+ Premium','Disney+ Premium'],MX:['FOX One','FOX One'],ES:['DAZN','A confirmar'],US:['beIN Sports','A confirmar']},
  'Brasileirão':{AR:['Fanatiz','Fanatiz']},
  'Copa Argentina':{AR:['TyC Sports Play','TyC Sports Play'],MX:['TyC Sports Internacional','A confirmar']},
- 'Europa League':{sur:['Disney+ Premium','Disney+ Premium'],MX:['ESPN · Claro','A confirmar'],US:['Paramount+ · DAZN · TUDN','A confirmar'],AU:['Stan Sport','A confirmar'],IT:['Sky Sport · NOW','A confirmar']},
- 'Copa Sudamericana':{AR:['Disney+ Premium o DGO','Disney+ Premium o DGO'],MX:['ESPN · Disney+ Premium','Disney+ Premium']},
+ 'Europa League':{sur:['Disney+ Premium','Disney+ Premium'],MX:['ESPN · Claro','A confirmar'],US:['Paramount+ · DAZN · TUDN','A confirmar'],AU:['Stan Sport','A confirmar'],IT:['NOW','A confirmar']},
+ 'Copa Sudamericana':{AR:['Disney+ Premium','Disney+ Premium'],MX:['Disney+ Premium','Disney+ Premium']},
  'Primera Nacional':{AR:['LPF Play','LPF Play']},
  'Top 14 Francia':{sur:['Disney+ Premium','Disney+ Premium']},
- 'Conference League':{IT:['Sky Sport · NOW','A confirmar'],MX:['ESPN · Claro','A confirmar']},
+ 'Conference League':{IT:['NOW','A confirmar'],MX:['ESPN · Claro','A confirmar']},
  'Copa del Rey':{IT:['DAZN','DAZN'],MX:['Sky Sports','A confirmar']},
  'MLS':{IT:['Apple TV','Apple TV'],all:['Apple TV','Apple TV'],ES:['Apple TV','Apple TV'],US:['Apple TV','Apple TV'],AU:['Apple TV','Apple TV']},
- 'ATP':{IT:['Sky Sport · NOW','A confirmar'],AR:['Disney+ Premium','Disney+ Premium'],MX:['ESPN · Disney+ Premium','Disney+ Premium'],ES:['Movistar+','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'ATP':{IT:['NOW','A confirmar'],AR:['Disney+ Premium','Disney+ Premium'],MX:['Disney+ Premium','Disney+ Premium'],ES:['Movistar+','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
  'Copa Davis':{ES:['Movistar+','A confirmar'],AU:['beIN Sports','A confirmar']},
- 'WTA':{IT:['Sky Sport · NOW','A confirmar'],AR:['Disney+ Premium','A confirmar'],all:['Disney+ Premium · WTA TV','A confirmar'],ES:['DAZN','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
- 'Champions League':{IT:['Sky Sport · NOW · Prime Video (miércoles)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium'],MX:['HBO Max · FOX One (según el partido)','HBO Max · FOX One'],ES:['Movistar+','A confirmar'],US:['Paramount+ · CBS','A confirmar'],AU:['Stan Sport','A confirmar']},
- 'Torneo Clausura':{AR:['ESPN Premium o TNT Sports','ESPN Premium o TNT Sports'],ES:['Movistar+ · Fanatiz','A confirmar'],US:['TyC Sports Internacional · Fanatiz','A confirmar'],MX:['Disney+ Premium · Fanatiz','A confirmar']},
- 'Copa Intercontinental':{MX:['ViX Premium · TUDN','ViX Premium']},
+ 'WTA':{IT:['NOW','A confirmar'],AR:['Disney+ Premium','A confirmar'],all:['Disney+ Premium','A confirmar'],ES:['DAZN','A confirmar'],US:['Tennis Channel','A confirmar'],AU:['beIN Sports','A confirmar']},
+ 'Champions League':{IT:['Sky Sport · NOW · Prime Video (miércoles)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium'],MX:['HBO Max · FOX One (según el partido)','HBO Max · FOX One'],ES:['Movistar+','A confirmar'],US:['Paramount+','A confirmar'],AU:['Stan Sport','A confirmar']},
+ 'Torneo Clausura':{AR:['ESPN Premium','ESPN Premium o TNT Sports'],ES:['Movistar+ · Fanatiz','A confirmar'],US:['TyC Sports Internacional · Fanatiz','A confirmar'],MX:['Disney+ Premium','A confirmar']},
+ 'Copa Intercontinental':{MX:['ViX Premium','ViX Premium']},
  'Liga MX':{MX:['ViX','ViX'],sur:['Disney+ Premium','Disney+ Premium'],US:['TUDN · ViX · FOX (según el partido)','A confirmar']},
- 'Copa Libertadores':{AR:['Disney+ Premium','Disney+ Premium'],all:['ESPN · Disney+ Premium','Disney+ Premium'],US:['beIN Sports · Fanatiz','A confirmar']},
- 'Fórmula 1':{IT:['Sky Sport · NOW · TV8 (algunos GP)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],sur:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],MX:['Sky Sports F1 · Televisa','F1 TV Pro'],ES:['DAZN','A confirmar'],US:['Apple TV','A confirmar'],AU:['Kayo · Foxtel','A confirmar']},
- 'NCAA (universitario)':{AR:['Disney+ Premium','Disney+ Premium'],all:['ESPN · Disney+ Premium (según el partido)','Disney+ Premium'],US:['ESPN · ABC · FOX · CBS (según el partido)','A confirmar']},
- 'NFL':{AR:['Disney+ Premium','NFL Game Pass (DAZN)'],all:['ESPN · Disney+ Premium','NFL Game Pass (DAZN)'],ES:['DAZN','A confirmar'],US:['CBS · FOX · NBC · ESPN · Prime Video (según el partido)','A confirmar'],AU:['ESPN (Disney+ · Kayo) · 7plus','Disney+ (72 h)']},
- 'NBA':{AR:['Disney+ Premium','NBA League Pass'],all:['ESPN · Disney+ Premium','NBA League Pass'],ES:['DAZN · Prime Video','A confirmar'],US:['ESPN · Prime Video · NBA League Pass','A confirmar'],AU:['ESPN (Disney+ · Kayo) · Prime Video','NBA League Pass']},
+ 'Copa Libertadores':{AR:['Disney+ Premium','Disney+ Premium'],all:['Disney+ Premium','Disney+ Premium'],US:['beIN Sports · Fanatiz','A confirmar']},
+ 'Fórmula 1':{IT:['Sky Sport · NOW · TV8 (algunos GP)','A confirmar'],AR:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],sur:['Disney+ Premium','Disney+ Premium · F1 TV Pro'],MX:['F1 TV','F1 TV'],ES:['DAZN','A confirmar'],US:['Apple TV','A confirmar'],AU:['Kayo','A confirmar']},
+ 'NCAA (universitario)':{AR:['Disney+ Premium','Disney+ Premium'],all:['Disney+ Premium','Disney+ Premium'],US:['ESPN · ABC · FOX · CBS (según el partido)','A confirmar']},
+ 'NFL':{AR:['Disney+ Premium','NFL Game Pass (DAZN)'],all:['Disney+ Premium','NFL Game Pass (DAZN)'],ES:['DAZN','A confirmar'],US:['CBS · FOX · NBC · ESPN · Prime Video (según el partido)','A confirmar'],AU:['ESPN (Disney+ · Kayo) · 7plus','Disney+ (72 h)']},
+ 'NBA':{AR:['Disney+ Premium','NBA League Pass'],all:['Disney+ Premium','NBA League Pass'],ES:['DAZN · Prime Video','A confirmar'],US:['ESPN · Prime Video · NBA League Pass','A confirmar'],AU:['ESPN (Disney+ · Kayo) · Prime Video','NBA League Pass']},
  'Nations Championship':{AR:['Disney+ Premium','A confirmar']},
  'Circuito Seven':{sur:['Disney+ Premium','Disney+ Premium'],MX:['RugbyPass TV (gratis)','RugbyPass TV (gratis)']}
 };
@@ -1198,9 +1198,12 @@ const TVI='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" a
 const STRICT=['ES','US','AU','IT'];
 /* NFL en México por partido (semana 14). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
 const NFL_MX={'patriots-vikings':'FOX One','bengals-chiefs':'Canal 9','bears-dolphins':'FOX One','commanders-texans':'FOX One','chargers-raiders':'FOX One','49ers-rams':'Canal 9','giants-seahawks':'FOX One','bills-packers':'Disney+ Premium','jaguars-steelers':'Disney+ Premium','browns-falcons':'FOX One'};
+/* Canal en México por partido para ligas repartidas (Premier: HBO Max / FOX One). Clave: 'Liga|equipo-equipo' (últimas palabras, en minúscula y ordenadas) */
+const TV_MX={};
 function tvFor(e){
   const st=STRICT.includes(P.country);
   if(e.tv){const v=st?e.tv[P.country]:(e.tv[P.country]||(P.country==='MX'?null:e.tv.sur)||e.tv.all);if(v)return {v,own:1}}
+  if(P.country==='MX'&&e.comp!=='NFL'){const k=e.comp+'|'+[e.a,e.b].map(x=>String(x||'').split(' ').pop().toLowerCase()).sort().join('-');if(TV_MX[k])return {v:[TV_MX[k],TV_MX[k]],own:1}}
   if(e.comp==='NFL'&&P.country==='MX'){const k=[e.a,e.b].map(x=>String(x||'').split(' ').pop().toLowerCase()).sort().join('-');const c=NFL_MX[k];return {v:[c||'NFL Game Pass (DAZN)','NFL Game Pass (DAZN)'],own:!!c}}
   const W=WATCH[e.comp];if(!W)return null;
   const v=st?W[P.country]:(W[P.country]||(P.country==='MX'?W.MX:W.sur)||W.all);return v?{v,own:0}:null;

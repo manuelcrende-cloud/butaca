@@ -1,4 +1,4 @@
-import { loadIndex, page, html, esc, fechaZ, horaZ, diaZ, ICO, SITE, MX, AR, WA } from '../_lib.js';
+import { loadIndex, page, html, esc, fechaZ, horaZ, diaZ, ICO, SITE, MX, AR } from '../_lib.js';
 // "Partidos de hoy" (Argentina) y "Partidos de hoy en México": la búsqueda diaria más grande del rubro.
 const P = {
   '': { tz: AR, pais: 'Argentina', gent: 'argentina', tvk: 'tv', url: '/partidos-de-hoy', otro: ['/partidos-de-hoy/mexico', '🇲🇽 Ver en hora de México'] },
@@ -24,7 +24,6 @@ export async function onRequest({ params }) {
   const body = `<h1>Partidos de hoy: horarios y dónde verlos${k ? ' en México' : ''}</h1>
 <p class="sub">${esc(f.charAt(0).toUpperCase() + f.slice(1))} · hora ${esc(C.gent)} · ${H.length} partidos · <a href="${C.otro[0]}">${C.otro[1]}</a></p>
 ${sec(H, 'Hoy no hay partidos de las ligas que seguimos.')}
-<a class="cta" style="background:#25d366;color:#fff" href="${WA}">💬 Recibí la agenda de cada día por WhatsApp</a>
 <a class="cta" href="/">Abrí Butaca: todos los deportes, avisos y tus equipos</a>
 ${M.length ? `<h2 style="margin-top:30px">Mañana</h2>${grp(M).slice(0, 4).map(([c, l]) => `<h2 style="font-size:16px">${esc(c)}</h2><ul class="m">${l.slice(0, 6).map(li).join('')}</ul>`).join('')}` : ''}`;
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: H.slice(0, 30).map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/donde-ver/${e.hs}-vs-${e.as}`, name: `${e.h} vs ${e.a}` })) };

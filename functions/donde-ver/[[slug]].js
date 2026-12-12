@@ -1,4 +1,4 @@
-import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WA } from '../_lib.js';
+import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR } from '../_lib.js';
 const mk = e => `${e.hs}-vs-${e.as}`;
 function line(e, me) {
   const vs = me ? (e.hs === me ? e.a : e.h) : null;
@@ -65,7 +65,6 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
 ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when"><a class="lk" href="/donde-ver/${mk(nx)}">${esc(nx.h)} vs ${esc(nx.a)}</a></div><div>${esc(fecha(nx.t))} · ${esc(hora(nx.t))} h</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}${nx.tv && nx.tv[1] && nx.tv[1] !== 'A confirmar' ? `<div class="d" style="margin-top:6px">Repetición: ${esc(nx.tv[1])}</div>` : ''}</div>` : `<p>No hay partidos de ${esc(name)} confirmados en los próximos días.</p>`}
 ${up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, isTeam ? 12 : 40).map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
-<a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">${isTeam ? `Seguí a ${esc(name)} en Butaca y recibí avisos` : 'Ver toda la agenda en Butaca'}</a>
 ${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}`;
   const ld = ldGraph(up.slice(0, 5));
@@ -99,7 +98,6 @@ ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4
  : `<div class="next"><div class="when">Sin ${corre ? 'carreras' : 'partidos'} confirmados en los próximos días</div><div class="d">Apenas se confirme el próximo, el horario y el canal aparecen acá.</div></div>`}
 ${up.length > 1 ? `<h2>${corre ? 'Próximas sesiones' : 'Próximos partidos'}</h2><ul class="m">${up.slice(1, 12).map(li).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('')}</ul>` : ''}
-<a class="cta" style="background:#25d366;color:#fff" href="https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/">Seguí a ${esc(a.n)} en Butaca y recibí avisos</a>
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;
   const ld = ldGraph(up.filter(x => x.hs).slice(0, 5));
@@ -142,7 +140,6 @@ ${done ? '' : boxTZ(e.t, e.tv, e.tm)}</div>`;
 ${box}
 ${more.length ? `<h2>Próximos cruces</h2><ul class="m">${more.map(x => line(x, null)).join('')}</ul>` : ''}
 ${e && !done ? `<a class="cta" style="background:#25d366;color:#fff" href="https://wa.me/?text=${encodeURIComponent(`${ICO[e.s] || '⚽'} ${H} vs ${A} — ${cuando} ${CC === 'MX' ? horaZ(e.t, MX) + ' h (hora de México)' + (e.tm ? ' por ' + e.tm[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '') : hora(e.t) + ' h (hora argentina)' + (e.tv ? ' por ' + e.tv[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '')}. Todo en butacadeportes.com\n${canon}`)}" target="_blank" rel="noopener">📲 Compartir por WhatsApp</a>` : ''}
-<a class="cta" style="background:#fff;color:#0f1115;border:2px solid #25d366" href="${WA}">💬 Recibí la agenda diaria por WhatsApp</a>
 <a class="cta" href="/partidos-de-hoy">Todos los partidos de hoy y dónde verlos</a>
 <h2>Más de estos equipos</h2><div class="chips"><a href="/donde-ver/${hs}">${esc(H)}</a><a href="/donde-ver/${as}">${esc(A)}</a>${cs && comps.has(cs) ? `<a href="/donde-ver/${cs}">${esc(comps.get(cs))}</a>` : ''}<a href="/partidos-de-hoy">Partidos de hoy</a></div>`;
   const le = e && !done ? ldEvent(e, canon) : null; const ld = le ? { '@context': 'https://schema.org', ...le } : null;

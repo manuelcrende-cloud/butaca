@@ -8,7 +8,6 @@ export const fechaZ = (t, tz) => new Date(t).toLocaleDateString('es-AR', { timeZ
 export const horaZ = (t, tz) => new Date(t).toLocaleTimeString('es-AR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
 export const diaZ = (t, tz) => new Date(t).toLocaleDateString('en-CA', { timeZone: tz });
 export const MX = 'America/Mexico_City', AR = 'America/Argentina/Buenos_Aires';
-export const WA = 'https://whatsapp.com/channel/0029VbEDKeW9RZATMnDKZT1C';
 export const ICO = { futbol: '⚽', rugby: '🏉', basquet: '🏀', nfl: '🏈', f1: '🏎️', tenis: '🎾', padel: '🎾' };
 export async function loadIndex() {
   const r = await fetch(DATA, { cf: { cacheTtl: 300, cacheEverything: true } });

@@ -1,10 +1,10 @@
 name: padel-fuente
-# Paso 1 de la automatización de pádel: baja las páginas oficiales de la FIP a la rama data (raw/padel/)
+# Paso 1 de la automatización de pádel: baja las páginas oficiales (FIP y Premier Padel) como artefacto
 # para armar el lector de cuadros, horarios, resultados y rankings.
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   bajar:
     runs-on: ubuntu-latest
@@ -19,15 +19,8 @@ jobs:
           done
           grep -ohE "https?://[^\"' ]*(wp-json|ajax|api|widget|livescore|scores|graphql|cdn)[^\"' ]*" *.html | sort -u | head -50 > endpoints.txt || true
           cat endpoints.txt
-      - name: Guardar en rama data
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config --global user.name butaca-bot && git config --global user.email butaca-bot@users.noreply.github.com
-          git init -q out && cd out && git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          for i in 1 2 3 4 5; do
-            git fetch -q --depth=1 origin data && git checkout -q -B tmp FETCH_HEAD
-            mkdir -p raw/padel && cp ../raw/padel/* raw/padel/
-            git add raw/padel && git commit -qm "pádel: páginas fuente para el lector" || exit 0
-            git push -q origin HEAD:data && exit 0; sleep 4
-          done; exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: padel-fuente
+          path: raw/padel
+          retention-days: 7

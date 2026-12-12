@@ -15,6 +15,7 @@ const eventos = read('eventos.json');
 const canales = read('canales.json');
 const arg = read('argentinos.json');
 const padel = read('padel.json');
+const polo = read('polo.json');
 
 const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
@@ -28,7 +29,7 @@ const pair = (v, where) => {
 };
 
 // --- eventos ---
-const SPORTS = new Set(['futbol', 'f1', 'rugby', 'nfl', 'basquet', 'tenis', 'padel', 'hockey', 'golf', 'motor', 'combate', 'olimp', 'voley']);
+const SPORTS = new Set(['futbol', 'f1', 'rugby', 'nfl', 'basquet', 'tenis', 'padel', 'hockey', 'golf', 'motor', 'combate', 'olimp', 'voley', 'polo']);
 const MANUAL = e => ['padel', 'hockey', 'combate', 'golf', 'olimp', 'voley'].includes(e.s) || /seven/i.test(e.comp);
 const seen = new Set();
 eventos.forEach((e, i) => {
@@ -69,6 +70,16 @@ rk(padel.PADEL_M, 'PADEL_M'); rk(padel.PADEL_F, 'PADEL_F');
   if (!r[6] && isoOk(r[0]) && Date.parse(r[0]) < Date.now() - 6 * 3600e3 && r[4]) warn(`${id}: ya se jugó y no tiene resultado`);
 });
 
+// --- polo ---
+(polo.matches || []).forEach((m, i) => {
+  const id = `polo #${i + 1} (${m[2]} – ${m[4]})`;
+  if (!isoOk(m[0])) err(`${id}: hora inválida`);
+  [m[2], m[4]].forEach(n => { if (!(polo.teams || {})[n]) err(`${id}: equipo "${n}" no está en teams`); });
+  const has = Number.isFinite(m[3]) && Number.isFinite(m[5]);
+  if ((m[3] == null) !== (m[5] == null)) err(`${id}: resultado incompleto`);
+  if (!has && isoOk(m[0]) && Date.parse(m[0]) < Date.now() - 4 * 3600e3) warn(`${id}: ya se jugó y no tiene resultado`);
+});
+
 // --- inyección ---
 const js = v => JSON.stringify(v).replace(/<\//g, '<\\/');
 const lines = a => '[\n' + a.map(x => ' ' + js(x)).join(',\n') + '\n]';
@@ -77,6 +88,7 @@ const BLOCKS = {
   WATCH: js(canales.WATCH), TV_MX: js(canales.TV_MX), NFL_MX: js(canales.NFL_MX),
   ARGID: js(arg.ARGID), ARGN: js(arg.ARGN), ARGR: js(arg.ARGR) + ".map(([r,p])=>[new RegExp(r,'i'),p.split(';')])",
   PADEL_CAL: js(padel.PADEL_CAL), PADEL_M: js(padel.PADEL_M), PADEL_F: js(padel.PADEL_F), PADEL_FIN: lines(padel.PADEL_FIN),
+  POLO: js(polo),
 };
 
 const file = path.join(ROOT, 'index.html');

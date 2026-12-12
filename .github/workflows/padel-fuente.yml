@@ -19,6 +19,19 @@ jobs:
           done
           grep -ohE "https?://[^\"' ]*(wp-json|ajax|api|widget|livescore|scores|graphql|cdn)[^\"' ]*" *.html | sort -u | head -50 > endpoints.txt || true
           cat endpoints.txt
+      - name: Pistas de datos (para armar el lector)
+        run: |
+          cd raw/padel
+          python3 - <<'PY'
+          import re,glob
+          for f in sorted(glob.glob('premierpadel*.html')):
+              s=open(f,encoding='utf-8',errors='ignore').read()
+              hosts=sorted(set(re.findall(r'https?://([a-z0-9.-]*(?:api|backend|data|score|live)[a-z0-9.-]*)',s)))
+              print('==',f,len(s),'hosts:',hosts[:15])
+              for k in ['Finals','tournamentId','matchId','"matches"','"rounds"','ranking','scores']:
+                  for m in list(re.finditer(re.escape(k),s))[:2]:
+                      print('  ',k,'::',s[max(0,m.start()-160):m.start()+220].replace('\n',' '))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: padel-fuente

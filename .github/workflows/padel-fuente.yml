@@ -14,10 +14,10 @@ jobs:
         run: |
           mkdir -p raw/padel && cd raw/padel
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
-          for u in "events/premier-padel-finals-2026/" "live/" "fip-rankings/" "fip-rankings/?gender=female" "calendar-premier-padel/?events-year=2026"; do
-            f=$(echo "$u" | tr '/?=&' '____'); curl -sL -A "$UA" "https://www.padelfip.com/$u" -o "$f.html"; echo "$u $(wc -c < $f.html)"
+          for u in "https://www.padelfip.com/events/premier-padel-finals-2026/" "https://www.padelfip.com/fip-rankings/" "https://premierpadel.com/en" "https://premierpadel.com/en/tournaments" "https://premierpadel.com/en/live" "https://premierpadel.com/en/rankings"; do
+            f=$(echo "$u" | sed 's#https://##' | tr '/?=&.' '_____'); curl -sL -A "$UA" "$u" -o "$f.html"; echo "$u $(wc -c < $f.html) :: $(head -c 300 $f.html | tr '\n' ' ')"
           done
-          grep -ohE "https?://[^\"' ]*(wp-json|ajax|api|widget|livescore|scores)[^\"' ]*" *.html | sort -u | head -50 > endpoints.txt || true
+          grep -ohE "https?://[^\"' ]*(wp-json|ajax|api|widget|livescore|scores|graphql|cdn)[^\"' ]*" *.html | sort -u | head -50 > endpoints.txt || true
           cat endpoints.txt
       - uses: actions/checkout@v4
         with:
@@ -28,4 +28,4 @@ jobs:
           mkdir -p out/raw/padel && cp raw/padel/* out/raw/padel/
           cd out && git config user.name butaca-bot && git config user.email butaca-bot@users.noreply.github.com
           git add raw/padel && git commit -qm "pádel: páginas FIP para el lector" || exit 0
-          for i in 1 2 3; do git push -q origin HEAD:data && exit 0; git pull -q --rebase origin data; done
+          for i in 1 2 3 4 5; do git push -q origin HEAD:data && exit 0; git fetch -q origin data && git rebase -q origin/data; sleep 3; done; exit 1

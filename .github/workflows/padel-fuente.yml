@@ -1,0 +1,31 @@
+name: padel-fuente
+# Paso 1 de la automatización de pádel: baja las páginas oficiales de la FIP a la rama data (raw/padel/)
+# para armar el lector de cuadros, horarios, resultados y rankings.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Bajar páginas FIP
+        run: |
+          mkdir -p raw/padel && cd raw/padel
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for u in "events/premier-padel-finals-2026/" "live/" "fip-rankings/" "fip-rankings/?gender=female" "calendar-premier-padel/?events-year=2026"; do
+            f=$(echo "$u" | tr '/?=&' '____'); curl -sL -A "$UA" "https://www.padelfip.com/$u" -o "$f.html"; echo "$u $(wc -c < $f.html)"
+          done
+          grep -ohE "https?://[^\"' ]*(wp-json|ajax|api|widget|livescore|scores)[^\"' ]*" *.html | sort -u | head -50 > endpoints.txt || true
+          cat endpoints.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: out
+      - name: Guardar en rama data
+        run: |
+          mkdir -p out/raw/padel && cp raw/padel/* out/raw/padel/
+          cd out && git config user.name butaca-bot && git config user.email butaca-bot@users.noreply.github.com
+          git add raw/padel && git commit -qm "pádel: páginas FIP para el lector" || exit 0
+          for i in 1 2 3; do git push -q origin HEAD:data && exit 0; git pull -q --rebase origin data; done

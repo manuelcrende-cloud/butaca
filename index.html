@@ -2536,7 +2536,7 @@ function setupPolo(){
   try{if(!SVGI.polo)SVGI.polo='<path d="M5 20L17 5" stroke-width="2"/><path d="M15.5 3.5l4 2.5" stroke-width="2.4"/><circle cx="7" cy="9" r="2.2" fill="currentColor" stroke="none"/>'}catch(e){}
   try{if(!SICO.polo)SICO.polo='<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8 17l7.5-9.5M14 7l3 1.8" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/><circle cx="9" cy="10" r="1.6" fill="#fff"/>'}catch(e){}
   const C=POLO.comp;
-  try{Object.keys(POLO.teams).forEach(n=>{FLAG[n]=FLAG[n]||'ar';addPerson(n,'Polo · Equipo')})}catch(e){}
+  try{Object.keys(POLO.teams).forEach(n=>addPerson(n,'Polo · Equipo'))}catch(e){}
   try{Object.assign(ALIAS,{polo:[C,'c'],palermo:[C,'c'],'abierto de palermo':[C,'c'],'triple corona':[C,'c']})}catch(e){}
   COMPS.push({s:'polo',comp:C});
   POLO.matches.forEach((m,i)=>{const [t,stage,a,sa,b,sb,note]=m;const fin=sa!=null&&sb!=null;const isF=stage==='Final';

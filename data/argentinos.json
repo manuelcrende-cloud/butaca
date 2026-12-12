@@ -1,0 +1,568 @@
+{
+ "ARGID": {
+  "94": [
+   "Pablo Maffeo",
+   "Guido Rodríguez"
+  ],
+  "96": [
+   "Adrián Rodríguez",
+   "Nahuel Tenaglia",
+   "Nicolás Valentini",
+   "Lucas Boyé"
+  ],
+  "101": [
+   "Augusto Batalla"
+  ],
+  "102": [
+   "Juan Foyth"
+  ],
+  "104": [
+   "Nahuel Molina",
+   "Leonardo Balerdi",
+   "Paulo Dybala",
+   "Santiago Castro",
+   "Matías Soulé"
+  ],
+  "107": [
+   "Mikel Amondarain"
+  ],
+  "109": [
+   "Mateo Pellegrino",
+   "Franco Mastantuono"
+  ],
+  "110": [
+   "Lautaro Martínez"
+  ],
+  "111": [
+   "Nico González"
+  ],
+  "113": [
+   "Santiago Pierotti"
+  ],
+  "114": [
+   "Francisco Baridó"
+  ],
+  "115": [
+   "Lautaro Valenti",
+   "Franco Carboni",
+   "Mariano Troilo",
+   "Christian Ordoñez",
+   "José Romero",
+   "Thomás De Martis"
+  ],
+  "127": [
+   "Nicolás Capaldo"
+  ],
+  "131": [
+   "Facundo Medina",
+   "Ezequiel Fernández"
+  ],
+  "167": [
+   "Nicolás Tagliafico"
+  ],
+  "179": [
+   "Santiago Hidalgo",
+   "Julián Vignolo"
+  ],
+  "180": [
+   "Mateo Del Blanco",
+   "Joaquín Panichelli"
+  ],
+  "183": [
+   "Andrés Herrera",
+   "Lautaro Giaccone"
+  ],
+  "187": [
+   "Julián Aude",
+   "Pablo Ruiz"
+  ],
+  "189": [
+   "Luca Langoni"
+  ],
+  "190": [
+   "Nehuen Benedetti"
+  ],
+  "216": [
+   "Manuel Capasso",
+   "Milton Valenzuela",
+   "Adonis Frías",
+   "Kevin Zenón",
+   "Florián Monzón"
+  ],
+  "218": [
+   "Gonzalo Piovi",
+   "Agustín Palavecino",
+   "Nicolás Ibáñez",
+   "Rodolfo Rotondi",
+   "José Paradela",
+   "Luka Romero"
+  ],
+  "219": [
+   "Brian Gutiérrez"
+  ],
+  "220": [
+   "Esteban Andrada",
+   "Jorge Rodríguez",
+   "Lucas Ocampos",
+   "Luca Orellano"
+  ],
+  "222": [
+   "Lucas Abascia",
+   "Mateo Coronel"
+  ],
+  "223": [
+   "Nicolás Castro",
+   "Santiago Simón"
+  ],
+  "225": [
+   "Franco Pardo",
+   "Bruno Amione",
+   "Felipe Sánchez",
+   "Ezequiel Bullaude",
+   "Ramiro Sordo",
+   "Facundo Cáseres",
+   "Lucas Di Yorio"
+  ],
+  "226": [
+   "Aarón Quirós",
+   "Martín Sarrafiore"
+  ],
+  "227": [
+   "Santiago Ramos"
+  ],
+  "228": [
+   "Santiago Colombatto"
+  ],
+  "229": [
+   "Lorenzo Faravelli",
+   "Matías Espíndola",
+   "Javier Ruiz",
+   "Julián Carranza"
+  ],
+  "231": [
+   "Facundo Almada",
+   "Ignacio Maestro Puch"
+  ],
+  "232": [
+   "Nahuel Guzmán",
+   "Diego Ramírez",
+   "Alan Franco",
+   "Juan Brunetta"
+  ],
+  "233": [
+   "Luciano Herrera"
+  ],
+  "234": [
+   "Sergio Barreto",
+   "Javier Vallejo"
+  ],
+  "239": [
+   "Giovanni Simeone"
+  ],
+  "244": [
+   "Valentín Gómez",
+   "Giovani Lo Celso"
+  ],
+  "349": [
+   "Julio Soler"
+  ],
+  "360": [
+   "Lisandro Martínez"
+  ],
+  "362": [
+   "Emiliano Buendía",
+   "Alejandro Garnacho"
+  ],
+  "363": [
+   "Emiliano Martínez",
+   "Aaron Anselmino",
+   "Valentín Barco"
+  ],
+  "364": [
+   "Alexis Mac Allister"
+  ],
+  "367": [
+   "Marcos Senesi"
+  ],
+  "368": [
+   "Charly Alcaraz"
+  ],
+  "373": [
+   "Exequiel Palacios"
+  ],
+  "382": [
+   "Gerónimo Rulli",
+   "Enzo Fernández"
+  ],
+  "384": [
+   "Walter Benítez"
+  ],
+  "393": [
+   "Nicolás Domínguez"
+  ],
+  "437": [
+   "Nehuén Pérez",
+   "Alan Varela"
+  ],
+  "819": [
+   "Agustín Rossi",
+   "Juan Sayago",
+   "Joaquín Freitas"
+  ],
+  "874": [
+   "Fabrizio Angileri",
+   "Rodrigo Garro"
+  ],
+  "1068": [
+   "Juan Musso",
+   "Cristian Romero",
+   "Julián Álvarez",
+   "Giuliano Simeone"
+  ],
+  "1538": [
+   "Thiago Fernández"
+  ],
+  "1929": [
+   "Enzo Barrenechea",
+   "Claudio Echeverri",
+   "Gianluca Prestianni"
+  ],
+  "1936": [
+   "Gabriel Mercado",
+   "Alexander Bernabei",
+   "Brian Aguirre",
+   "Rodrigo Villagra"
+  ],
+  "2022": [
+   "Lucas Villalba",
+   "Gabriel Rojas",
+   "Lucas Romero"
+  ],
+  "2026": [
+   "Enzo Díaz",
+   "Jonathan Calleri"
+  ],
+  "2029": [
+   "Alexander Barboza",
+   "Agustín Giay",
+   "José Manuel López"
+  ],
+  "2250": [
+   "Mateo Tanlongo"
+  ],
+  "2572": [
+   "Máximo Perrone",
+   "Nico Paz"
+  ],
+  "2674": [
+   "Gonzalo Escobar",
+   "Álvaro Barreal",
+   "Benjamín Rollheiser"
+  ],
+  "2922": [
+   "Zaid Romero"
+  ],
+  "3445": [
+   "Juan Freytes",
+   "Luciano Acosta",
+   "Rodrigo Castillo",
+   "Germán Cano"
+  ],
+  "3454": [
+   "Alan Lescano",
+   "Claudio Spinelli",
+   "Facundo Colidio"
+  ],
+  "3456": [
+   "Fabricio Bustos"
+  ],
+  "3457": [
+   "Emanuel Britez",
+   "Diego Tarzia",
+   "Tomás Pochettino",
+   "Emmanuel Martínez",
+   "Alejandro Almaraz"
+  ],
+  "3458": [
+   "Gastón Benavídez",
+   "Lucas Esquivel",
+   "Bruno Zapelli",
+   "Benjamín Brito"
+  ],
+  "3751": [
+   "Matías Dituro",
+   "Kevin Lomónaco",
+   "Federico Redondo",
+   "Facundo Buonanotte",
+   "Ezequiel Ponce",
+   "Abiel Osorio"
+  ],
+  "3997": [
+   "Benjamín Domínguez"
+  ],
+  "4007": [
+   "Exequiel Zeballos"
+  ],
+  "4936": [
+   "Leonel Picco"
+  ],
+  "6077": [
+   "Franco Negri",
+   "Agustín Resch",
+   "Agustín Bouzat"
+  ],
+  "6079": [
+   "José Herrera"
+  ],
+  "6086": [
+   "Cristian Medina",
+   "Álvaro Montoro"
+  ],
+  "6273": [
+   "Walter Kannemann",
+   "Juan Nardoni",
+   "Cristian Pavón"
+  ],
+  "7632": [
+   "Tomás Pérez",
+   "Tomás Cuello"
+  ],
+  "9726": [
+   "Pedro de la Vega"
+  ],
+  "9967": [
+   "Guido Herrera",
+   "Román Gómez",
+   "Lautaro López",
+   "Alejo Véliz",
+   "Mateo Sanabria"
+  ],
+  "10125": [
+   "Francisco González"
+  ],
+  "12011": [
+   "Martín Ojeda",
+   "Ignacio Gómez"
+  ],
+  "15720": [
+   "Leonardo Flores"
+  ],
+  "17362": [
+   "Nicolás Romero",
+   "Joaquín Pereyra",
+   "Tomás Chancalay"
+  ],
+  "17530": [
+   "Matías Moreno"
+  ],
+  "17606": [
+   "Maxi Moralez",
+   "Nicolás Fernández",
+   "Agustín Ojeda"
+  ],
+  "17851": [
+   "Lucas Romero"
+  ],
+  "18267": [
+   "Julián Malatini"
+  ],
+  "18418": [
+   "Lucas Hoyos",
+   "Tomás Jacob",
+   "Elías Báez",
+   "Giuliano Galoppo"
+  ],
+  "18986": [
+   "Cristian Espinoza"
+  ],
+  "20232": [
+   "Lionel Messi",
+   "Rodrigo De Paul",
+   "Tadeo Allende",
+   "Gonzalo Luján",
+   "Facundo Mura",
+   "Rocco Ríos Novo",
+   "Santiago Morales",
+   "David Ayala",
+   "Mateo Silvetti"
+  ]
+ },
+ "ARGN": {
+  "Manchester City": "382",
+  "Liverpool": "364",
+  "AFC Bournemouth": "349",
+  "Tottenham Hotspur": "367",
+  "Everton": "368",
+  "Chelsea": "363",
+  "Aston Villa": "362",
+  "Nottingham Forest": "393",
+  "Ipswich Town": "373",
+  "Manchester United": "360",
+  "Crystal Palace": "384",
+  "Atlético Madrid": "1068",
+  "Real Betis": "244",
+  "Alavés": "96",
+  "Villarreal": "102",
+  "Rayo Vallecano": "101",
+  "Valencia": "94",
+  "Getafe": "2922",
+  "Levante": "1538",
+  "Elche": "3751",
+  "AS Roma": "104",
+  "Internazionale": "110",
+  "Como": "2572",
+  "Juventus": "111",
+  "Napoli": "114",
+  "Bologna": "107",
+  "Torino": "239",
+  "Monza": "4007",
+  "Lecce": "113",
+  "Fiorentina": "109",
+  "Sassuolo": "3997",
+  "Parma": "115",
+  "Venezia": "17530",
+  "Bayer Leverkusen": "131",
+  "Hamburg SV": "127",
+  "Lyon": "167",
+  "Toulouse": "179",
+  "Strasbourg": "180",
+  "Columbus Crew": "183",
+  "New England Revolution": "189",
+  "Red Bull New York": "190",
+  "Orlando City SC": "12011",
+  "New York City FC": "17606",
+  "FC Cincinnati": "18267",
+  "Atlanta United FC": "18418",
+  "Nashville SC": "18986",
+  "Inter Miami CF": "20232",
+  "LA Galaxy": "187",
+  "Houston Dynamo FC": "6077",
+  "Seattle Sounders FC": "9726",
+  "Minnesota United FC": "17362",
+  "Guadalajara": "219",
+  "Cruz Azul": "218",
+  "América": "227",
+  "Atlas": "216",
+  "Toluca": "223",
+  "Monterrey": "220",
+  "León": "228",
+  "Pachuca": "234",
+  "Tijuana": "10125",
+  "Santos Laguna": "225",
+  "Pumas UNAM": "233",
+  "Querétaro": "222",
+  "Puebla": "231",
+  "Atlético de San Luis": "15720",
+  "Tigres UANL": "232",
+  "Necaxa": "229",
+  "Atlante": "226",
+  "FC Juárez": "17851",
+  "Flamengo": "819",
+  "Palmeiras": "2029",
+  "Cruzeiro": "2022",
+  "Fluminense": "3445",
+  "Athletico Paranaense": "3458",
+  "Bahia": "9967",
+  "Santos": "2674",
+  "Atlético-MG": "7632",
+  "Red Bull Bragantino": "6079",
+  "Vasco da Gama": "3454",
+  "São Paulo": "2026",
+  "Coritiba": "3456",
+  "Vitória": "3457",
+  "Corinthians": "874",
+  "Botafogo": "6086",
+  "Internacional": "1936",
+  "Grêmio": "6273",
+  "Remo": "4936",
+  "FC Porto": "437",
+  "Benfica": "1929",
+  "Sporting CP": "2250"
+ },
+ "ARGR": [
+  [
+   "Bayonne",
+   "Facundo Bosch;Lucas Paulos;Ignacio Calles;Mateo Carreras;Rodrigo Bruni"
+  ],
+  [
+   "Clermont",
+   "Marcos Kremer;Bautista Delguy"
+  ],
+  [
+   "^Lyon",
+   "Thomas Gallo"
+  ],
+  [
+   "Montpellier",
+   "Domingo Miotti;Justo Piccardo"
+  ],
+  [
+   "^Pau",
+   "Facundo Isa;Santiago Grondona;Gonzalo García;Julián Montoya;Augusto Rimini"
+  ],
+  [
+   "Perpignan",
+   "Ignacio Ruiz;Joaquín Oviedo;Jerónimo de la Fuente;Benjamín Urdapilleta"
+  ],
+  [
+   "Racing 92",
+   "Gerónimo Prisciantelli"
+  ],
+  [
+   "Toulon",
+   "Tomás Albornoz;Luciano Asevedo;Juan Ignacio Brex"
+  ],
+  [
+   "Toulous",
+   "Juan Cruz Mallía;Tomás Rapetti;Santiago Chocobares;Efraín Elías;Bernardo Pucciarello"
+  ],
+  [
+   "Vannes",
+   "Matías Alemanno;Santiago Medrano;Francisco Gorrissen;Juan Bautista Pedemonte"
+  ],
+  [
+   "Stade Fran",
+   "Juan Martín Scelzo"
+  ],
+  [
+   "^Bath",
+   "Santiago Carreras;Marcos Camerlinckx"
+  ],
+  [
+   "Bristol",
+   "Pedro Rubiolo;Matías Moroni;Benjamín Grondona"
+  ],
+  [
+   "Harlequins",
+   "Pedro Delgado;Rodrigo Isgró;Boris Wenger;Guido Petti"
+  ],
+  [
+   "Leicester",
+   "Joaquín Moro;Joel Sclavi"
+  ],
+  [
+   "Saracens",
+   "Juan Martín González;Lucio Cinti"
+  ],
+  [
+   "Newcastle",
+   "Simón Benítez Cruz;Franco Molina;Benjamín Elizalde;Francisco Moreno"
+  ],
+  [
+   "Benetton",
+   "Gonzalo Hughes;Matías Medrano;Iván Nemer;Tomás Medina;Bautista Bernasconi;Ignacio Mendy"
+  ],
+  [
+   "Zebre",
+   "Bautista Stavile;Juan Manuel Pittinari;Tobías Wade"
+  ],
+  [
+   "Dragons",
+   "Rodrigo Martínez"
+  ],
+  [
+   "Ulster",
+   "Eduardo Bello"
+  ]
+ ]
+}

@@ -1,6 +1,6 @@
 // Revisa que "dónde verlo" tenga un solo canal en los mercados núcleo (AR, sur, MX). Sale con error si encuentra problemas.
-const s = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-const m = s.match(/const WATCH=\{([\s\S]*?)\n\};/); const W = eval('({' + m[1] + '})');
+// Lee los canales de data/canales.json (ya no están escritos dentro de index.html).
+const W = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'canales.json'), 'utf8')).WATCH;
 // Ligas repartidas por partido en México: se cargan en TV_MX cada fecha (no cuentan como error)
 const POR_PARTIDO = new Set(['Premier League|MX', 'Champions League|MX', 'Europa League|MX', 'Conference League|MX']);
 const bad = [];

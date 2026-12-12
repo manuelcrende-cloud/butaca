@@ -1,0 +1,19 @@
+name: datos
+# Valida data/*.json y que index.html esté al día. Si falla, el dato está mal: no se publica.
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'index.html', 'scripts/build-data.js']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-data.js --check
+      - run: node scripts/tvcheck.js

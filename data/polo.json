@@ -23,7 +23,7 @@
   ["2026-12-05T19:30Z", "Fecha 9 · Zona A", "La Natividad La Dolfina", 18, "La Hache", 16, ""],
   ["2026-12-06T17:00Z", "Fecha 10 · Zona B", "Híper", 15, "La Zeta Kazak", 13, ""],
   ["2026-12-06T19:30Z", "Fecha 10 · Zona B", "Ellerstina", 15, "Las Monjitas", 14, ""],
-  ["2026-12-12T19:30Z", "Final", "La Natividad La Dolfina", null, "La Zeta Kazak", null, ""]
+  ["2026-12-12T19:30Z", "Final", "La Natividad La Dolfina", 20, "La Zeta Kazak", 8, "Campeón: La Natividad La Dolfina (Triple Corona)"]
  ],
- "triple": [["Abierto de Tortugas", "La Natividad La Dolfina"], ["Abierto de Hurlingham", "La Natividad La Dolfina"], ["Abierto Argentino (Palermo)", "Final: sábado 12/12, 16:30"]]
+ "triple": [["Abierto de Tortugas", "La Natividad La Dolfina"], ["Abierto de Hurlingham", "La Natividad La Dolfina"], ["Abierto Argentino (Palermo)", "La Natividad La Dolfina"]]
 }

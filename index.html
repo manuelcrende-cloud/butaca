@@ -712,6 +712,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .fol{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}.fol .st{text-align:left;width:100%;padding:9px 12px;border-radius:10px}.fol .st small{color:var(--mut,#5b6270);font-weight:400}
 a.lvg{text-decoration:none;color:var(--mut)}.lvgo{cursor:pointer}.lvgo .lvar{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut,#8a90a0);white-space:nowrap}
 .backb{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 8px 0 -6px;border:1px solid var(--line,#2a2f3a);border-radius:10px;background:transparent;color:inherit;font:400 28px/1 system-ui;vertical-align:middle;cursor:pointer;padding:0 0 3px}
+.msc .pk{font-size:.68em;font-weight:600;opacity:.7;margin:0 3px;align-self:center}
 </style>
 <script data-goatcounter="https://butacadeportes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1315,7 +1316,7 @@ const shortN=n=>NSHORT[n]&&String(n).length>10?NSHORT[n]:String(n).length>12?(NS
 function mx(e,shown){const t=(n,r)=>{const f=P.favs.includes(n);const sn=shortN(n);const nm=`<span class="mxn"${sn!==n?` title="${esc(n)}"`:''}>${f?STAR:''}${esc(sn)}</span>`;return `<span class="${r?'mxa':'mxb'}${f?' f':''}">${r?nm+crest(n):crest(n)+nm}</span>`};
   const w=e.st==='fin'&&e.sa!=null&&e.sb!=null&&+e.sa!==+e.sb?(+e.sa>+e.sb?'a':'b'):'';
   const lw=e.st==='live'&&shown&&e.sa!=null&&e.sb!=null&&e.sa!==''&&+e.sa!==+e.sb?(+e.sa>+e.sb?' la':' lb'):'';
-  return `<span class="mx${w?' w'+w:''}${lw}">${t(e.a,1)}<span class="msc">${shown?`<b>${esc(e.sa)}</b><i>-</i><b>${esc(e.sb)}</b>`:'<i class="vs">vs</i>'}</span>${t(e.b,0)}</span>`}
+  return `<span class="mx${w?' w'+w:''}${lw}">${t(e.a,1)}<span class="msc">${shown?(()=>{const pk=/^Penales (\d+)-(\d+)$/.exec(e.note||'');return pk?`<b>${esc(e.sa)}</b><small class="pk">(${pk[1]})</small><i>-</i><small class="pk">(${pk[2]})</small><b>${esc(e.sb)}</b>`:`<b>${esc(e.sa)}</b><i>-</i><b>${esc(e.sb)}</b>`})():'<i class="vs">vs</i>'}</span>${t(e.b,0)}</span>`}
 function row(e,showComp,withDay,pfx){
   const sc=score(e),id=EV.indexOf(e);
   const post=e.st==='fin',live=e.st==='live',shown=post||live;

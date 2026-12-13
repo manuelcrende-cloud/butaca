@@ -70,6 +70,8 @@ function build(out, html) {
   // Último resultado de cada equipo: las páginas de equipos en receso muestran cómo terminó su último partido
   kn.l = kn.l || {}; for (const [hs, as, t, h, a, sh, sa, c, pen] of res) for (const k of [hs, as]) if (!kn.l[k] || kn.l[k][0] < t) kn.l[k] = [t, h, a, sh, sa, c, pen];
   for (const k in fx) fx[k] = fx[k].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 19);
+  // Versión liviana para la app (antes bajaba todo index.json, ~400 KB, solo para saber qué páginas existen y los ids de avisos)
+  { const k = new Set(); ev.forEach(e => { k.add(e.hs); k.add(e.as); }); Object.keys(ath).forEach(x => k.add(x)); fs.writeFileSync(path.join(out, 'seo', 'app.json'), JSON.stringify({ k: [...k], tid })); }
   fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx, gl }));
   return ev.length;
 }

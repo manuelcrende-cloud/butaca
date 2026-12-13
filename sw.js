@@ -1,5 +1,5 @@
 // Butaca service worker: abre rápido, funciona sin conexión y muestra avisos.
-const V = 'butaca-v6';
+const V = 'butaca-v7';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './firebase-config.js'];
 
 self.addEventListener('install', e => {

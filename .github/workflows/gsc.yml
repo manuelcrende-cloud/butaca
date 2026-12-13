@@ -18,6 +18,9 @@ jobs:
       - run: node scripts/gsc.js
         env:
           GSC_KEY: ${{ secrets.GSC_KEY }}
+          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
+          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
+          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: gsc-informe

@@ -5,6 +5,11 @@ const key = JSON.parse(process.env.GSC_KEY || '{}');
 const SITE = process.env.GSC_SITE || 'sc-domain:butacadeportes.com';
 const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 async function token() {
+  // Con tu propia cuenta (OAuth): GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN
+  if (process.env.GSC_REFRESH_TOKEN) {
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.GSC_CLIENT_ID, client_secret: process.env.GSC_CLIENT_SECRET, refresh_token: process.env.GSC_REFRESH_TOKEN }) });
+    const j = await r.json(); if (!j.access_token) throw new Error('token: ' + (j.error || '') + ' ' + (j.error_description || '')); return j.access_token;
+  }
   const now = Math.floor(Date.now() / 1000);
   const head = b64({ alg: 'RS256', typ: 'JWT' });
   const body = b64({ iss: key.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
@@ -19,7 +24,6 @@ async function q(tk, dims, start, end, rowLimit = 25) {
 }
 (async () => {
   const tk = await token();
-  console.log('Robot:', key.client_email);
   const sl = await (await fetch('https://www.googleapis.com/webmasters/v3/sites', { headers: { authorization: 'Bearer ' + tk } })).json();
   console.log('Propiedades que ve el robot:', JSON.stringify((sl.siteEntry || []).map(x => x.siteUrl + ' (' + x.permissionLevel + ')')));
   // Search Console tarda ~2-3 días en tener datos completos

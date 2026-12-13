@@ -7,7 +7,8 @@ const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toSt
 async function token() {
   // Con tu propia cuenta (OAuth): GSC_CLIENT_ID + GSC_CLIENT_SECRET + GSC_REFRESH_TOKEN
   if (process.env.GSC_REFRESH_TOKEN) {
-    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.GSC_CLIENT_ID, client_secret: process.env.GSC_CLIENT_SECRET, refresh_token: process.env.GSC_REFRESH_TOKEN }) });
+    const cid = (process.env.GSC_CLIENT_ID || '').trim(); console.log('ID de cliente con formato correcto:', /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(cid), '· largo', cid.length);
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: (process.env.GSC_CLIENT_ID || '').trim(), client_secret: (process.env.GSC_CLIENT_SECRET || '').trim(), refresh_token: (process.env.GSC_REFRESH_TOKEN || '').trim() }) });
     const j = await r.json(); if (!j.access_token) throw new Error('token: ' + (j.error || '') + ' ' + (j.error_description || '')); return j.access_token;
   }
   const now = Math.floor(Date.now() / 1000);

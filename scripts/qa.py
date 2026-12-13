@@ -66,7 +66,10 @@ async def run():
         for d in days:
             # el aviso "¿Te avisamos cuando jueguen?" es un modal real: se cierra como lo haría un usuario
             try:
-                if await pg.query_selector('#pof #pofno'): await pg.click('#pofno', timeout=3000); await pg.wait_for_timeout(300)
+                for _ in range(4):
+                    b = await pg.query_selector('#pof #aonok, #pof #pofno')
+                    if not b: break
+                    await b.click(timeout=3000); await pg.wait_for_timeout(700)
             except Exception: pass
             await pg.click(f'#days [data-day="{d}"]'); await pg.wait_for_timeout(1500)
             t = await main_text(pg); k = await pg.evaluate("document.querySelectorAll('details.ev').length")

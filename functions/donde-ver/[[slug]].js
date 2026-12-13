@@ -19,8 +19,6 @@ function ldEvent(e, url) {
     image: [`${SITE}/icon-512.png`], url: url || `${SITE}/donde-ver/${e.hs}-vs-${e.as}` };
 }
 const ldGraph = list => { const g = list.map(x => ldEvent(x)).filter(Boolean); return g.length ? { '@context': 'https://schema.org', '@graph': g } : null; };
-// Apodos en español de la NFL (así los busca México: "a qué hora juegan los Vaqueros de Dallas")
-const NFLES = { 'dallas-cowboys': 'Vaqueros de Dallas', 'philadelphia-eagles': 'Águilas de Filadelfia', 'minnesota-vikings': 'Vikingos de Minnesota', 'pittsburgh-steelers': 'Acereros de Pittsburgh', 'new-england-patriots': 'Patriotas de Nueva Inglaterra', 'green-bay-packers': 'Empacadores de Green Bay', 'kansas-city-chiefs': 'Jefes de Kansas City', 'san-francisco-49ers': 'Gambusinos de San Francisco', 'las-vegas-raiders': 'Malosos de Las Vegas', 'chicago-bears': 'Osos de Chicago', 'miami-dolphins': 'Delfines de Miami', 'new-york-giants': 'Gigantes de Nueva York', 'los-angeles-rams': 'Carneros de Los Ángeles', 'new-orleans-saints': 'Santos de Nueva Orleans', 'houston-texans': 'Texanos de Houston', 'seattle-seahawks': 'Halcones Marinos de Seattle', 'atlanta-falcons': 'Halcones de Atlanta', 'arizona-cardinals': 'Cardenales de Arizona', 'detroit-lions': 'Leones de Detroit', 'indianapolis-colts': 'Potros de Indianápolis', 'jacksonville-jaguars': 'Jaguares de Jacksonville', 'tennessee-titans': 'Titanes de Tennessee', 'los-angeles-chargers': 'Cargadores de Los Ángeles', 'cincinnati-bengals': 'Bengalíes de Cincinnati', 'cleveland-browns': 'Cafés de Cleveland', 'baltimore-ravens': 'Cuervos de Baltimore', 'tampa-bay-buccaneers': 'Bucaneros de Tampa Bay', 'carolina-panthers': 'Panteras de Carolina', 'washington-commanders': 'Comandantes de Washington' };
 // País de quien entra (Cloudflare): Argentina ve solo su hora y canal, México solo los suyos; el resto (y Google) ve los dos
 let CC = '';
 const boxTZ = (t, tv, tm) => {
@@ -64,8 +62,7 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
   // Título que responde la búsqueda tal cual la escribe la gente: "¿A qué hora juega Boca hoy? vs Racing: hora y dónde verlo"
   const rival = nx ? (nx.hs === s ? nx.a : nx.h) : '';
   const cuandoNx = nx && nx.st !== 'in' ? cuandoTxt(nx.t, now) : (nx ? 'hoy' : '');
-  const apodo = isTeam && NFLES[s] ? ` (${NFLES[s]})` : '';
-  const h1Team = nx ? `¿A qué hora juega ${name}${apodo} ${cuandoNx}? vs ${rival}: hora y dónde verlo` : `¿A qué hora juega ${name}${apodo} y dónde verlo?`;
+  const h1Team = nx ? `¿A qué hora juega ${name} ${cuandoNx}? vs ${rival}: hora y dónde verlo` : `¿A qué hora juega ${name} y dónde verlo?`;
   const dk = t => new Date(t).toLocaleDateString('en-CA', { timeZone: AR });
   const hoyK = dk(now), hoyC = !isTeam ? up.filter(e => dk(e.t) === hoyK) : [];
   const fc = new Date(now).toLocaleDateString('es-AR', { timeZone: AR, day: 'numeric', month: 'numeric' });

@@ -58,7 +58,7 @@ function build(out, html) {
       // Fixture que todavía no entra en la ventana de 12 días (Apertura 2027 después del sorteo del 22/12): solo el fin de semana y el rival
       if (m[1] === 'arg.1' && e.status && e.status.type && e.status.type.state === 'pre' && Date.parse(e.date) > to) for (const [x, y, lv] of [[hn0, an0, 1], [an0, hn0, 0]]) (fx[slug(x)] = fx[slug(x)] || []).push([e.date, y, slug(y), lv]);
       if (e.status && e.status.type && e.status.type.state === 'post' && h0.score != null && a0.score != null) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } } } catch (_) {}
-  const tb = buildTables(out);
+  const tb = buildTables(out), gl = buildScorers(out);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
   let kn = { t: {}, c: {}, a: {}, p: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
@@ -70,7 +70,7 @@ function build(out, html) {
   // Último resultado de cada equipo: las páginas de equipos en receso muestran cómo terminó su último partido
   kn.l = kn.l || {}; for (const [hs, as, t, h, a, sh, sa, c, pen] of res) for (const k of [hs, as]) if (!kn.l[k] || kn.l[k][0] < t) kn.l[k] = [t, h, a, sh, sa, c, pen];
   for (const k in fx) fx[k] = fx[k].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 19);
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx }));
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx, gl }));
   return ev.length;
 }
 
@@ -122,6 +122,8 @@ function buildAth(out, html, ev, WATCH, from, to) {
   for (const k in A) A[k].x.sort((x, y) => x.t.localeCompare(y.t));
   return A;
 }
+// Primera argentina: ESPN arma una temporada por torneo (16 fechas). Si la temporada es de un año anterior, fue el Clausura; si es la de este año, Apertura hasta junio y Clausura desde julio
+const argLabel = yr => { const n = new Date(); return !yr ? '' : yr < n.getFullYear() ? `Torneo Clausura ${yr}` : n.getMonth() >= 6 ? `Torneo Clausura ${yr}` : `Torneo Apertura ${yr}`; };
 // ---------- tablas de posiciones (ESPN standings, ya bajadas en u/) ----------
 const TB = [['arg.1', 'liga-profesional', 'Liga Profesional', 'Zona'], ['eng.1', 'premier-league', 'Premier League'], ['esp.1', 'laliga', 'LaLiga'], ['ita.1', 'serie-a', 'Serie A'], ['ger.1', 'bundesliga', 'Bundesliga'], ['fra.1', 'ligue-1', 'Ligue 1'], ['mex.1', 'liga-mx', 'Liga MX'], ['uru.1', 'liga-uruguaya', 'Liga Uruguaya'], ['bra.1', 'brasileirao', 'Brasileirão'], ['por.1', 'primeira-liga', 'Primeira Liga'], ['uefa.champions', 'champions-league', 'Champions League'], ['usa.1', 'mls', 'MLS']];
 function buildTables(out) {
@@ -136,8 +138,22 @@ function buildTables(out) {
     if (groups.some(g => ch.length > 1 && !g.n)) continue; // grupos con nombres en inglés o raros: mejor no publicar
     const sd = (j.season && j.season.displayName) || ''; const m = sd.match(/^(\d{4})-(\d{2})/);
     const yr = j.season && j.season.year; // ESPN a veces adelanta el año de la temporada (MLS 2027 con la 2026 terminada): en ese caso, sin año
-    T[k] = { n: name, s: m ? `${m[1]}/${m[2]}` : (yr && yr <= new Date().getFullYear() ? String(yr) : ''), g: groups };
+    T[k] = { n: name, s: lg === 'arg.1' ? argLabel(yr) : m ? `${m[1]}/${m[2]}` : (yr && yr <= new Date().getFullYear() ? String(yr) : ''), g: groups };
   }
   return T;
+}
+// ---------- goleadores (ESPN statistics, ya bajadas en u/) ----------
+const GL = [['arg.1', 'liga-profesional', 'Liga Profesional'], ['eng.1', 'premier-league', 'Premier League'], ['esp.1', 'laliga', 'LaLiga'], ['ita.1', 'serie-a', 'Serie A'], ['ger.1', 'bundesliga', 'Bundesliga'], ['fra.1', 'ligue-1', 'Ligue 1'], ['mex.1', 'liga-mx', 'Liga MX'], ['uefa.champions', 'champions-league', 'Champions League'], ['conmebol.libertadores', 'copa-libertadores', 'Copa Libertadores'], ['bra.1', 'brasileirao', 'Brasileirão'], ['uru.1', 'liga-uruguaya', 'Liga Uruguaya'], ['por.1', 'primeira-liga', 'Primeira Liga']];
+function buildScorers(out) {
+  const G = {};
+  for (const [lg, k, name] of GL) {
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', `site.api.espn.com_apis_site_v2_sports_soccer_${lg}_statistics.json`), 'utf8')); } catch (_) { continue; }
+    const st = (j.stats || []).find(x => x.name === 'goalsLeaders'); if (!st || !(st.leaders || []).length) continue;
+    const rows = st.leaders.slice(0, 25).map(l => { const a = l.athlete || {}, t = (a.team && (a.team.displayName || a.team.name)) || '', m = String(l.displayValue || '').match(/(\d+)\D+\d+/); const pj = m ? Number(m[1]) : null; return [FIX[a.displayName] || a.displayName, slug(a.displayName), t, slug(t), Number(l.value) || 0, pj]; }).filter(r => r[0] && r[4] > 0);
+    if (!rows.length) continue;
+    const sd = (j.season && j.season.displayName) || '', m = sd.match(/^(\d{4})-(\d{2})/), yr = j.season && j.season.year;
+    G[k] = { n: name, s: lg === 'arg.1' ? argLabel(yr) : m ? `${m[1]}/${m[2]}` : (yr && yr <= new Date().getFullYear() ? String(yr) : ''), r: rows };
+  }
+  return G;
 }
 module.exports = { build, slug };

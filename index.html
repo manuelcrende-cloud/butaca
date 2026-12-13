@@ -1669,10 +1669,10 @@ function afterOnb(){try{
   const msg=nx?`Próximo: ${esc(evTitle(nx))} · ${esc(dayLbl(nx.t))} ${esc(hm(nx.t))}${esc(tv)}.`:`${esc(n0)} no juega en los próximos días. Cuando vuelva, aparece primero en tu agenda.`;
   const chips=C.slice(0,4).map(n=>`<button class="onbt" data-aon="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
   const m=document.createElement('div');m.className='howto onb';m.id='pof';
-  m.innerHTML=`<div role="dialog" aria-label="Listo"><h3>Listo: seguís a ${esc(who)}</h3><p class="hint" style="margin:0 0 12px">${msg}</p>${chips?`<p class="hint" style="margin:0 0 8px;font-weight:700">Mientras, ¿seguís también a…?</p><div class="onbc">${chips}</div>`:''}<div class="onbf"><button id="aonok" class="onbg" style="flex:1">Ver mi agenda</button></div></div>`;
+  m.innerHTML=`<div role="dialog" aria-label="Listo"><h3>Listo: seguís a ${esc(who)}</h3><p class="hint" style="margin:0 0 12px">${msg}</p>${chips?`<p class="hint" style="margin:0 0 8px;font-weight:700">Mientras, ¿seguís también a…?</p><div class="onbc">${chips}</div>`:''}<div class="onbf">${nx?`<button id="aonics" class="onbx">📅 A mi calendario</button>`:''}<button id="aonok" class="onbg" style="flex:1">Ver mi agenda</button></div></div>`;
   document.body.appendChild(m);
   m.addEventListener('click',ev=>{const b=ev.target.closest('[data-aon]');if(b){const n=b.dataset.aon,on=!P.favs.includes(n);P.favs=on?P.favs.concat(n):P.favs.filter(x=>x!==n);b.setAttribute('aria-pressed',on);if(on)gcEv('seguir');save();render();return}
-    if(ev.target.id==='aonok'||ev.target.id==='pof'){m.remove();if(favPushKeys().length)setTimeout(()=>pushOffer(),300)}});
+    if(ev.target.id==='aonics'){const q=favUpcoming();if(q.length){dlICS(q,'Butaca - Mi calendario');gcEv('ics')}return}if(ev.target.id==='aonok'||ev.target.id==='pof'){m.remove();if(favPushKeys().length)setTimeout(()=>pushOffer(),300)}});
 }catch(_){}}
 /* ---------- primera visita: ¿de qué equipo sos? ---------- */
 function onboard(force){

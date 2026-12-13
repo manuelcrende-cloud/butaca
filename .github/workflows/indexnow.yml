@@ -11,8 +11,9 @@ jobs:
     steps:
       - name: Enviar URLs del sitemap
         run: |
+          echo "Clave publicada: $(curl -s -o /dev/null -w '%{http_code} %{content_type}' https://butacadeportes.com/4c122bee10aa8316eae797606ba915f8.txt)"
           urls=$(curl -fsSL https://butacadeportes.com/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' | head -9000)
           n=$(echo "$urls" | grep -c . || true); echo "URLs: $n"
           body=$(echo "$urls" | python3 -c "import sys,json;u=[l.strip() for l in sys.stdin if l.strip()];print(json.dumps({'host':'butacadeportes.com','key':'4c122bee10aa8316eae797606ba915f8','keyLocation':'https://butacadeportes.com/4c122bee10aa8316eae797606ba915f8.txt','urlList':u}))")
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          code=$(curl -s -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body" -o /tmp/r.txt); cat /tmp/r.txt; echo
           echo "IndexNow: $code"; case $code in 200|202) ;; *) exit 1;; esac

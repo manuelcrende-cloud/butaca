@@ -20,7 +20,7 @@ G, EV, Q, C = 2.6, 5.4, 2.6, 3.2      # duración: gancho, cada evento, pregunta
 FADE = 0.3
 ICON = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icon.svg')).read() \
     .replace('<rect width="32" height="32" fill="#0f1115"/>', '')
-DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ '}   # "dep" opcional en cada evento
+DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ ', 'nfl': '🏈 '}   # "dep" opcional en cada evento
 e = lambda s: html.escape(s or '').replace('\n', '<br>')
 
 def scene(start, dur, total, inner, cls=''):

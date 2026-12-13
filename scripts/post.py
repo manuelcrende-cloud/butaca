@@ -5,7 +5,7 @@
 # En "arg": "comp" es "Competencia · Partido" y "match" son los argentinos.
 import asyncio, json, sys, os, html
 from playwright.async_api import async_playwright
-DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ '}   # "dep" opcional en cada evento
+DEP = {'futbol': '⚽ ', 'padel': '🎾 ', 'tenis': '🎾 ', 'rugby': '🏉 ', 'basquet': '🏀 ', 'hockey': '🏑 ', 'f1': '🏎️ ', 'nfl': '🏈 '}   # "dep" opcional en cada evento
 e = lambda s: html.escape(s or '')
 ICON = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icon.svg')).read() \
     .replace('<rect width="32" height="32" fill="#0f1115"/>', '')

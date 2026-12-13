@@ -30,11 +30,11 @@ async function q(tk, dims, start, end, rowLimit = 25) {
   // Search Console tarda ~2-3 días en tener datos completos
   const end = day(3), start = day(9), pEnd = day(10), pStart = day(16);
   const [tot, prev, queries, pages, countries] = await Promise.all([
-    q(tk, [], start, end), q(tk, [], pStart, pEnd), q(tk, ['query'], start, end, 30), q(tk, ['page'], start, end, 20), q(tk, ['country'], start, end, 8)]);
+    q(tk, [], start, end), q(tk, [], pStart, pEnd), q(tk, ['query'], start, end, 250), q(tk, ['page'], start, end, 20), q(tk, ['country'], start, end, 8)]);
   const out = { site: SITE, desde: start, hasta: end, total: tot[0] || {}, semanaAnterior: prev[0] || {}, busquedas: queries, paginas: pages, paises: countries };
   require('fs').mkdirSync('gsc', { recursive: true });
   require('fs').writeFileSync('gsc/informe.json', JSON.stringify(out, null, 1));
   const f = x => x ? `${x.clicks || 0} clics · ${x.impressions || 0} impresiones · pos ${(x.position || 0).toFixed(1)}` : '-';
   console.log(`Semana ${start} a ${end}: ${f(out.total)}\nSemana anterior: ${f(out.semanaAnterior)}`);
-  queries.slice(0, 15).forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} clics | ${r.impressions} imp | pos ${r.position.toFixed(1)}`));
+  queries.sort((a, b) => b.impressions - a.impressions); queries.slice(0, 15).forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} clics | ${r.impressions} imp | pos ${r.position.toFixed(1)}`));
 })().catch(e => { console.error(e.message); process.exit(1); });

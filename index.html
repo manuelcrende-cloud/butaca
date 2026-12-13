@@ -1654,12 +1654,16 @@ setTimeout(async()=>{try{const d=document.getElementById('days'),l=document.getE
 
 /* si entró desde redes con el filtro de argentinos y hoy no hay ninguno, volver a Todos */
 setTimeout(()=>{try{if(sport==='arg'&&!EV.some(e=>keyOf(e.t)===DAY&&argOf(e).length)){sport='all';render()}}catch(_){}},5000);
+function suggestFollow(max){const now=Date.now(),lim=now+10*864e5,up=n=>favEvs(n).some(e=>e.st!=='fin'&&Date.parse(e.t)>now-3*3600e3&&Date.parse(e.t)<lim);
+  const C=['Argentina','Lionel Messi','Franco Colapinto','Francisco Cerundolo','Los Pumas','Pumas 7','Los Leones','Las Leonas','Leonas','Leones'].filter(n=>!P.favs.includes(n)&&TEAMS.some(x=>x[0]===n)&&up(n));
+  if(C.length<max){const seen=new Set(C.concat(P.favs));for(const e of EV.filter(e=>e.st!=='fin'&&Date.parse(e.t)>now&&Date.parse(e.t)<now+3*864e5).sort(byTime)){let a=[];try{a=argOf(e)}catch(_){}for(const n of a){if(!seen.has(n)&&TEAMS.some(x=>x[0]===n)){seen.add(n);C.push(n)}if(C.length>=max)break}if(C.length>=max)break}}
+  return C.slice(0,max)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sugf]');if(!b)return;ev.preventDefault();toggleFav(b.dataset.sugf);try{toast('Ahora seguís a '+b.dataset.sugf)}catch(_){}});
 /* después del onboarding, si lo elegido no juega en estos días: confirmar y sugerir lo que sí juega */
 function afterOnb(){try{
   const now=Date.now(),lim=now+10*864e5,up=n=>favEvs(n).filter(e=>e.st!=='fin'&&Date.parse(e.t)>now-3*3600e3&&Date.parse(e.t)<lim).sort(byTime)[0];
   const n0=P.favs[0],nx=up(n0);const dayLbl=t=>{const k=keyOf(t),td=keyOf(new Date()),tm=keyOf(new Date(now+864e5));return k===td?'hoy':k===tm?'mañana':new Intl.DateTimeFormat('es-AR',{timeZone:tz(),weekday:'short',day:'numeric'}).format(new Date(t))};
-  const C=['Argentina','Lionel Messi','Franco Colapinto','Francisco Cerundolo','Los Pumas','Pumas 7','Leonas','Leones'].filter(n=>!P.favs.includes(n)&&TEAMS.some(x=>x[0]===n)&&up(n));
-  if(C.length<4){const seen=new Set(C.concat(P.favs));for(const e of EV.filter(e=>e.st!=='fin'&&Date.parse(e.t)>now&&Date.parse(e.t)<now+3*864e5).sort(byTime)){let a=[];try{a=argOf(e)}catch(_){}for(const n of a){if(!seen.has(n)&&TEAMS.some(x=>x[0]===n)){seen.add(n);C.push(n)}if(C.length>=4)break}if(C.length>=4)break}}
+  const C=suggestFollow(4);
   const who=P.favs.length>1?P.favs.slice(0,-1).join(', ')+' y '+P.favs[P.favs.length-1]:n0;
   let tv='';if(nx)try{const t=tvFor(nx);tv=t&&t.v&&t.v[0]&&t.v[0]!=='A confirmar'?' · '+t.v[0]:''}catch(_){}
   const msg=nx?`Próximo: ${esc(evTitle(nx))} · ${esc(dayLbl(nx.t))} ${esc(hm(nx.t))}${esc(tv)}.`:`${esc(n0)} no juega en los próximos días. Cuando vuelva, aparece primero en tu agenda.`;
@@ -1748,7 +1752,8 @@ function renderMical(){
   const key=c=>c.nx?(c.nx.st==='live'?0:Date.parse(c.nx.t)):9e15;
   cards.sort((a,b)=>key(a)-key(b));
   h+=cards.map(c=>c.html).join('');
-  h+=`<div class="dh">Agregar a tu calendario</div><div class="calb"><button class="btn" data-ics="1">Agregar todo lo próximo a mi calendario (${evs.length})</button><span class="hint">Descarga un archivo .ics con aviso ${P.alertMin||30} min antes. Abrilo y se suma a Google Calendar, Apple o Outlook.</span></div>`;
+  if(!cards.some(c=>c.nx&&Date.parse(c.nx.t)<Date.now()+7*864e5)){const sg=suggestFollow(6);if(sg.length)h+=`<div class="dh">Mientras tanto, argentinos que juegan esta semana</div><div class="onbc" style="padding:0 12px 6px">${sg.map(n=>`<button class="onbt" data-sugf="${esc(n)}">☆ ${esc(n)}</button>`).join('')}</div>`}
+  if(evs.length)h+=`<div class="dh">Agregar a tu calendario</div><div class="calb"><button class="btn" data-ics="1">Agregar todo lo próximo a mi calendario (${evs.length})</button><span class="hint">Descarga un archivo .ics con aviso ${P.alertMin||30} min antes. Abrilo y se suma a Google Calendar, Apple o Outlook.</span></div>`;
   $('list').innerHTML=h;
 }
 document.addEventListener('click',ev=>{if(ev.target.closest('#tzb')){$('open').click();setTimeout(()=>{const t=$('tzsel');if(t){t.scrollIntoView({block:'center'});t.focus()}},250);return}});

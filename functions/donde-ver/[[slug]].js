@@ -57,10 +57,14 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
   const mine = ev.filter(e => isTeam ? (e.hs === s || e.as === s) : e.cs === s);
   const up = mine.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3), past = mine.filter(e => e.st === 'post').slice(-3).reverse();
   const nx = up[0];
-  const title = isTeam ? `¿A qué hora juega ${name} y dónde verlo? | Butaca` : `${name}: partidos, horarios y dónde verlos | Butaca`;
+  // Título que responde la búsqueda tal cual la escribe la gente: "¿A qué hora juega Boca hoy? vs Racing: hora y dónde verlo"
+  const rival = nx ? (nx.hs === s ? nx.a : nx.h) : '';
+  const cuandoNx = nx && nx.st !== 'in' ? cuandoTxt(nx.t, now) : (nx ? 'hoy' : '');
+  const h1Team = nx ? `¿A qué hora juega ${name} ${cuandoNx}? vs ${rival}: hora y dónde verlo` : `¿A qué hora juega ${name} y dónde verlo?`;
+  const title = isTeam ? `${h1Team} | Butaca` : `${name}: partidos, horarios y dónde verlos | Butaca`;
   const desc = nx ? `${nx.h} vs ${nx.a}: ${fecha(nx.t)} a las ${hora(nx.t)} (hora argentina)${nx.tv ? ', por ' + nx.tv[0] : ''}. Próximos partidos de ${name} y dónde verlos.` : `Próximos partidos de ${name}, horarios y dónde verlos en Argentina.`;
   const related = isTeam ? [...new Set(mine.map(e => e.cs))].map(k => `<a href="/donde-ver/${k}">${esc(comps.get(k))}</a>`).join('') : [...new Set(mine.flatMap(e => [e.hs, e.as]))].slice(0, 40).map(k => `<a href="/donde-ver/${k}">${esc(teams.get(k))}</a>`).join('');
-  const body = `<h1>${isTeam ? `¿A qué hora juega ${esc(name)} y dónde verlo?` : `${esc(name)}: horarios y dónde ver los partidos`}</h1>
+  const body = `<h1>${isTeam ? esc(h1Team) : `${esc(name)}: horarios y dónde ver los partidos`}</h1>
 <p class="sub">Horarios en hora argentina · actualizado ${esc(hora(D._at))} h</p>
 ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when"><a class="lk" href="/donde-ver/${mk(nx)}">${esc(nx.h)} vs ${esc(nx.a)}</a></div><div>${esc(fecha(nx.t))} · ${esc(hora(nx.t))} h</div>${nx.tv ? `<div class="tv">📺 ${esc(nx.tv[0])}</div>` : ''}${nx.tv && nx.tv[1] && nx.tv[1] !== 'A confirmar' ? `<div class="d" style="margin-top:6px">Repetición: ${esc(nx.tv[1])}</div>` : ''}</div>` : `<p>No hay partidos de ${esc(name)} confirmados en los próximos días.</p>`}
 ${up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, isTeam ? 12 : 40).map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}

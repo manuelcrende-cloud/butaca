@@ -64,6 +64,10 @@ async def run():
         # 3. Días
         days = await pg.evaluate("[...document.querySelectorAll('#days [data-day]')].map(x=>x.dataset.day)")
         for d in days:
+            # el aviso "¿Te avisamos cuando jueguen?" es un modal real: se cierra como lo haría un usuario
+            try:
+                if await pg.query_selector('#pof #pofno'): await pg.click('#pofno', timeout=3000); await pg.wait_for_timeout(300)
+            except Exception: pass
             await pg.click(f'#days [data-day="{d}"]'); await pg.wait_for_timeout(1500)
             t = await main_text(pg); k = await pg.evaluate("document.querySelectorAll('details.ev').length")
             if 'Cargando' in t: await pg.wait_for_timeout(3000); t = await main_text(pg)

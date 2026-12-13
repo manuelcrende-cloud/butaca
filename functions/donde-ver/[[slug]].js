@@ -106,7 +106,9 @@ function athPage(s, a, D, ev, teams, now) {
   const verb = corre ? 'corre' : 'juega';
   const clubK = a.club ? [...teams.keys()].find(k => teams.get(k) === a.club) : null;
   const sub = a.sp === 'futbol' || a.sp === 'rugby' ? `Juega en ${clubK ? `<a href="/donde-ver/${clubK}">${esc(a.club)}</a>` : esc(a.club)} · ` : corre ? `Fórmula 1 · ${esc(a.club)} · ` : a.sp === 'padel' ? 'Pádel · Premier Padel · ' : `Tenis · ${esc(a.club)} · `;
-  const title = corre ? `${a.n}: cuándo corre, hora y dónde ver su próxima carrera | Butaca` : `${a.n}: cuándo juega, hora y dónde ver su próximo partido | Butaca`;
+  const nxC = nx && !nx.ad && nx.st !== 'in' ? diaTxt(nx.t) : '';
+  const nxTv = nx && nx.tv ? nx.tv[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '';
+  const title = nxC ? `A qué hora ${verb} ${a.n} el ${nxC} y dónde verlo (${hora(nx.t)}${nxTv ? ' · ' + nxTv : ''}) | Butaca` : corre ? `${a.n}: cuándo corre, hora y dónde ver su próxima carrera | Butaca` : `${a.n}: cuándo juega, hora y dónde ver su próximo partido | Butaca`;
   const desc = nx ? `${ttl(nx)}: ${fecha(nx.t)}${nx.ad ? '' : ' a las ' + hora(nx.t) + ' (hora argentina)'}${nx.tv ? ', por ' + nx.tv[0] : ''}. Horarios de ${a.n} y dónde verlo en Argentina.` : `Próximos ${corre ? 'grandes premios' : 'partidos'} de ${a.n}, horarios en hora argentina y dónde verlo.`;
   const body = `<h1>${esc(a.n)}: cuándo ${verb}, hora y dónde ver su ${corre ? 'próxima carrera' : 'próximo partido'}</h1>
 <p class="sub">${sub}horarios en hora argentina · actualizado ${esc(hora(D._at))} h</p>
@@ -120,6 +122,8 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }
 
+// Día fijo para títulos ("lunes 14"): Google guarda el título varios días, así que nunca "hoy" ni "mañana"
+const diaTxt = t => { const a = new Date(new Date(t).toLocaleString('en-US', { timeZone: AR })); return `${DOW[a.getDay()]} ${a.getDate()}`; };
 const DOW = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 function cuandoTxt(t, now) {
   const d = x => new Date(new Date(x).toLocaleString('en-US', { timeZone: AR })); const a = d(t), b = d(now);
@@ -143,7 +147,9 @@ function matchPage(s, a, b, D, ev, teams, comps, now) {
   // Título que responde la búsqueda: "River vs Independiente hoy: hora, canal y dónde ver" (o "este sábado 12" / "el sábado 12 de diciembre")
   const cuando = e && !done ? cuandoTxt(e.t, now) : '';
   const head = done ? `${H} vs ${A}: resultado, hora y dónde ver` : e ? `${H} vs ${A} ${cuando}: hora, canal y dónde ver` : `${H} vs ${A}: hora, canal y dónde ver`;
-  const title = `${head} | Butaca`;
+  // Título del buscador con la respuesta a la vista (hora y canal de Argentina): sube el porcentaje de clics
+  const tvA = e && e.tv ? e.tv[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '';
+  const title = e && !done && !live ? `${H} vs ${A}, ${diaTxt(e.t)}: hora y dónde verlo (${hora(e.t)}${tvA ? ' · ' + tvA : ''}) | Butaca` : `${head} | Butaca`;
   const ch = (t) => t ? ` (${t[0].replace(/\s*\(.*?\)\s*/g, ' ').trim()})` : '';
   const desc = e && !done ? `${H} vs ${A} ${cuando}: ${hora(e.t)} h en Argentina${ch(e.tv)} y ${horaZ(e.t, MX)} h en México${ch(e.tm)}, por ${e.c}.` : done && e.sc ? `${H} ${e.sc[0]}-${e.sc[1]} ${A} (${e.c}, ${fecha(e.t)}). Resultado, y horario y dónde ver el próximo cruce en Argentina y México.` : `${H} vs ${A}: horario y dónde ver el próximo partido en Argentina y México.`;
   const box = !e ? `<div class="next"><div class="when">Sin partido confirmado en los próximos días</div><div class="d">Apenas se confirme, el horario y el canal aparecen acá.</div></div>`

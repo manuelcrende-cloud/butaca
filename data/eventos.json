@@ -68,7 +68,7 @@
   {"real":1,"s":"futbol","comp":"Brasileirão","stage":"Fecha 38 · última","t":"2026-12-03T00:30Z","a":"Bahia","b":"Atlético Mineiro","st":"prog","tier":3},
   {"real":1,"s":"futbol","comp":"Brasileirão","stage":"Fecha 38 · última","t":"2026-12-03T00:30Z","a":"Remo","b":"Corinthians","st":"prog","tier":3},
   {"real":1,"s":"futbol","comp":"Liga MX","stage":"Semifinal · ida","t":"2026-12-03T02:00Z","a":"Toluca","b":"Cruz Azul","st":"prog","tier":4,"semi":1,"c":["MX"],"venue":"Estadio Nemesio Diez","tv":{"MX":["Canal 5 · Azteca 7 · TUDN · ViX","ViX"]}},
-  {"real":1,"s":"futbol","comp":"Liga MX","stage":"Semifinal · ida","t":"2026-12-04T03:00Z","a":"Monterrey","b":"Chivas","st":"prog","tier":4,"semi":1,"c":["MX"],"venue":"Estadio BBVA","tv":{"MX":["Canal 5 · TUDN · ViX (algunas fuentes dicen FOX)","ViX"]}},
+  {"real":1,"s":"futbol","comp":"Liga MX","stage":"Semifinal · ida","t":"2026-12-04T03:00Z","a":"Monterrey","b":"Chivas","st":"prog","tier":4,"semi":1,"c":["MX"],"venue":"Estadio BBVA","tv":{"MX":["Canal 5 · TUDN · ViX","ViX"]}},
   {"real":1,"s":"futbol","comp":"Liga MX","stage":"Semifinal · vuelta","t":"2026-12-06T03:00Z","a":"Cruz Azul","b":"Toluca","st":"prog","tier":4,"semi":1,"c":["MX"],"venue":"Estadio Banorte","tv":{"MX":["Canal 5 · TUDN · ViX","ViX"]}},
   {"real":1,"s":"futbol","comp":"Liga MX","stage":"Semifinal · vuelta","t":"2026-12-07T02:07Z","a":"Chivas","b":"Monterrey","st":"prog","tier":4,"semi":1,"c":["MX"],"venue":"Estadio Akron","tv":{"MX":["Prime Video","Prime Video"]}},
   {"real":1,"s":"futbol","comp":"Torneo Clausura","stage":"Semifinal","t":"2026-12-06T22:00Z","a":"River Plate","b":"Independiente","st":"prog","tier":4,"semi":1,"big":1,"c":["AR"],"venue":"Estadio Monumental"},

@@ -6,27 +6,41 @@ on:
 permissions:
   contents: write
   actions: write
+# Las vueltas encadenadas comparten grupo. El cron es solo respaldo: corre aparte y, si ya hay
+# una vuelta activa, termina en segundos (sin quedar en cola ni aparecer como cancelado).
 concurrency:
-  group: espn-mirror
+  group: ${{ github.event_name == 'schedule' && format('espn-mirror-cron-{0}', github.run_id) || 'espn-mirror' }}
   cancel-in-progress: false
 jobs:
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 58
     steps:
+      - name: ¿Ya hay una vuelta activa?
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" -w espn-mirror.yml --json databaseId,status,event -q "[.[]|select(.databaseId!=${GITHUB_RUN_ID} and (.status==\"in_progress\" or .status==\"queued\"))]|length")
+          if [ "${n:-0}" != "0" ]; then echo "Ya hay una vuelta activa: el respaldo no hace falta."; echo "SKIP=1" >> "$GITHUB_ENV"; fi
       - uses: actions/checkout@v4
+        if: env.SKIP != '1'
       - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
         with:
           node-version: 20
       - name: Traer rama data
+        if: env.SKIP != '1'
         run: |
           git config --global user.name "butaca-bot"
           git config --global user.email "butaca-bot@users.noreply.github.com"
           git fetch origin data:data || true
           if git show-ref --quiet refs/heads/data; then git worktree add out data; else git worktree add --detach out && cd out && git checkout --orphan data && git rm -rf . >/dev/null 2>&1 || true; fi
       - name: Dependencias para avisos
+        if: env.SKIP != '1'
         run: npm install --no-save firebase-admin@12 web-push@3 @aws-sdk/client-s3@3
       - name: Descargar y publicar resultados cada 2 minutos (50 min)
+        if: env.SKIP != '1'
         env:
           APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
@@ -34,7 +48,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: node scripts/fetch-espn.js out --loop 50
       - name: Encadenar la próxima vuelta
-        if: always()
+        if: always() && env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run espn-mirror.yml --ref main || true

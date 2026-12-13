@@ -22,6 +22,11 @@ jobs:
           mkdir -p dist
           cp index.html _headers sw.js manifest.json robots.txt 4c122bee10aa8316eae797606ba915f8.txt firebase-config.js icon*.png icon.svg og.png dist/ 2>/dev/null || true
           cp legal/privacidad.html legal/terminos.html dist/
+      - name: Achicar la página (solo la copia que se publica; el index.html del repo no cambia)
+        run: |
+          npx -y html-minifier-terser@7 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true --minify-js '{"mangle":true,"compress":true}' -o dist/index.min.html dist/index.html
+          # Si algo sale raro (archivo vacío o muy chico), se publica la versión sin achicar
+          if [ -s dist/index.min.html ] && [ $(stat -c%s dist/index.min.html) -gt 200000 ]; then mv dist/index.min.html dist/index.html; else echo "Achicado falló: publico sin achicar"; rm -f dist/index.min.html; fi
       - name: Publicar en Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

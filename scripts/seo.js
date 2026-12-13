@@ -48,13 +48,17 @@ function build(out, html) {
     walk(j); } } catch (_) {}
   ev.forEach(e => delete e._ids);
   // Temporada completa (u/): últimos resultados y página para todos los equipos de Primera, Copa Argentina y la Selección, aunque estén en receso
+  const fx = {};
   const SEAS = { 'arg.1': 'soccer/arg.1', 'arg.copa': 'soccer/arg.copa', 'fifa.friendly': 'soccer/fifa.friendly' }, seasT = [];
   try { for (const f of fs.readdirSync(path.join(out, 'u'))) { const m = f.match(/sports_soccer_(arg\.1|arg\.copa|fifa\.friendly)_scoreboard_dates_\d{8}_\d{8}/); if (!m) continue; const L = comps[SEAS[m[1]]]; if (!L) continue;
     let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', f), 'utf8')); } catch (_) { continue; }
     for (const e of j.events || []) { const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away'); if (!h0 || !a0 || !h0.team || !a0.team) continue;
       const hn0 = h0.team.displayName || h0.team.name, an0 = a0.team.displayName || a0.team.name; if (!hn0 || !an0 || /^(TBD|Por definir)/i.test(hn0 + an0)) continue;
       if (m[1] !== 'fifa.friendly') seasT.push([hn0, L.comp], [an0, L.comp]);
+      // Fixture que todavía no entra en la ventana de 12 días (Apertura 2027 después del sorteo del 22/12): solo el fin de semana y el rival
+      if (m[1] === 'arg.1' && e.status && e.status.type && e.status.type.state === 'pre' && Date.parse(e.date) > to) for (const [x, y, lv] of [[hn0, an0, 1], [an0, hn0, 0]]) (fx[slug(x)] = fx[slug(x)] || []).push([e.date, y, slug(y), lv]);
       if (e.status && e.status.type && e.status.type.state === 'post' && h0.score != null && a0.score != null) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } } } catch (_) {}
+  const tb = buildTables(out);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
   let kn = { t: {}, c: {}, a: {}, p: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
@@ -65,7 +69,8 @@ function build(out, html) {
   for (const k in ath) kn.a[k] = ath[k].n;
   // Último resultado de cada equipo: las páginas de equipos en receso muestran cómo terminó su último partido
   kn.l = kn.l || {}; for (const [hs, as, t, h, a, sh, sa, c, pen] of res) for (const k of [hs, as]) if (!kn.l[k] || kn.l[k][0] < t) kn.l[k] = [t, h, a, sh, sa, c, pen];
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn }));
+  for (const k in fx) fx[k] = fx[k].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 19);
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx }));
   return ev.length;
 }
 
@@ -116,5 +121,23 @@ function buildAth(out, html, ev, WATCH, from, to) {
   for (const n of pad) { const o = add(n, 'padel', 'Premier Padel'); { const sur = n.split(' ').slice(-1)[0].toLowerCase(); o.x = pf.filter(m => String(m.h).toLowerCase().split(/[\s/·,]+/).includes(sur)); if (o.x.length) o.x = o.x.concat(pf.filter(m => m.h === 'Premier Padel Finals' && m.g === o.x[0].g)).sort((x, y) => x.t.localeCompare(y.t)); } }
   for (const k in A) A[k].x.sort((x, y) => x.t.localeCompare(y.t));
   return A;
+}
+// ---------- tablas de posiciones (ESPN standings, ya bajadas en u/) ----------
+const TB = [['arg.1', 'liga-profesional', 'Liga Profesional', 'Zona'], ['eng.1', 'premier-league', 'Premier League'], ['esp.1', 'laliga', 'LaLiga'], ['ita.1', 'serie-a', 'Serie A'], ['ger.1', 'bundesliga', 'Bundesliga'], ['fra.1', 'ligue-1', 'Ligue 1'], ['mex.1', 'liga-mx', 'Liga MX'], ['uru.1', 'liga-uruguaya', 'Liga Uruguaya'], ['bra.1', 'brasileirao', 'Brasileirão'], ['por.1', 'primeira-liga', 'Primeira Liga'], ['uefa.champions', 'champions-league', 'Champions League'], ['usa.1', 'mls', 'MLS']];
+function buildTables(out) {
+  const T = {};
+  for (const [lg, k, name, grp] of TB) {
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', `site.api.espn.com_apis_v2_sports_soccer_${lg}_standings_lang_es_region_ar.json`), 'utf8')); } catch (_) { continue; }
+    const ch = j.children || []; if (!ch.length) continue;
+    const st = (e, n) => { const x = (e.stats || []).find(z => z.name === n); return x ? Number(x.value != null ? x.value : x.displayValue) : 0; };
+    const groups = ch.map(c => ({ n: ch.length > 1 ? (grp && /^Grupo ([A-Z])$/.test(c.name) ? grp + ' ' + c.name.slice(-1) : /^Conferencia/.test(c.name) ? c.name : '') : '',
+      rows: ((c.standings || {}).entries || []).map(e => { const n = e.team.displayName || e.team.name; return [st(e, 'rank'), n, slug(n), st(e, 'gamesPlayed'), st(e, 'wins'), st(e, 'ties'), st(e, 'losses'), st(e, 'pointsFor'), st(e, 'pointsAgainst'), st(e, 'points')]; }).sort((a, b) => a[0] - b[0]) }));
+    if (!groups.some(g => g.rows.some(r => r[3] > 0))) continue; // temporada sin arrancar
+    if (groups.some(g => ch.length > 1 && !g.n)) continue; // grupos con nombres en inglés o raros: mejor no publicar
+    const sd = (j.season && j.season.displayName) || ''; const m = sd.match(/^(\d{4})-(\d{2})/);
+    const yr = j.season && j.season.year; // ESPN a veces adelanta el año de la temporada (MLS 2027 con la 2026 terminada): en ese caso, sin año
+    T[k] = { n: name, s: m ? `${m[1]}/${m[2]}` : (yr && yr <= new Date().getFullYear() ? String(yr) : ''), g: groups };
+  }
+  return T;
 }
 module.exports = { build, slug };

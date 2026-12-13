@@ -702,7 +702,7 @@ details.ev.rowin{animation:rowin .9s ease-out}
 .ans{animation:lvin .25s ease-out}
 .onb .onbc{display:flex;flex-wrap:wrap;gap:6px}.onb input{width:100%;box-sizing:border-box;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
 .onbt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 14px/1 inherit;cursor:pointer}.onbf{display:flex;gap:8px;margin-top:14px}.onbf button{flex:1;padding:12px;border-radius:12px;font:700 15px/1 inherit;cursor:pointer}.onbg{background:#ffb000;border:0;color:#111}.onbx{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.copy.seo{line-height:1.9}.copy.seo a{white-space:nowrap}.onbk{font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#b07a00;margin:0 0 8px}.onbt[aria-pressed=true]{background:#ffb000;border-color:#ffb000;color:#111}
+.browse .sct,.browse .sehint,.browse .instnv,.browse .nv.home,.browse .nv.mic{display:none!important}.browse::before{content:'Torneos';display:block;font-weight:800;font-size:22px;line-height:1.2;padding:18px 16px 6px}.copy.seo{line-height:1.9}.copy.seo a{white-space:nowrap}.onbk{font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#b07a00;margin:0 0 8px}.onbt[aria-pressed=true]{background:#ffb000;border-color:#ffb000;color:#111}
 .dvl{font-size:13px;color:var(--mut,#5b6270);margin-top:8px}.dvl a{color:inherit;font-weight:600}
 .sbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:0 12px;height:42px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);color:var(--mut,#5b6270)}.sbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);outline:0}.sbar:focus-within{border-color:#ffb000}
 @media(max-width:759px){.askp{left:8px;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:80vh}}
@@ -1518,7 +1518,7 @@ function tbSync(){try{const v=VIEW==='mical'?'mical':VIEW==='agenda'?'agenda':'t
 document.addEventListener('click',ev=>{const b=ev.target.closest('#tabbar [data-tb]');if(!b)return;const t=b.dataset.tb;try{gcEv('tab-'+t)}catch(_){}
   if(t==='agenda'||t==='mical'){if(VIEW===t){window.scrollTo({top:0,behavior:'smooth'});return}VIEW=t;TAB='';render();window.scrollTo(0,0);return}
   if(t==='buscar'){window.scrollTo({top:0,behavior:'smooth'});const q=document.getElementById('sbq');if(q)setTimeout(()=>q.focus(),250);return}
-  if(t==='torneos'){const m=document.getElementById('menu');if(m)m.click()}});
+  if(t==='torneos'){const m=document.getElementById('menu');if(!m)return;window.__tbr=1;$('side').classList.add('browse');Object.keys(SPORTS).forEach(k=>SIDEOPEN.add(k));renderSide();m.click()}});
 function navSync(){tbSync();if(VIEW===LASTV)return;const was=LASTV;LASTV=VIEW;if(POPPING){POPPING=false;return}try{if(VIEW!=='agenda'){if(was==='agenda')history.pushState({v:VIEW},'');else history.replaceState({v:VIEW},'')}else if(history.state&&history.state.v&&history.state.v!=='agenda')history.replaceState({v:'agenda'},'')}catch(_){}}
 window.addEventListener('popstate',ev=>{const v=(ev.state&&ev.state.v)||'agenda';if(v===VIEW)return;POPPING=true;VIEW=v;TAB='';render();window.scrollTo(0,0)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-back]'))return;ev.preventDefault();if(history.state&&history.state.v&&history.state.v!=='agenda')history.back();else{VIEW='agenda';render();window.scrollTo(0,0)}});
@@ -1874,7 +1874,7 @@ $('country').innerHTML=COUNTRIES.filter(c=>['AR','MX','ES','IT','US','AU'].inclu
 $('country').addEventListener('change',e=>{P.country=e.target.value;save();render()});
 $('open').addEventListener('click',openSheet);
 $('spoil').addEventListener('click',()=>{P.noSpoil=!P.noSpoil;revealed.clear();save();render();toast(P.noSpoil?'Resultados ocultos':'Resultados visibles')});
-$('menu').addEventListener('click',()=>{const on=!$('side').classList.contains('on');if(on)document.querySelectorAll('.coach').forEach(c=>c.remove());$('side').classList.toggle('on',on);$('sov').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on)});
+$('menu').addEventListener('click',()=>{const on=!$('side').classList.contains('on');if(on&&!window.__tbr)$('side').classList.remove('browse');window.__tbr=0;if(on)document.querySelectorAll('.coach').forEach(c=>c.remove());$('side').classList.toggle('on',on);$('sov').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on)});
 $('sov').addEventListener('click',closeSide);
 $('close').addEventListener('click',closeSheet);
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});

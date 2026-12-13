@@ -1688,7 +1688,7 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 let DEFERRED=null;
 const instSeen=()=>{try{return +localStorage.getItem('bt-inst')||0}catch(e){return 0}};
-function showInst(force){if(STANDALONE)return;if(!force&&Date.now()-instSeen()<7*864e5)return;
+function showInst(force){if(STANDALONE)return;if(!force&&Date.now()-instSeen()<7*864e5)return;if(!force){try{const f=localStorage.getItem('bt-first');if(f&&f===keyOf(new Date()))return}catch(_){}}
   if(IOS){const SH='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';{$('insttx').innerHTML='Tenela como app: abre al toque y te avisa de tus partidos.';$('instgo').textContent='Ver cómo';$('instgo').hidden=false;$('instgo').dataset.howto='1';$('instb').hidden=false;return}$('insttx').innerHTML='En Safari tocá <b>Compartir</b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> y después <b>“Agregar a inicio”</b>.';$('instgo').hidden=true;$('instb').hidden=false;return}
   if(DEFERRED){$('instgo').hidden=false;$('instb').hidden=false}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e;setTimeout(()=>showInst(false),4000);const b=$('instset');if(b)b.hidden=false});

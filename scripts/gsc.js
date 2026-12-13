@@ -19,6 +19,9 @@ async function q(tk, dims, start, end, rowLimit = 25) {
 }
 (async () => {
   const tk = await token();
+  console.log('Robot:', key.client_email);
+  const sl = await (await fetch('https://www.googleapis.com/webmasters/v3/sites', { headers: { authorization: 'Bearer ' + tk } })).json();
+  console.log('Propiedades que ve el robot:', JSON.stringify((sl.siteEntry || []).map(x => x.siteUrl + ' (' + x.permissionLevel + ')')));
   // Search Console tarda ~2-3 días en tener datos completos
   const end = day(3), start = day(9), pEnd = day(10), pStart = day(16);
   const [tot, prev, queries, pages, countries] = await Promise.all([

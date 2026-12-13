@@ -9,6 +9,8 @@
 #  1 a 3 eventos: 5,4 s cada uno. 4 a 8 eventos: formato rápido, 2,4 s cada uno (agenda completa o argentinos hoy).
 #  Serie "ARGENTINOS HOY": en "match" va el argentino o la selección y en "comp" "Competencia · Partido".
 #  "pregunta": "¿Por dónde lo ves vos?"}
+#  "corto": true  -> formato 7-10 s (reels y TikTok diario): sin gancho ni pregunta, el nombre grande y legible desde el primer cuadro,
+#  1 evento = 5,2 s; 2 a 4 eventos = 2,4 s cada uno; cierre de 2,4 s.
 # Zonas seguras de TikTok: nada importante en los 220 px de arriba, los 480 px de abajo ni los 150 px de la derecha.
 import asyncio, json, sys, os, html, tempfile, subprocess, shutil
 from playwright.async_api import async_playwright
@@ -27,11 +29,14 @@ def scene(start, dur, total, inner, cls=''):
 
 def build(d):
     evs = d['eventos'][:8]
+    corto = bool(d.get('corto'))
+    if corto: evs = evs[:4]
     rapido = len(evs) > 3                  # formato rápido: de 4 a 8 eventos, ~2,4 s cada uno
     g, ev_d, k = (1.8, 2.4, 0.45) if rapido else (G, EV, 1.0)   # k acelera las animaciones de entrada
-    total = g + ev_d * len(evs) + Q + C
+    if corto: g, ev_d, k = 0, (5.2 if len(evs) == 1 else 2.4), 0.35
+    total = g + ev_d * len(evs) + (0 if corto else Q) + (2.4 if corto else C)
     t = 0; parts = []
-    parts.append(scene(t, g, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
+    if not corto: parts.append(scene(t, g, total, f'<div class="hook">{e(d["gancho"])}</div>', 'mid')); t += g
     for i, ev in enumerate(evs):
         inner = (f'<div class="n">{i+1}/{len(evs)}</div>' if len(evs) > 1 else '') + f'''
           <div class="c" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.15*k:.2f}s both">{('<span style="font-size:1.45em;vertical-align:-.12em">'+DEP[ev['dep']]+'</span>') if ev.get('dep') in DEP else ''}{e(ev["comp"])}</div>
@@ -40,9 +45,13 @@ def build(d):
           <div class="sub" style="margin-top:0;animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.7*k:.2f}s both">hora argentina</div>
           {f'<div class="tv" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+.85*k:.2f}s both">📺 {e(ev["tv"])}</div>' if ev.get("tv") else ''}
           {f'<div class="nota" style="animation: up .5s cubic-bezier(.2,.8,.2,1) {t+1.15*k:.2f}s both">{e(ev["nota"])}</div>' if ev.get("nota") else ''}'''
-        parts.append(scene(t, ev_d, total, inner, 'ev')); t += ev_d
-    parts.append(scene(t, Q, total, f'<div class="q">{e(d.get("pregunta") or "¿Por dónde lo ves vos?")}</div><div class="sub">Contame en los comentarios 👇</div>', 'mid')); t += Q
-    parts.append(scene(t, C, total, f'<div class="ic">{ICON}</div><div class="end">Toda la agenda deportiva del día la encontrás en<br><span class="y">butacadeportes.com</span></div>', 'mid cen'))
+        if corto and i == 0:
+            inner = inner.replace('animation: up .5s cubic-bezier(.2,.8,.2,1) 0.', 'x:0;animation: none;--d:0.').replace('animation: up .5s cubic-bezier(.2,.8,.2,1) 1.', 'x:0;animation: up .5s cubic-bezier(.2,.8,.2,1) 0.')
+        sc = scene(t, ev_d, total, inner, 'ev')
+        if corto and i == 0: sc = sc.replace(f'animation: in {FADE}s ease-out 0.00s both, ', 'animation: ').replace(f'animation: in {FADE}s ease-out 0.00s both', 'animation: none')
+        parts.append(sc); t += ev_d
+    if not corto: parts.append(scene(t, Q, total, f'<div class="q">{e(d.get("pregunta") or "¿Por dónde lo ves vos?")}</div><div class="sub">Contame en los comentarios 👇</div>', 'mid')); t += Q
+    parts.append(scene(t, 2.4 if corto else C, total, f'<div class="ic">{ICON}</div><div class="end">Toda la agenda deportiva del día la encontrás en<br><span class="y">butacadeportes.com</span></div>', 'mid cen'))
     serie = e(d.get('serie') or 'LA AGENDA')
     return total, f'''<!doctype html><html><head><meta charset="utf-8"><style>
 *{{margin:0;box-sizing:border-box}}

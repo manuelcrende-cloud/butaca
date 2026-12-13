@@ -8,10 +8,12 @@ function parseHtml(html) {
   try { const i = html.indexOf('const WATCH={'); let d = 0, j = i + 12; for (; j < html.length; j++) { const c = html[j]; if (c === '{') d++; else if (c === '}') { d--; if (!d) break; } } WATCH = Function('return ' + html.slice(i + 12, j + 1))(); } catch (e) { console.error('seo: WATCH', e.message); }
   return { comps, WATCH };
 }
+// Ligas con derechos de ESPN / Disney+ Premium en Uruguay, Colombia, Chile y Perú (validado con dos fuentes, temporada 2026/27)
+const SUR_OK = new Set(['Premier League', 'Champions League', 'Europa League', 'Copa Libertadores', 'Copa Sudamericana', 'Serie A', 'FA Cup']);
 function build(out, html) {
   const { comps, WATCH } = parseHtml(html);
   const now = Date.now(), from = now - 2 * 864e5, to = now + 12 * 864e5;
-  const ev = [], seen = new Set(), old = [];
+  const ev = [], seen = new Set(), old = [], res = [];
   let dirs = []; try { dirs = fs.readdirSync(path.join(out, 'sb')); } catch (_) { return; }
   for (const dir of dirs) {
     const p = dir.replace('_', '/'); const L = comps[p]; if (!L || !/^(soccer|rugby|basketball|football)\//.test(p)) continue;
@@ -20,6 +22,8 @@ function build(out, html) {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'sb', dir, f), 'utf8')); } catch (_) { continue; }
       for (const e of j.events || []) {
         const t = Date.parse(e.date);
+        { const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away');
+          if (e.status && e.status.type && e.status.type.state === 'post' && h0 && a0 && h0.team && a0.team && h0.score != null && a0.score != null) { const hn0 = h0.team.displayName || h0.team.name, an0 = a0.team.displayName || a0.team.name; if (hn0 && an0) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } }
         if (!(t >= from && t <= to)) { const cc = ((e.competitions || [])[0] || {}).competitors || []; cc.forEach(x => { const n = x.team && (x.team.displayName || x.team.name); if (n && !/^(TBD|Por definir)/i.test(n)) old.push([n, L.comp]); }); continue; }
         if (seen.has(e.id)) continue;
         const c = (e.competitions || [])[0]; if (!c) continue;
@@ -29,7 +33,7 @@ function build(out, html) {
         if (!hn || !an || /^(TBD|Por definir)/i.test(hn + an)) continue;
         seen.add(e.id); const hid = String(h.team.id || ''), aid = String(a.team.id || '');
         const st = e.status && e.status.type && e.status.type.state;
-        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, v: (c.venue && c.venue.fullName) || '', vc: (c.venue && c.venue.address && [c.venue.address.city, c.venue.address.country].filter(Boolean).join(', ')) || '', stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
+        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, tl: SUR_OK.has(L.comp) ? ['Disney+ Premium'] : null, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, pen: h.shootoutScore != null && a.shootoutScore != null ? [h.shootoutScore, a.shootoutScore] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, v: (c.venue && c.venue.fullName) || '', vc: (c.venue && c.venue.address && [c.venue.address.city, c.venue.address.country].filter(Boolean).join(', ')) || '', stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
       }
     }
   }
@@ -43,13 +47,24 @@ function build(out, html) {
     const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (o.team && o.team.id && o.team.displayName && o.stats) { const k = slug(o.team.displayName); if (!tid[k]) tid[k] = m[1] + ':' + o.team.id; } for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
     walk(j); } } catch (_) {}
   ev.forEach(e => delete e._ids);
+  // Temporada completa (u/): últimos resultados y página para todos los equipos de Primera, Copa Argentina y la Selección, aunque estén en receso
+  const SEAS = { 'arg.1': 'soccer/arg.1', 'arg.copa': 'soccer/arg.copa', 'fifa.friendly': 'soccer/fifa.friendly' }, seasT = [];
+  try { for (const f of fs.readdirSync(path.join(out, 'u'))) { const m = f.match(/sports_soccer_(arg\.1|arg\.copa|fifa\.friendly)_scoreboard_dates_\d{8}_\d{8}/); if (!m) continue; const L = comps[SEAS[m[1]]]; if (!L) continue;
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', f), 'utf8')); } catch (_) { continue; }
+    for (const e of j.events || []) { const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away'); if (!h0 || !a0 || !h0.team || !a0.team) continue;
+      const hn0 = h0.team.displayName || h0.team.name, an0 = a0.team.displayName || a0.team.name; if (!hn0 || !an0 || /^(TBD|Por definir)/i.test(hn0 + an0)) continue;
+      if (m[1] !== 'fifa.friendly') seasT.push([hn0, L.comp], [an0, L.comp]);
+      if (e.status && e.status.type && e.status.type.state === 'post' && h0.score != null && a0.score != null) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } } } catch (_) {}
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
   let kn = { t: {}, c: {}, a: {}, p: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
   for (const [n, c] of old) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
+  for (const [n, c] of seasT) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
   kn.p = kn.p || {}; for (const e of ev) kn.p[e.hs + '-vs-' + e.as] = [e.h, e.a, e.hs, e.as, e.cs];
   for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
   for (const k in ath) kn.a[k] = ath[k].n;
+  // Último resultado de cada equipo: las páginas de equipos en receso muestran cómo terminó su último partido
+  kn.l = kn.l || {}; for (const [hs, as, t, h, a, sh, sa, c, pen] of res) for (const k of [hs, as]) if (!kn.l[k] || kn.l[k][0] < t) kn.l[k] = [t, h, a, sh, sa, c, pen];
   fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn }));
   return ev.length;
 }

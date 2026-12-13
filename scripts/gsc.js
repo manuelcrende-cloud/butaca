@@ -37,4 +37,7 @@ async function q(tk, dims, start, end, rowLimit = 25) {
   const f = x => x ? `${x.clicks || 0} clics · ${x.impressions || 0} impresiones · pos ${(x.position || 0).toFixed(1)}` : '-';
   console.log(`Semana ${start} a ${end}: ${f(out.total)}\nSemana anterior: ${f(out.semanaAnterior)}`);
   queries.sort((a, b) => b.impressions - a.impressions); queries.slice(0, 15).forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} clics | ${r.impressions} imp | pos ${r.position.toFixed(1)}`));
+  console.log('PAGINAS'); pages.forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} | ${r.impressions} | pos ${r.position.toFixed(1)}`));
+  console.log('PAISES'); countries.forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} | ${r.impressions} | pos ${r.position.toFixed(1)}`));
+  console.log('TOP40'); queries.slice(15, 40).forEach(r => console.log(`  ${r.keys[0]} | ${r.clicks} | ${r.impressions} | pos ${r.position.toFixed(1)}`));
 })().catch(e => { console.error(e.message); process.exit(1); });

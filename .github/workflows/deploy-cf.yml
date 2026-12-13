@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html sw.js manifest.json robots.txt firebase-config.js icon*.png icon.svg dist/ 2>/dev/null || true
+          cp legal/privacidad.html legal/terminos.html dist/
       - name: Publicar en Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

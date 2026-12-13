@@ -1,0 +1,25 @@
+name: gsc
+# Informe semanal de Google Search Console (solo lectura). Lo usa el informe del domingo.
+on:
+  schedule:
+    - cron: '0 12 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/gsc.js
+        env:
+          GSC_KEY: ${{ secrets.GSC_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gsc-informe
+          path: gsc/informe.json
+          retention-days: 30

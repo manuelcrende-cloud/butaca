@@ -81,7 +81,8 @@ ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4
 ${isTeam ? (up.length > 1 ? `<h2>Próximos partidos</h2><ul class="m">${up.slice(1, 12).map(e => line(e, s)).join('')}</ul>` : '') : (() => { const g = new Map(); for (const e of up.slice(1, 41)) { const k = dk(e.t); (g.get(k) || g.set(k, []).get(k)).push(e); } return [...g].map(([k, l]) => { const c = cuandoTxt(l[0].t, now); return `<h2>${esc(c.charAt(0).toUpperCase() + c.slice(1))}</h2><ul class="m">${l.map(e => line(e, null)).join('')}</ul>`; }).join(''); })()}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(e => line(e, isTeam ? s : null)).join('')}</ul>` : ''}
 <a class="cta" href="/">${isTeam ? `Seguí a ${esc(name)} en Butaca y recibí avisos` : 'Ver toda la agenda en Butaca'}</a>
-${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}`;
+${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}
+<h2>Agenda</h2><div class="chips"><a href="/partidos-de-hoy">Partidos de hoy</a><a href="/partidos-de-manana">Partidos de mañana</a></div>`;
   const ld = ldGraph(up.slice(0, 5));
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld }));
 }

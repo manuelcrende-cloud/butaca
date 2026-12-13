@@ -20,7 +20,7 @@ jobs:
       - name: Armar carpeta del sitio
         run: |
           mkdir -p dist
-          cp index.html sw.js manifest.json robots.txt firebase-config.js icon*.png icon.svg dist/ 2>/dev/null || true
+          cp index.html sw.js manifest.json robots.txt firebase-config.js icon*.png icon.svg og.png dist/ 2>/dev/null || true
           cp legal/privacidad.html legal/terminos.html dist/
       - name: Publicar en Cloudflare Pages
         env:

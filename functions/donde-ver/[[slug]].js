@@ -179,10 +179,14 @@ function cuandoTxt(t, now) {
 // Página por partido: "River Plate vs Independiente: a qué hora juegan y dónde verlo" (hora y canal de Argentina y México)
 function matchPage(s, a, b, D, ev, teams, comps, now) {
   const pair = ev.filter(e => (e.hs === a && e.as === b) || (e.hs === b && e.as === a)).sort((x, y) => x.t.localeCompare(y.t));
-  const up = pair.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3), last = pair.filter(e => e.st === 'post').pop();
-  const e = up[0] || last;
+  // Si hay ida y vuelta (o dos partidos seguidos en la NBA), cada URL muestra SU partido: local-vs-visitante en el orden de la URL. Antes mostraba el otro y Google veía la canónica apuntando a otra página
+  const pick = l => l.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3)[0] || l.filter(e => e.st === 'post').pop();
+  const up = pair.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3);
+  const e = pick(pair.filter(x => x.hs === a && x.as === b)) || pick(pair);
   const kp = (D.kn && D.kn.p) || {};
   const reg = kp[`${a}-vs-${b}`] || kp[`${b}-vs-${a}`];
+  // Partido viejo que ya no está en los datos: en vez de 404, redirección permanente a la página del equipo (Google pasa la fuerza de esa URL al equipo)
+  if (!e && !reg) { const kt = (D.kn && D.kn.t) || {}; const to = teams.has(a) || kt[a] ? a : teams.has(b) || kt[b] ? b : null; if (to) return Response.redirect(`${SITE}/donde-ver/${to}`, 301); }
   if (!e && !reg) return new Response(page({ title: 'No encontramos ese partido | Butaca', desc: '', canonical: `${SITE}/donde-ver/`, body: '<h1>No encontramos ese partido</h1><p class="sub">Puede que no esté en los próximos días.</p><a class="cta" href="/donde-ver/">Ver todos los equipos</a>' }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
   const H = e ? e.h : reg[0], A = e ? e.a : reg[1], hs = e ? e.hs : reg[2], as = e ? e.as : reg[3], cs = e ? e.cs : reg[4];
   const canon = `${SITE}/donde-ver/${hs}-vs-${as}`;

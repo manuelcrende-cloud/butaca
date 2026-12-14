@@ -439,17 +439,28 @@ function detect(p, j) {
         else if (dh < 0 || da < 0) push(keys, { title: score, body: 'Gol anulado', tag: 'anu' + id + '-' + s.sh + '-' + s.sa, url: './' });
         if (s.reds > prev.reds) { const r = (s.c.details || []).filter(d => d.redCard).pop(); const who = r && r.athletesInvolved && r.athletesInvolved[0] ? r.athletesInvolved[0].shortName || r.athletesInvolved[0].displayName : ''; const tm = r && r.team && (r.team.id === s.h.team.id ? H : r.team.id === s.a.team.id ? A : ''); push(keys, { title: score, body: `Roja${tm ? ' para ' + sn(tm) : ''} · ${who} ${(r && r.clock && r.clock.displayValue) || ''}`.trim(), tag: 'roja' + id + '-' + s.reds, url: './' }); }
         if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
+        // Alargue y penales (ESPN: período 3-4 = tiempo extra, 5 = penales)
+        const pen = x => x.per >= 5 || /SHOOTOUT|PENALT/i.test(x.name || '');
+        if (s.st === 'in' && s.per >= 3 && prev.per <= 2 && !pen(s)) push(keys, { title: score, body: `Se va al alargue (tiempo extra) · ${lgs}`, tag: 'ext' + id, url: './' });
+        if (s.st === 'in' && pen(s) && !pen(prev)) push(keys, { title: score, body: `Se define por penales · ${lgs}`, tag: 'pen' + id, url: './' });
       } else if (sport === 'basketball') {
-        if (s.per > prev.per && prev.per >= 1 && s.st === 'in') push(keys, { title: score, body: `Fin del ${prev.per <= 4 ? prev.per + '° cuarto' : 'alargue'} · ${lgs}`, tag: 'q' + id + '-' + prev.per, url: './' });
+        if (s.per > prev.per && prev.per >= 1 && s.st === 'in') push(keys, { title: score, body: prev.per === 4 ? `Empate: se va a tiempo extra · ${lgs}` : `Fin del ${prev.per < 4 ? prev.per + '° cuarto' : 'tiempo extra'}${prev.per > 4 ? ': otro tiempo extra' : ''} · ${lgs}`, tag: 'q' + id + '-' + prev.per, url: './' });
       } else if (sport === 'football') {
         for (const [d, t] of [[dh, H], [da, A]]) if (d > 0) push(keys, { title: score, body: `${d >= 6 ? 'Touchdown' : d === 3 ? 'Field goal' : d === 2 ? 'Safety / conversión' : 'Punto extra'} de ${sn(t)}`, tag: 'td' + id + '-' + s.sh + '-' + s.sa, url: './' });
         if (s.per === 3 && prev.per === 2) push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
+        if (s.per === 5 && prev.per === 4 && s.st === 'in') push(keys, { title: score, body: `Empate: se va a tiempo extra · ${lgs}`, tag: 'ot' + id, url: './' });
       } else if (sport === 'rugby') {
         for (const [d, t] of [[dh, H], [da, A]]) if (d >= 5) push(keys, { title: score, body: `Try de ${sn(t)}`, tag: 'try' + id + '-' + s.sh + '-' + s.sa, url: './' });
         if (s.name === 'STATUS_HALFTIME' && prev.name !== 'STATUS_HALFTIME') push(keys, { title: score, body: `Entretiempo · ${lgs}`, tag: 'et' + id, url: './' });
       }
     }
-    if (prev.st === 'in' && s.st === 'post') push(keys, { title: score, body: `Final · ${lgs}`, tag: 'fin' + id, url: './' });
+    if (prev.st === 'in' && s.st === 'post') {
+      const ph = s.h.shootoutScore, pa = s.a.shootoutScore, hasPen = ph != null && pa != null && (+ph || +pa);
+      const aet = /AET|EXTRA|_OT\b|OVERTIME/i.test(s.name || '') || (sport === 'soccer' ? s.per >= 3 : s.per >= 5);
+      const body = hasPen ? `Final · ganó ${sn(+ph > +pa ? H : A)} ${Math.max(+ph, +pa)}-${Math.min(+ph, +pa)} en penales · ${lgs}`
+        : aet ? `Final después del ${sport === 'soccer' ? 'alargue' : 'tiempo extra'} · ${lgs}` : `Final · ${lgs}`;
+      push(keys, { title: score, body, tag: 'fin' + id, url: './' });
+    }
   }
 }
 // Básquet de fuentes propias (EuroLeague, API-Sports): inicio, cuartos y final

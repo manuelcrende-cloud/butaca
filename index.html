@@ -1080,7 +1080,7 @@ const tzLabel=()=>{const n=(TZN.find(([r])=>r.test(DTZ))||[])[1]||DTZ.split('/')
 const _KF=new Map();const keyOf=iso=>{const z=tz();let f=_KF.get(z);if(!f){f=new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'});_KF.set(z,f)}return f.format(new Date(iso))};
 const hm=iso=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
 const F1D=new Set(['Franco Colapinto']);
-const padelHit=(e,n)=>{if(e.s!=='padel')return false;const sur=String(n).split(' ').slice(-1)[0].toLowerCase();return [e.a,e.b,e.one,e.res].some(x=>x&&String(x).toLowerCase().split(/[\s/·,]+/).includes(sur))};
+const padelHit=(e,n)=>{if(e.s!=='padel')return false;try{if(!PADEL_M.concat(PADEL_F).some(x=>x[0]===n))return false}catch(_){}const sur=String(n).split(' ').slice(-1)[0].toLowerCase();return [e.a,e.b,e.one,e.res].some(x=>x&&String(x).toLowerCase().split(/[\s/·,]+/).includes(sur))};
 const FAVX={'Pumas 7':e=>e.s==='rugby'&&e.comp==='Circuito Seven'&&(e.a==='Pumas 7'||e.b==='Pumas 7'||(!(typeof LIVE!=='undefined'&&LIVE.rugbyOK)&&/Pumas 7/.test(e.one||'')))};
 const isFav=e=>!!(P.favs.length&&(P.favs.some(n=>FAVX[n]&&FAVX[n](e))||(e.a&&(P.favs.includes(e.a)||P.favs.includes(e.b)))||P.favs.some(n=>padelHit(e,n))||(e.s==='f1'&&P.favs.some(n=>F1D.has(n)))||argOf(e).some(n=>P.favs.includes(n))));
 const tkey=e=>e.s+'|'+e.comp;

@@ -506,6 +506,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .rpq,.rpq *{font-weight:500!important}
 .tvq .ch img,.rpq .ch img{width:12px;height:12px}
 .tvq,.rpq{display:flex!important;align-items:center;gap:4px;min-width:0}
+@media (max-width:1100px){.rpq{display:none!important}}
 .tvn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tvq .more,.rpq .more{flex:none;margin-left:2px}
 .time.tbc{font-size:10px;line-height:1.1;white-space:normal;letter-spacing:.02em}
@@ -1620,10 +1621,15 @@ function gcEv(p){const go=()=>{if(window.goatcounter&&goatcounter.count){try{goa
 (()=>{try{const td=keyOf(new Date());const prev=localStorage.getItem('bt-last');if(prev===td)return;localStorage.setItem('bt-last',td);gcEv('dia-activo');if(prev)gcEv('dia-vuelve');else{localStorage.setItem('bt-first',td);gcEv('nuevo')}const f0=localStorage.getItem('bt-first');if(prev&&f0){const dd=Math.round((new Date(td)-new Date(f0))/864e5);const dn=dd===1?'d1':dd>=7&&dd<14?'d7':dd>=30&&dd<60?'d30':'';if(dn&&!localStorage.getItem('bt-ret-'+dn)){localStorage.setItem('bt-ret-'+dn,'1');gcEv('ret-'+dn)}}if(typeof STANDALONE_!=='undefined'&&STANDALONE_)gcEv('dia-app')}catch(_){}})();
 
 /* ---------- ofrecer avisos de los equipos/deportistas que sigue ---------- */
+/* opción de aviso para lo que sigue: el equipo mismo o, si es un jugador argentino, el equipo donde juega */
+function favOpt(e,n){const o=followOpts(e);if(!o.length)return null;const z=o.find(x=>x.n===n);if(z)return z;if(e.a===n)return o[0];if(e.b===n)return o[1];
+  if(e.s==='futbol'){const pl=(t,id)=>{try{return ARGID[id]||ARGID[ARGN[t]]||ARGID[ARGNZ[ANZ(t)]]||[]}catch(_){return[]}};if(pl(e.a,e.ida).includes(n))return o[0];if(pl(e.b,e.idb).includes(n))return o[1]}
+  if(e.s==='rugby'){const pl=t=>{const m=ARGR.find(([re])=>re.test(t||''));return m?m[1]:[]};if(pl(e.a).includes(n))return o[0];if(pl(e.b).includes(n))return o[1]}
+  return o[1]||null}
 function favPushKeys(){const out=[],seen=new Set();
   for(const n of P.favs){let k=null;
     if(typeof F1D!=='undefined'&&F1D.has(n))k={k:'f1:all',n:'la Fórmula 1'};
-    else{const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x)))&&followOpts(x).length);if(e){const o=followOpts(e);k=o.find(z=>z.n===n)||o[e.a===n?0:1]||null}else if(TIDS[slugS(n)])k={k:TIDS[slugS(n)],n}}
+    else{const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x))||argOf(x).includes(n))&&followOpts(x).length);if(e){k=favOpt(e,n)}else if(TIDS[slugS(n)])k={k:TIDS[slugS(n)],n}}
     if(k&&!seen.has(k.k)){seen.add(k.k);k.fav=n;out.push(k)}}
   return out}
 function pushOffer(force){
@@ -1646,7 +1652,7 @@ function favToday(){try{
   const td=keyOf(new Date());if(localStorage.getItem('bt-favtoday')===td||!P.favs.length||document.getElementById('onb')||document.getElementById('pof'))return;
   if('Notification' in window&&Notification.permission==='denied')return;
   const on=new Set((P.pushTeams||[]).map(x=>x.k)),now=Date.now();
-  const hits=[];for(const n of P.favs){const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x)))&&keyOf(x.t)===td&&Date.parse(x.t)>now-15*60e3&&followOpts(x).length);if(!e)continue;const oo=followOpts(e);const o=oo.find(z=>z.n===n)||oo[e.a===n?0:1];if(o&&!on.has(o.k))hits.push({e,o,n})}
+  const hits=[];for(const n of P.favs){const e=EV.find(x=>(x.a===n||x.b===n||(FAVX[n]&&FAVX[n](x))||argOf(x).includes(n))&&keyOf(x.t)===td&&Date.parse(x.t)>now-15*60e3&&followOpts(x).length);if(!e)continue;const o=favOpt(e,n);if(o&&!on.has(o.k))hits.push({e,o,n})}
   if(!hits.length)return;localStorage.setItem('bt-favtoday',td);
   const ios=IOS_&&!STANDALONE_;const h=hits[0];const tv=(()=>{try{const t=tvFor(h.e);return t&&t.v&&t.v[0]&&t.v[0]!=='A confirmar'?' por '+t.v[0]:''}catch(_){return''}})();
   const m=document.createElement('div');m.className='howto onb';m.id='pof';

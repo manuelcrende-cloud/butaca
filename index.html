@@ -1185,8 +1185,8 @@ const TVI='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" a
 const STRICT=['ES','US','AU','IT'];
 /* Uruguay, Colombia, Chile y Perú: solo el canal propio del país o el de las ligas con derechos de ESPN / Disney+ Premium en toda Sudamérica (validado con dos fuentes, temporada 2026/27). El resto, sin canal. */
 const LATAM=['UY','CO','CL','PE'],SUR_OK=['Premier League','Champions League','Europa League','Copa Libertadores','Copa Sudamericana','Serie A','FA Cup'];
-/* NFL en México por partido (semana 14). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
-/*@data NFL_MX*/const NFL_MX={"patriots-vikings":"FOX One","bengals-chiefs":"Canal 9","bears-dolphins":"FOX One","commanders-texans":"FOX One","chargers-raiders":"FOX One","49ers-rams":"Canal 9","giants-seahawks":"FOX One","bills-packers":"Disney+ Premium","jaguars-steelers":"Disney+ Premium","browns-falcons":"FOX One"};/*@end*/
+/* NFL en México por partido (semana 15). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
+/*@data NFL_MX*/const NFL_MX={'49ers-chargers':'FOX One','bengals-panthers':'FOX One','ravens-steelers':'FOX One','browns-giants':'Canal 9','cardinals-jets':'FOX One','cowboys-rams':'Canal 9','broncos-raiders':'FOX One','lions-vikings':'Disney+ Premium','chiefs-patriots':'Disney+ Premium'};/*@end*/
 /* Canal en México por partido para ligas repartidas (Premier: HBO Max / FOX One). Clave: 'Liga|equipo-equipo' (últimas palabras, en minúscula y ordenadas) */
 /*@data TV_MX*/const TV_MX={"Premier League|liverpool-united":"HBO Max","Premier League|chelsea-city":"FOX One","Premier League|albion-everton":"FOX One","Premier League|arsenal-bournemouth":"HBO Max","Premier League|forest-sunderland":"HBO Max","Premier League|city-villa":"HBO Max","Premier League|palace-united":"FOX One","Premier League|city-hotspur":"FOX One"};/*@end*/
 function tvFor(e){

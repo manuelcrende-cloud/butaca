@@ -35,7 +35,8 @@ def build(d):
     elif t == 'destacado':
         body = (f'<div class="k">{e(d["comp"])}</div><h2>{e(d["titulo"])}</h2><div class="g" style="margin-top:18px">{e(d["sub"])}</div>'
                 f'<div class="big">{e(d["hora"])}</div><div class="g" style="margin-top:22px">{e(d["hora_nota"])}</div><div class="chip">{e(d["tv"])}</div>'
-                + (f'<div class="dato">{e(d["dato"])}</div>' if d.get('dato') else ''))
+                + (f'<div class="dato">{e(d["dato"])}</div>' if d.get('dato') else '')
+                + (f'<div style="position:absolute;left:0;right:0;top:1010px;text-align:center;color:#9aa0aa;font-weight:600;font-size:30px">{e(d["pie"])}</div>' if d.get('pie') else ''))
     else:
         rows = ''.join(f'<div class="r" style="margin-top:70px;grid-template-columns:330px 1fr"><div class="h" style="font-size:120px">{e(x["hora"])}</div><div class="m" style="font-size:64px">{e(x["quien"])}</div></div>' for x in d['filas'])
         body = f'<div style="margin-top:130px"><div class="k">{e(d["comp"])}</div><h2>{e(d["titulo"])}</h2><div class="g" style="margin-top:18px">{e(d["sub"])} · hora argentina</div>{rows}<div class="chip" style="margin-top:80px">{e(d["tv"])}</div></div>'

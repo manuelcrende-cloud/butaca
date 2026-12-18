@@ -1217,7 +1217,7 @@ function argOf(e){
   if(e.s==='padel'){try{PADEL_M.concat(PADEL_F).filter(x=>x[1]==='ARG').forEach(x=>{if(padelHit(e,x[0]))out.push(x[0])})}catch(_){}}
   if(e.argT)e.argT.forEach(n=>out.push(n));
   [[e.a,e.ida],[e.b,e.idb]].forEach(([t,id])=>{if(!t)return;if(/^Argentina( XV| 7s| Sevens)?$|^Los Pumas|^Pumas$/i.test(t)){out.push(e.s==='rugby'?'Los Pumas':'Selección Argentina');return}
-    if(e.s==='futbol'){const ps=ARGID[id]||ARGID[ARGN[t]]||ARGID[ARGNZ[ANZ(t)]];if(ps)ps.forEach(pl=>out.push(pl))}
+    if(e.s==='futbol'&&!/Femenil/.test(e.comp)){const ps=ARGID[id]||ARGID[ARGN[t]]||ARGID[ARGNZ[ANZ(t)]];if(ps)ps.forEach(pl=>out.push(pl))}
     if(e.s==='rugby'){const m=ARGR.find(([re])=>re.test(t));if(m)m[1].forEach(pl=>out.push(pl))}});
   return e._arg=[...new Set(out)];
 }
@@ -1633,7 +1633,7 @@ function gcEv(p){const go=()=>{if(window.goatcounter&&goatcounter.count){try{goa
 /* ---------- ofrecer avisos de los equipos/deportistas que sigue ---------- */
 /* opción de aviso para lo que sigue: el equipo mismo o, si es un jugador argentino, el equipo donde juega */
 function favOpt(e,n){const o=followOpts(e);if(!o.length)return null;const z=o.find(x=>x.n===n);if(z)return z;if(e.a===n)return o[0];if(e.b===n)return o[1];
-  if(e.s==='futbol'){const pl=(t,id)=>{try{return ARGID[id]||ARGID[ARGN[t]]||ARGID[ARGNZ[ANZ(t)]]||[]}catch(_){return[]}};if(pl(e.a,e.ida).includes(n))return o[0];if(pl(e.b,e.idb).includes(n))return o[1]}
+  if(e.s==='futbol'&&!/Femenil/.test(e.comp)){const pl=(t,id)=>{try{return ARGID[id]||ARGID[ARGN[t]]||ARGID[ARGNZ[ANZ(t)]]||[]}catch(_){return[]}};if(pl(e.a,e.ida).includes(n))return o[0];if(pl(e.b,e.idb).includes(n))return o[1]}
   if(e.s==='rugby'){const pl=t=>{const m=ARGR.find(([re])=>re.test(t||''));return m?m[1]:[]};if(pl(e.a).includes(n))return o[0];if(pl(e.b).includes(n))return o[1]}
   return o[1]||null}
 function favPushKeys(){const out=[],seen=new Set();

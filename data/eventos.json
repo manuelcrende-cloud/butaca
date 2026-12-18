@@ -163,5 +163,6 @@
   {"real":1,"s":"f1","comp":"Fórmula 1","stage":"Clasificación","t":"2026-12-05T14:00Z","one":"GP de Abu Dhabi","st":"prog","tier":4,"c":["AR","MX"],"venue":"Yas Marina"},
   {"real":1,"s":"f1","comp":"Fórmula 1","stage":"Carrera · última fecha","t":"2026-12-06T13:00Z","one":"GP de Abu Dhabi","st":"prog","tier":5,"final":1,"c":["AR","MX"],"venue":"Yas Marina"},
   {"real":1,"s":"tenis","comp":"United Cup","stage":"Grupo F","t":"2027-01-02T23:30Z","a":"Bélgica","b":"Argentina","st":"prog","tier":4,"nat":1,"argT":["Tomás Martín Etcheverry","Solana Sierra"],"venue":"Ken Rosewall Arena, Sídney"},
-  {"real":1,"s":"tenis","comp":"United Cup","stage":"Grupo F","t":"2027-01-04T06:30Z","a":"España","b":"Argentina","st":"prog","tier":4,"nat":1,"argT":["Tomás Martín Etcheverry","Solana Sierra"],"venue":"Ken Rosewall Arena, Sídney"}
+  {"real":1,"s":"tenis","comp":"United Cup","stage":"Grupo F","t":"2027-01-04T06:30Z","a":"España","b":"Argentina","st":"prog","tier":4,"nat":1,"argT":["Tomás Martín Etcheverry","Solana Sierra"],"venue":"Ken Rosewall Arena, Sídney"},
+  {"real":1,"s":"futbol","comp":"Trofeo de Campeones","stage":"Final","t":"2026-12-19T23:00Z","a":"River Plate","b":"Belgrano","st":"prog","tier":5,"final":1,"big":1,"c":["AR"],"venue":"Estadio Mario Alberto Kempes, Córdoba","tv":{"AR":["ESPN Premium","ESPN Premium"]}}
 ]

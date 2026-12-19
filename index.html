@@ -1583,6 +1583,8 @@ function render(){
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
+  const oldLive=EV.some(e=>e.st==='live'&&e._at&&Date.now()-Date.parse(e._at)>5*60e3);
+  if(LIVE.resuming||oldLive){html='<div class="warnb">⏳ Actualizando los resultados en vivo…</div>'+html;if(oldLive&&!LIVE.retryT)LIVE.retryT=setTimeout(()=>{LIVE.retryT=0;refreshLive(true)},15000)}
   if(liveDown())html='<div class="warnb">⚠️ No pudimos traer los resultados en vivo. Lo que ves puede estar desactualizado; reintentamos automáticamente.</div>'+html;
   $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
@@ -2052,6 +2054,10 @@ function dayIdx(d){const b=Math.floor(Date.now()/30e3),c=DAYIX.get(d);if(c&&c.b=
 // Un solo archivo por día con todas las ligas (lo arma el robot): muchos menos pedidos
 const DBUN=new Map();
 function dayBundle(d){const b=Math.floor(Date.now()/30e3),c=DBUN.get(d);if(c&&c.b===b)return c.p;const pr=(async()=>{await MIRROK;const one=async base=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(base.replace(/sb\/$/,'')+'d/'+d+'.json?t='+b,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)return null;const j=await r.json();return j&&j.sb?j:null}catch(_){return null}};let j=await one(MIRROR);if(stale(j,d)&&MIRROR!==MIRROR_GH)j=await one(MIRROR_GH);return j&&!stale(j,d)?j:null})();DBUN.set(d,{b,p:pr});return pr}
+// Cada evento guarda de cuándo es su dato: si un partido en vivo tiene datos de hace más de 5 min, la app lo avisa y reintenta enseguida
+const stamp=(list,at)=>{(list||[]).forEach(e=>{if(e&&at)e._at=at});return list};
+// Partidos crudos de ESPN más frescos (archivos del día, se actualizan cada minuto): los cuadros y fixtures de temporada, que se bajan una sola vez y tardan en actualizarse, toman de acá el marcador y el estado
+const RAW=new Map();const rawKeep=j=>{try{(j&&j.events||[]).forEach(ev=>{if(ev&&ev.id)RAW.set(String(ev.id),ev)})}catch(_){}return j};const rawOf=ev=>RAW.get(String(ev.id))||ev;
 async function loadDates(keys,force){
   const jobs=[];
   const BU={};await Promise.all(keys.map(async k=>{BU[ymd(k)]=await dayBundle(ymd(k))}));
@@ -2062,12 +2068,12 @@ async function loadDates(keys,force){
     if(BU[d]){const j=BU[d].sb[L.p];if(!j){if(!LIVE.cache.has(id))LIVE.cache.set(id,[]);LIVE.fetched.set(id,1);continue}
       jobs.push(Promise.resolve(j).then(j=>{LIVE.src.mirror++;if(BU[d]._at&&(!LIVE.src.at||BU[d]._at>LIVE.src.at))LIVE.src.at=BU[d]._at;try{harvest(j,0)}catch(_){}
         try{const lg=j.leagues&&j.leagues[0];const u=lg&&lg.logos&&lg.logos[0]&&lg.logos[0].href;if(u&&L.kind!=='rugbyall'&&LLOGO[L.s+'|'+L.comp]!==u){LLOGO[L.s+'|'+L.comp]=u;localStorage.setItem('bt-llogos',JSON.stringify(LLOGO))}}catch(_){}
-        LIVE.cache.set(id,L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)));LIVE.fetched.set(id,1)}).catch(()=>{}));continue}
+        rawKeep(j);LIVE.cache.set(id,stamp(L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)),j._at||(BU[d]&&BU[d]._at)));LIVE.fetched.set(id,1)}).catch(()=>{}));continue}
     const ix=IX[d]&&IX[d][L.p];
     if(ix&&ix.n===0){if(ix.logo&&L.kind!=='rugbyall'&&!LLOGO[L.s+'|'+L.comp])LLOGO[L.s+'|'+L.comp]=ix.logo;if(!LIVE.cache.has(id))LIVE.cache.set(id,[]);LIVE.fetched.set(id,1);continue}
     jobs.push(getSB(L,d).then(j=>{
       try{const lg=j.leagues&&j.leagues[0];const u=lg&&lg.logos&&lg.logos[0]&&lg.logos[0].href;if(u&&L.kind!=='rugbyall'&&LLOGO[L.s+'|'+L.comp]!==u){LLOGO[L.s+'|'+L.comp]=u;localStorage.setItem('bt-llogos',JSON.stringify(LLOGO))}}catch(_){}
-      LIVE.cache.set(id,L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)));LIVE.fetched.set(id,1);
+      rawKeep(j);LIVE.cache.set(id,stamp(L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)),j._at||(BU[d]&&BU[d]._at)));LIVE.fetched.set(id,1);
     }).catch(()=>{}));
   }
   if(!jobs.length){LIVE.core=1;return false}
@@ -2256,13 +2262,13 @@ async function loadSTV(){
     const conf=[[1,1,'z1','Final por el 1er ascenso'],[2,8,'z2','Reducido (2do ascenso)']];
     const zonas=ch.map(c=>soccerTable(c.standings.entries,String(c.name||'').replace('Grupo','Zona'),conf));
     const evs=(sb.events||[]).slice().sort((x,y)=>x.date.localeCompare(y.date));const slug=e=>(e.season&&e.season.slug)||'';
-    const RN=[['first-round','Primera ronda'],['quarterfinals','Cuartos de final'],['semifinals','Semifinales'],['final','Final']];
-    const red=RN.map(([k,l])=>[l,evs.filter(e=>/reducido/.test(slug(e))&&new RegExp('---'+k+'$').test(slug(e)))]).filter(r=>r[1].length).map(([l,list])=>[l,tiesFrom(list)]);
-    red.forEach((r,i)=>{const nx=red[i+1];if(!nx)return;const pas=new Set();nx[1].forEach(t=>{pas.add(t.a);pas.add(t.b)});r[1].forEach(t=>{if(!t.w){if(pas.has(t.a)&&!pas.has(t.b))t.w='a';else if(pas.has(t.b)&&!pas.has(t.a))t.w='b'}})});
+    const RN=[['first-round','Primera ronda'],['quarterfinals','Cuartos de final'],['semifinals','Semifinales'],['finals?','Final · el ganador asciende a Primera']]; // ESPN usa 'finals' (plural) en la final del Reducido
+    const mkRed=()=>{const red=RN.map(([k,l])=>[l,evs.filter(e=>/reducido/.test(slug(e))&&new RegExp('---'+k+'$').test(slug(e)))]).filter(r=>r[1].length).map(([l,list])=>[l,tiesFrom(list)]);
+    red.forEach((r,i)=>{const nx=red[i+1];if(!nx)return;const pas=new Set();nx[1].forEach(t=>{pas.add(t.a);pas.add(t.b)});r[1].forEach(t=>{if(!t.w){if(pas.has(t.a)&&!pas.has(t.b))t.w='a';else if(pas.has(t.b)&&!pas.has(t.a))t.w='b'}})});return red};const red=mkRed();
     const fin=evs.filter(e=>slug(e)==='championship-final');
     const v=[];
-    if(red.length)v.push({id:'reducido',label:'Reducido',bracketData:red});
-    if(fin.length)v.push({id:'final1',label:'Final 1er ascenso',bracketData:[['Final',tiesFrom(fin)]]});
+    if(red.length)v.push({id:'reducido',label:'Reducido',get bracketData(){return mkRed()}});
+    if(fin.length)v.push({id:'final1',label:'Final 1er ascenso',get bracketData(){return [['Final',tiesFrom(fin)]]}});
     if(zonas.length)v.push({id:'zonas',label:'Zonas',tables:zonas});
     if(v.length){STV['futbol|Primera Nacional']=v;if(!COMPS.some(c=>tkey(c)==='futbol|Primera Nacional'))COMPS.push({s:'futbol',comp:'Primera Nacional'})}
   }));
@@ -2335,7 +2341,7 @@ function tablesHTML(v){
 const RD_ES={'Round of 64':'32avos de final','Round of 32':'16avos de final','First Round':'Primera ronda','Second Round':'Segunda ronda','Third Round':'Tercera ronda','Fourth Round':'Cuarta ronda','Fifth Round':'Quinta ronda','Seventh Round':'Séptima ronda','Eighth Round':'Octava ronda','Round One':'Primera ronda','Preliminary Round':'Ronda preliminar','Qualifying Round':'Ronda previa','Qualifying Play-In':'Repechaje','Playoff':'Desempate','Finals':'Final','Final ':'Final','Octavos de Final':'Octavos de final','Cuartos de Final':'Cuartos de final','First Stage':'Primera fase','Second Stage':'Segunda fase','Third Stage':'Tercera fase','Rd of 16':'Octavos de final','Round of 16':'Octavos de final','Quarterfinals':'Cuartos de final','Semifinals':'Semifinales','Final':'Final','Knockout Round Playoffs':'Playoffs','Knockout Playoffs':'Playoffs'};
 function tiesFrom(evs){
   const m=new Map();
-  evs.forEach(ev=>{const c=ev.competitions[0];const H=c.competitors.find(x=>x.homeAway==='home'),A=c.competitors.find(x=>x.homeAway==='away');if(!H||!A)return;
+  evs.map(rawOf).forEach(ev=>{const c=ev.competitions[0];const H=c.competitors.find(x=>x.homeAway==='home'),A=c.competitors.find(x=>x.homeAway==='away');if(!H||!A)return;
     const k=[H.team.displayName,A.team.displayName].sort().join('|');if(!m.has(k))m.set(k,{legs:[]});m.get(k).legs.push({ev,H,A,c})});
   return [...m.values()].map(({legs})=>{legs.sort((x,y)=>x.ev.date.localeCompare(y.ev.date));
     const a=legs[0].A.team.displayName,b=legs[0].H.team.displayName;let sa=0,sb=0,done=true,pa=null,pb=null;
@@ -2344,7 +2350,12 @@ function tiesFrom(evs){
       if(l.H.shootoutScore!=null){if(ha){pa=l.H.shootoutScore;pb=l.A.shootoutScore}else{pa=l.A.shootoutScore;pb=l.H.shootoutScore}}});
     let w=null;if(done){if(sa!==sb)w=sa>sb?'a':'b';else if(pa!=null)w=pa>pb?'a':'b';else{const lw=legs[legs.length-1];const W=lw.c.competitors.find(x=>x.winner);if(W)w=W.team.displayName===a?'a':'b'}}
     const started=legs.some(l=>l.ev.status.type.state!=='pre');
-    const info=legs.length>1?(done?`Global · ${legs.map(l=>`${l.H.score}-${l.A.score}`).join(' / ')}`:'Ida y vuelta'):(new Date(legs[0].ev.date).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:tz()})+(legs[0].c.venue?' · '+legs[0].c.venue.fullName:''));
+    // Ida y vuelta: cada partido con quién fue local, su resultado (o fecha) y quién gana la serie
+    const sn=t=>(NSHORT&&NSHORT[canon(t.team.displayName)])||t.team.shortDisplayName||t.team.displayName;
+    const legTxt=(l,i)=>{const st=l.ev.status.type.state;const lab=i?'Vuelta':'Ida';if(st==='pre')return `${lab}: ${sn(l.H)} vs ${sn(l.A)} · ${new Date(l.ev.date).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short',timeZone:tz()})} ${new Date(l.ev.date).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:tz()})}`;return `${lab}: ${sn(l.H)} ${l.H.score}-${l.A.score} ${sn(l.A)}${st==='in'?' (en juego, '+l.ev.status.displayClock+')':''}`};
+    const nA=sn(legs[0].A),nB=sn(legs[0].H);
+    const lead=started&&!done?(sa===sb?` · Global igualado ${sa}-${sb}`:` · ${sa>sb?nA:nB} gana ${Math.max(sa,sb)}-${Math.min(sa,sb)} en el global`):'';
+    const info=legs.length>1?legs.map(legTxt).join(' · ')+(done?` · Global ${sa}-${sb}`:lead):(new Date(legs[0].ev.date).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:tz()})+(legs[0].c.venue?' · '+legs[0].c.venue.fullName:''));
     return {a,b,sa:started?String(sa)+(pa!=null?` (${pa})`:''):null,sb:started?String(sb)+(pb!=null?` (${pb})`:''):null,w,info}});
 }
 async function loadCup(key,path,groupConf,groupLabel,allKO){
@@ -2357,15 +2368,16 @@ async function loadCup(key,path,groupConf,groupLabel,allKO){
         const list=evs.filter(e=>e.date>=r.startDate&&e.date<r.endDate);if(list.length)rounds.push([es,tiesFrom(list),!allKO&&!/Octavos|Cuartos|Semifinal|^Final|Playoffs/i.test(es)])});
       if(!cal.length&&evs.length&&!(st.children||[]).length){const t=tiesFrom(evs);rounds.push([t.length>=8?'Octavos de final':t.length>=4?'Cuartos de final':t.length>=2?'Semifinales':'Final',t,false])}
       return rounds};
-    let rounds=mk(sb);
+    let src=sb,rounds=mk(sb);
     /* copas que se juegan a comienzo del año siguiente (ej. Supercopa de España en febrero): si este año no hay cruces, probar el próximo */
-    if(!rounds.length&&!(st.children||[]).length){try{rounds=mk(await getJSON(sbU(Y+1)))}catch(_){}}
+    if(!rounds.length&&!(st.children||[]).length){try{src=await getJSON(sbU(Y+1));rounds=mk(src)}catch(_){}}
     const views=[];
     const ch=st.children||[];
     if(ch.length)views.push({id:'grupos',label:groupLabel||'Fase de grupos',tables:ch.map(c=>soccerTable(c.standings.entries,ch.length>1?c.name:'',groupConf))});
     const pre=rounds.filter(r=>r[2]).map(r=>[r[0],r[1]]),ko=rounds.filter(r=>!r[2]).map(r=>[r[0],r[1]]);
-    if(ko.length)views.push({id:'cruces',label:'Cruces',bracketData:ko});
-    if(pre.length)views.push({id:'previas',label:'Fases previas',bracketData:pre});
+    // getters: se recalculan en cada render con los marcadores más frescos del día
+    if(ko.length)views.push({id:'cruces',label:'Cruces',get bracketData(){return mk(src).filter(r=>!r[2]).map(r=>[r[0],r[1]])}});
+    if(pre.length)views.push({id:'previas',label:'Fases previas',get bracketData(){return mk(src).filter(r=>r[2]).map(r=>[r[0],r[1]])}});
     STV[key]=views;
     if(!COMPS.some(c=>tkey(c)===key)){const [s,cn]=key.split('|');COMPS.push({s,comp:cn})}
     render();
@@ -2572,7 +2584,8 @@ window.__bt={COMPS,tkey,render,go:(v,t)=>{VIEW=v;TAB=t;render()},LIVE,argOf,keyO
 setInterval(()=>{if(document.hidden)return;LIVE.standDone=false;loadStandings();loadSTV()},5*60e3);
 const _today=()=>{const n=new Date();return `${n.getFullYear()}-${_p(n.getMonth()+1)}-${_p(n.getDate())}`};
 setInterval(()=>{if(_today()!==TODAY)location.reload()},30e3);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(_today()!==TODAY){location.reload();return}refreshLive(true)});
+// Al volver a la app (ej. desde un aviso) después de más de 1 min: se avisa que se está actualizando hasta que llegan los datos nuevos, para no mostrar un marcador viejo como si fuera actual
+let _hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){_hidAt=Date.now();return}if(_today()!==TODAY){location.reload();return}const long=_hidAt&&Date.now()-_hidAt>60e3;if(long&&EV.some(e=>e.st==='live')){LIVE.resuming=1;render()}refreshLive(true).finally(()=>{if(LIVE.resuming){LIVE.resuming=0;render()}})});
 window.addEventListener('pageshow',e=>{if(e.persisted&&_today()!==TODAY)location.reload()});
 /* hockey sobre césped (carga manual): Leonas y Leones en la FIH Pro League 2026/27. Fuentes: CAH (cahockey.org.ar) y Hoy Día Córdoba (TV). */
 function setupHockey(){

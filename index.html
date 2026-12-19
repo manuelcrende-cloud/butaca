@@ -1585,6 +1585,7 @@ function render(){
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
+  if(!LIVE.core&&!LIVE.gaveUp&&DAY>=_shift(TODAY,-1))html='<div class="warnb">⏳ Cargando todos los partidos del día…</div>'+html; // hasta que llega la agenda principal, que no parezca que el día tiene 5 partidos
   const oldLive=EV.some(e=>e.st==='live'&&e._at&&Date.now()-Date.parse(e._at)>5*60e3);
   if(LIVE.resuming||oldLive){html='<div class="warnb">⏳ Actualizando los resultados en vivo…</div>'+html;if(oldLive&&!LIVE.retryT)LIVE.retryT=setTimeout(()=>{LIVE.retryT=0;refreshLive(true)},15000)}
   if(liveDown())html='<div class="warnb">⚠️ No pudimos traer los resultados en vivo. Lo que ves puede estar desactualizado; reintentamos automáticamente.</div>'+html;

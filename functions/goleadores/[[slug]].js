@@ -24,5 +24,5 @@ export async function onRequest({ params }) {
 <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr style="color:#5b6270;font-size:12px"><th></th><th style="text-align:left;padding:8px 4px">Jugador</th><th>PJ</th><th style="padding-right:12px">Goles</th></tr></thead><tbody>${rows}</tbody></table></div>
 <a class="cta" href="${(D.tb || {})[s] ? '/tabla/' + s : '/tabla/'}">Ver la tabla de posiciones</a>
 <h2>Otros goleadores</h2><div class="chips">${Object.entries(GL).filter(([k]) => k !== s).map(([k, g]) => `<a href="/goleadores/${k}">${esc(g.n)}</a>`).join('')}</div>`;
-  return html(page({ title, desc, canonical: `${SITE}/goleadores/${s}`, body, foot: 'Datos de ESPN, actualizados todos los días.' }));
+  return html(page({ title, desc, canonical: `${SITE}/goleadores/${s}`, body, foot: 'Actualizado todos los días.' }));
 }

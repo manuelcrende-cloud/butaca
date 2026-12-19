@@ -25,5 +25,5 @@ ${T.g.map(tbl).join('')}
 ${(D.gl || {})[s] ? `<h2>Goleadores</h2><div class="chips"><a href="/goleadores/${s}">Goleadores de ${esc(T.n)}</a></div>` : ''}
 <h2>Otras tablas</h2><div class="chips">${Object.entries(TB).filter(([k]) => k !== s).map(([k, t]) => `<a href="/tabla/${k}">${esc(t.n)}</a>`).join('')}</div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tablas de posiciones', item: `${SITE}/tabla/` }, { '@type': 'ListItem', position: 2, name: T.n, item: `${SITE}/tabla/${s}` }] };
-  return html(page({ title, desc, canonical: `${SITE}/tabla/${s}`, body, ld, foot: 'Datos de ESPN, actualizados todos los días.' }));
+  return html(page({ title, desc, canonical: `${SITE}/tabla/${s}`, body, ld, foot: 'Actualizado todos los días.' }));
 }

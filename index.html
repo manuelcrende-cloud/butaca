@@ -298,6 +298,7 @@ td.tm .cr{vertical-align:-4px;margin-right:7px}
 .copy{color:var(--mut);font-size:11px;padding:0 12px 28px;opacity:.8}
 /* cuadros en celular: indicador de deslizar */
 .swipe{display:none;margin:0 0 6px;font-size:11.5px;color:var(--mut)}@media(max-width:760px){.swipe{display:block}}
+@media(max-width:760px){.br{flex-direction:column;overflow-x:visible;gap:18px}.br .rd{order:var(--o,0);flex:0 0 auto;justify-content:flex-start;gap:8px}.br .rd .rh{font-size:12px;padding:0 2px}.br .rd.cur .rh{color:var(--ink)}}
 td.up,.up{color:#12924f}td.dn,.dn{color:#d1343f}
 .cp{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:700;font-size:11px;color:var(--ink);margin-right:6px}.cp::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sc)}
 .hz details.ev>summary{box-shadow:inset 3px 0 0 var(--sc)}
@@ -346,7 +347,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .tl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl b{font-size:13px}
 .tl span .cr{width:14px;height:14px;margin-right:5px;vertical-align:-3px}
-.mc .mi{font-size:10px;padding:2px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .mi{font-size:10px;padding:2px 8px 4px;white-space:normal;line-height:1.35}
 /* menú editable */
 .sedh{display:flex;align-items:center;gap:6px;padding-right:8px}.sedh .nv.home{flex:1}
 .sedit{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:600 11.5px/1.4 Inter,sans-serif;color:var(--mut);cursor:pointer}
@@ -1381,12 +1382,28 @@ function standHTML(k){
     if(Z)h+=`<div class="lg"><span><i class="z1"></i>Champions</span><span><i class="z2"></i>Europa</span>${Z.po?'<span><i class="z3"></i>Promoción</span>':''}<span><i class="z4"></i>Descenso</span></div>`;
   }else{
     const R=S.bracket;
-    if(R.length>1)h+='<p class="swipe">Deslizá para ver la siguiente ronda ›</p>';
-    h+='<div class="br">'+R.map(([r,ms],ri)=>{const last=ri===R.length-1&&R.length>1;
-      return `<div class="rd${last?' fin':''}"><div class="rh">${last?TROPHY:''}${esc(r)}</div>`+ms.map(m=>{
+
+    // Ronda actual: la primera con cruces por definirse (dos equipos conocidos); si todo está jugado, la última. El cuadro arranca mostrando esa ronda, sin deslizar
+    // Cuadros cargados a mano: si el cruce ya se jugó (o se está jugando), completar ida/vuelta/global con los partidos reales de la agenda
+    const ck=TCTX&&TCTX.k;if(ck){const pool=EV.filter(e=>tkey(e)===ck&&e.st!=='prog'&&e.a&&e.b);
+      R.forEach(rr=>{rr[1]=rr[1].map(m=>{if(m.sa!=null||!m.a||!m.b||/definir/i.test(m.a+m.b))return m;
+        const legs=pool.filter(e=>(same(e.a,m.a)&&same(e.b,m.b))||(same(e.a,m.b)&&same(e.b,m.a))).sort(byTime);if(!legs.length)return m;
+        let sa=0,sb=0;legs.forEach(e=>{const d=same(e.a,m.a);sa+=+(d?e.sa:e.sb)||0;sb+=+(d?e.sb:e.sa)||0});
+        const lab=(e,i)=>/vuelta/i.test(e.stage||'')?'Vuelta: ':/\bida\b/i.test(e.stage||'')?'Ida: ':legs.length>1?(i?'Vuelta: ':'Ida: '):'';
+        const txt=legs.map((e,i)=>`${lab(e,i)}${shortN(e.a)} ${e.sa}-${e.sb} ${shortN(e.b)}${e.st==='live'?' (en juego)':''}`).join(' · ');
+        const nx=EV.filter(e=>tkey(e)===ck&&e.st==='prog'&&((same(e.a,m.a)&&same(e.b,m.b))||(same(e.a,m.b)&&same(e.b,m.a)))).sort(byTime)[0];
+        const done=!nx&&legs.every(e=>e.st==='fin');
+        const nxt=nx?` · Vuelta: ${dshort(nx.t)} ${hm(nx.t)}`:'';
+        return Object.assign({},m,{sa:String(sa),sb:String(sb),w:m.w||(done&&sa!==sb?(sa>sb?'a':'b'):null),info:txt+(nx?nxt+(sa!==sb?` · ${sa>sb?shortN(m.a):shortN(m.b)} gana ${Math.max(sa,sb)}-${Math.min(sa,sb)} el global`:''):done?` · Global ${sa}-${sb}`:'')})})})}
+    const tb=x=>/definir|^TBD$/i.test(String(x||''));let cur=R.findIndex(([,ms])=>ms.some(m=>!m.w&&!tb(m.a)&&!tb(m.b)));if(cur<0)cur=R.length-1;
+    const bkey=(TCTX&&TCTX.k||'')+'|'+TAB+'|'+k;setTimeout(()=>brScroll(bkey),0);
+    {const lr=R[R.length-1],f=lr[1];if(f[0]&&f[0].w&&/final|campe/i.test(lr[0]+(f[0].info||''))){const ch=f[0][f[0].w];h+=`<div class="champ">${TROPHY}<span>${/asciende/i.test(lr[0])?'Asciende a Primera':'Campeón'}</span><b>${esc(ch)}</b></div>`}}
+    h+='<div class="br" data-bk="'+esc(bkey)+'">'+R.map(([r,ms],ri)=>{const last=ri===R.length-1&&R.length>1;
+      const ord=ri>=cur?ri-cur:R.length+(cur-ri); // en el celular: la ronda actual arriba, después las que siguen y abajo las anteriores (de la más nueva a la más vieja)
+      return `<div class="rd${last?' fin':''}${ri===cur&&R.length>1?' cur':''}" style="--o:${ord}"><div class="rh">${last?TROPHY:''}${esc(r)}</div>`+ms.map(m=>{
         const line=(t0,sc,win,lose)=>{const t=canon(t0);return `<div class="tl${win?' w':''}${lose?' l':''}${t==='Por definir'?' tbd':''}${P.favs.includes(t)?' fv':''}"><span>${crest(t)}${esc(t)}</span>${sc!=null?`<b>${esc(sc)}</b>`:''}</div>`};
         return `<div class="mc">${line(m.a,m.sa,m.w==='a',m.w==='b')}${line(m.b,m.sb,m.w==='b',m.w==='a')}${m.info?`<div class="mi">${esc(m.info)}</div>`:''}</div>`}).join('')+'</div>'}).join('')+'</div>';
-    const f=R[R.length-1][1];if(f[0].w&&/final|campe/i.test(R[R.length-1][0]+(f[0].info||''))){const ch=f[0][f[0].w];h+=`<div class="champ">${TROPHY}<span>Campeón</span><b>${esc(ch)}</b></div>`}
+
   }
   return h+'</div>';
 }
@@ -1496,6 +1513,9 @@ function setupXV(){Object.assign(XV,{
   {id:'t2526',label:'Temporada 2025-26',tables:[{title:'Circuito Mundial masculino 2025-26 (fase regular)',cols:[CL,CT,{h:'Dub',sm:1},{h:'CT',sm:1},{h:'Sin',sm:1},{h:'Per',sm:1},{h:'Van',sm:1},{h:'NY',sm:1},{h:'Pts',pt:1}],rows:[[1,'Sudáfrica',12,20,14,20,20,20,106],[2,'Fiji',16,16,20,18,16,18,104],[3,'Australia',18,8,12,16,14,14,82],[4,'Nueva Zelanda',20,12,16,14,8,10,80],[5,'Francia',14,14,18,8,10,12,76],[6,'Argentina',6,18,8,12,12,16,72],[7,'España',10,6,10,10,18,8,64],[8,'Gran Bretaña',8,10,6,6,6,6,42]],zones:[],legend:[],foot:'Después vino el Campeonato Mundial (Hong Kong, Valladolid y Burdeos), que ganó Sudáfrica.'}]}]
 })}
 const NEXTUP={'tenis|ATP':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); Brisbane y Hong Kong empiezan el 4 de enero y el Abierto de Australia, el 17.','tenis|WTA':'La temporada 2027 arranca el 1 de enero con la United Cup (Perth y Sídney); el Abierto de Australia empieza el 17 de enero.','tenis|Copa Davis':'La edición 2027 arranca con los Qualifiers de primera ronda, la semana del 1 de febrero.'};
+const BRSC={};function brScroll(k){const br=[...document.querySelectorAll('.br')].find(x=>x.dataset.bk===k);if(!br)return;const c=br.querySelector('.rd.cur');
+  if(BRSC[k]!=null)br.scrollLeft=BRSC[k];else if(c)br.scrollLeft=Math.max(0,c.offsetLeft-br.offsetLeft-8);
+  br.onscroll=()=>{BRSC[k]=br.scrollLeft}}
 function renderComp(k){
   const [s,c]=k.split('|');const sp=SPORTS[s];TCTX={s,k};
   const views=(STV[k]||(STAND[k]?[{id:'tabla',label:STAND[k].rows?'Posiciones':'Cuadro',legacy:1}]:[])).slice().concat(XV[k]||[]);
@@ -1504,7 +1524,12 @@ function renderComp(k){
   if(TAB&&TAB!=='fixture'&&!views.some(v=>v.id===TAB))TAB='fixture';
   const evs=EV.filter(e=>tkey(e)===k).sort(byTime);
   if(!evs.some(e=>keyOf(e.t)>=TODAY)||!evs.some(e=>keyOf(e.t)<TODAY))loadSeason(k);
-  if(!TAB)TAB=(!evs.length&&views.length&&!NEXTUP[k])?views[0].id:'fixture';
+  // Torneo en etapa de eliminación (hay cruces por jugarse con los dos equipos definidos y partidos cerca de hoy): abre directo en el cuadro
+  const brOf=v=>v.bracketData||(v.legacy&&STAND[k]&&STAND[k].bracket)||null;const tbd=x=>/definir|^TBD$/i.test(String(x||''));
+  const near=evs.some(e=>Math.abs(Date.parse(e.t)-Date.now())<14*864e5);
+  const recentKO=evs.some(e=>e.st!=='prog'&&Date.now()-Date.parse(e.t)<3*864e5&&/final|semifinal|cuartos|octavos|vuelta|ida\b|playoff|reducido/i.test(e.stage||'')); // terminó hace poco una serie: mostrar el cuadro con el resultado
+  const actBr=near?views.find(v=>{try{const b=brOf(v);return b&&(recentKO||b.some(([,ms])=>ms.some(m=>!m.w&&!tbd(m.a)&&!tbd(m.b))))}catch(_){return false}}):null;
+  if(!TAB)TAB=actBr?actBr.id:(!evs.length&&views.length&&!NEXTUP[k])?views[0].id:'fixture';
   let body='';
   if(TAB==='fixture'){
     if(!LIVE.updated&&!LIVE.gaveUp&&!evs.length)body+='<div class="empty">Actualizando…</div>';

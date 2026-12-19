@@ -1189,7 +1189,7 @@ const LATAM=['UY','CO','CL','PE'],SUR_OK=['Premier League','Champions League','E
 /* NFL en México por partido (semana 15). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
 /*@data NFL_MX*/const NFL_MX={"patriots-vikings":"FOX One","bengals-chiefs":"Canal 9","bears-dolphins":"FOX One","commanders-texans":"FOX One","chargers-raiders":"FOX One","49ers-rams":"Canal 9","giants-seahawks":"FOX One","bills-packers":"Disney+ Premium","jaguars-steelers":"Disney+ Premium","browns-falcons":"FOX One"};/*@end*/
 /* Canal en México por partido para ligas repartidas (Premier: HBO Max / FOX One). Clave: 'Liga|equipo-equipo' (últimas palabras, en minúscula y ordenadas) */
-/*@data TV_MX*/const TV_MX={"Premier League|liverpool-united":"HBO Max","Premier League|chelsea-city":"FOX One","Premier League|albion-everton":"FOX One","Premier League|arsenal-bournemouth":"HBO Max","Premier League|forest-sunderland":"HBO Max","Premier League|city-villa":"HBO Max","Premier League|palace-united":"FOX One","Premier League|city-hotspur":"FOX One"};/*@end*/
+/*@data TV_MX*/const TV_MX={"Premier League|liverpool-united":"HBO Max","Premier League|chelsea-city":"FOX One","Premier League|albion-everton":"FOX One","Premier League|arsenal-bournemouth":"HBO Max","Premier League|forest-sunderland":"HBO Max","Premier League|city-villa":"HBO Max","Premier League|palace-united":"FOX One","Premier League|city-hotspur":"FOX One","Premier League|bournemouth-city":"FOX One","Premier League|liverpool-tottenham":"FOX One","Premier League|fulham-united":"HBO Max","Premier League|fulham-leeds":"HBO Max"};/*@end*/
 function tvFor(e){
   if(LATAM.includes(P.country)){if(e.tv&&e.tv[P.country])return {v:e.tv[P.country],own:1};const W0=WATCH[e.comp];if(W0&&W0[P.country])return {v:W0[P.country],own:0};return SUR_OK.includes(e.comp)?{v:['Disney+ Premium','Disney+ Premium'],own:0}:null}
   const st=STRICT.includes(P.country);
@@ -1404,7 +1404,7 @@ function renderSports(){
   if(sport!=='all'&&sport!=='arg'&&P.hideSports.includes(sport))sport='all';
   $('sports').innerHTML=list.map(([k,n,c])=>`<button class="sp${k==='arg'?' argc':''}" data-s="${k}" aria-pressed="${k===sport}" title="${k==='all'?'Ver todos los deportes':k==='arg'?'Solo partidos donde juegan argentinos: jugadores, pilotos, tenistas y la Selección':'Ver solo '+esc(n)}">${c==='arg'?'<img class="cr fl" src="https://flagcdn.com/w40/ar.png" alt="">':c?`<span class="semo" aria-hidden="true">${SEMO[k]||''}</span>`:''}${n}</button>`).join('');
 }
-const byTime=(a,b)=>a.t.localeCompare(b.t);
+const byTime=(a,b)=>a.t.localeCompare(b.t)||String(a.comp||'').localeCompare(String(b.comp||''))||String(a.a||a.one||'').localeCompare(String(b.a||b.one||'')); // desempate fijo: el mismo orden en cada carga
 const dlabel=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
 function renderDays(){
   $('days').innerHTML=DAYS.map(k=>{const d=new Date(k+'T12:00:00Z');const w=k===TODAY?'Hoy':d.toLocaleDateString('es',{weekday:'short',timeZone:'UTC'}).replace('.','');return `<button class="sp dt${k===TODAY?' today':''}" data-day="${k}" title="Ver la agenda de este día" aria-pressed="${k===DAY}"><small>${esc(w)}</small><b>${d.getUTCDate()}</b></button>`}).join('');
@@ -1578,7 +1578,7 @@ function render(){
   if(lv.length){const lg=new Map();lv.forEach(e=>{const k=tkey(e);if(!lg.has(k))lg.set(k,[]);lg.get(k).push(e)});
     const body=[...lg.entries()].sort((x,y)=>(y[1].some(isFav)-x[1].some(isFav))||(agOrd(x[0])-agOrd(y[0]))).map(([k,g])=>{const e0=g[0];const sp=SPORTS[e0.s];const go=COMPS.some(c=>tkey(c)===k);return `<${go?'a href="#" data-gocompv="'+esc(k)+'"':'div'} class="lvg${go?' lvgo':''}">${llogo(k)}<span>${esc(e0.comp===sp[0]?sp[0]:e0.comp)}</span>${e0.s==='futbol'?cflag(k):`<span style="font-weight:500">· ${esc(sp[0])}</span>`}${go?'<span class="lvar">Tabla y fixture ›</span>':''}</${go?'a':'div'}>`+g.map(e=>row(e,false,false,'lv')).join('')}).join('');
     html=`<section class="livebox grp"><div class="gh"><button class="lvt" id="lvtog" aria-expanded="${!P.liveHide}" title="${P.liveHide?'Mostrar':'Ocultar'} los partidos en vivo"><span class="car">${P.liveHide?'▸':'▾'}</span><b class="lvh"><i class="ldot"></i>En vivo</b></button><small>${lv.length}</small></div>${P.liveHide?'':'<div class="gb">'+COLHD+body+'</div>'}</section>`+html}
-  if(!nxTop&&evs.length<5&&LIVE.updated&&!(LIVE.src&&LIVE.src.fail)){ // con datos incompletos (falló alguna liga) no se muestra: el día puede tener muchos más eventos
+  if(!nxTop&&evs.length<5&&LIVE.core&&!(LIVE.src&&LIVE.src.fail)){ // con datos incompletos (falló alguna liga) no se muestra: el día puede tener muchos más eventos
     const nx=EV.filter(e=>keyOf(e.t)>DAY&&e.st!=='fin'&&!P.hideSports.includes(e.s)&&!P.hideComps.includes(tkey(e))&&!evHidden(e)&&(sport==='all'||e.s===sport||(sport==='arg'&&argOf(e).length)))
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
@@ -1586,7 +1586,7 @@ function render(){
   if(liveDown())html='<div class="warnb">⚠️ No pudimos traer los resultados en vivo. Lo que ves puede estar desactualizado; reintentamos automáticamente.</div>'+html;
   $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
-  $('hsub').innerHTML=`${(!LIVE.updated&&!LIVE.gaveUp)?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
+  $('hsub').innerHTML=`${(!LIVE.core&&!LIVE.gaveUp)?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
   const hidden=P.hideSports.length+P.hideComps.length;
   $('note').textContent=liveNote()+(hidden?` Tenés ${hidden} filtro${hidden>1?'s':''} activo${hidden>1?'s':''} en Personalizar.`:'');
 }
@@ -2070,8 +2070,8 @@ async function loadDates(keys,force){
       LIVE.cache.set(id,L.kind==='f1'?fromF1(j):L.kind==='tenis'?fromTennis(j,L,k):L.kind==='rugbyall'?fromRugbyAll(j):(j.events||[]).map(ev=>fromESPN(ev,L)));LIVE.fetched.set(id,1);
     }).catch(()=>{}));
   }
-  if(!jobs.length)return false;
-  await Promise.all(jobs);merge();return true;
+  if(!jobs.length){LIVE.core=1;return false}
+  await Promise.all(jobs);merge();LIVE.core=1;return true; // LIVE.core: ya llegó la agenda principal (ESPN); antes de eso no se muestra el conteo ni 'Lo que viene'
 }
 function merge(){
   const covered=new Set([...LIVE.fetched.keys()]);
@@ -2564,7 +2564,7 @@ function setupPadel(){
   PADEL_FIN.forEach((r,i)=>{const [t,g,rd,a,b,ap,res]=r;const e={real:1,id:'pf'+i,s:'padel',comp:'Premier Padel',t,stage:'Finals · '+rd+' · '+(g==='M'?'Masculino':'Femenino')+(res?' · '+res[2]:ap?' · hora aprox.':''),st:res||Date.parse(t)+3*3600e3<Date.now()?'fin':'prog',tier:4,venue:'Palau Sant Jordi, Barcelona'};if(b){e.a=a;e.b=b}else e.one=a;if(res){e.sa=res[0];e.sb=res[1]}STATIC.push(e);EV.push(e)});
 }
 
-setTimeout(()=>{if(!LIVE.updated){LIVE.gaveUp=true;render()}},15000);
+setTimeout(()=>{if(!LIVE.core){LIVE.gaveUp=true;render()}},15000);
 setTimeout(loadRugbyESPN,2500);
 setupXV();const _bk=()=>{loadEuroleague();/* Liga Nacional, ACB y vóley: apagados (el plan gratis de API-Sports no da la temporada actual). Prender con AS_ON=true si se paga. */if(typeof AS_ON!=='undefined'&&AS_ON){loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')}};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
 {const _r=render;render=function(){_r.apply(this,arguments);try{liveEnter()}catch(_){}}}

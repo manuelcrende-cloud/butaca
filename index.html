@@ -1840,7 +1840,7 @@ function dayFrom(z){if(/\bayer\b|anoche/.test(z))return [_shift(TODAY,-1)];if(/p
   for(let i=0;i<7;i++)if(new RegExp('\\b'+WD[i]+'\\b').test(z)){const k=DAYS.find(d=>d>=TODAY&&new Date(d+'T12:00:00Z').getUTCDay()===i);return k?[k]:[]}return null}
 const SPW={futbol:/futbol|soccer/,rugby:/rugby/,tenis:/tenis|atp|wta/,f1:/\bf1\b|formula/,basquet:/basquet|basket|nba/,nfl:/\bnfl\b|americano/,padel:/padel/};
 function sportFrom(z){for(const k in SPW)if(SPW[k].test(z)&&SPORTS[k])return k;return null}
-function evsFor(ent){if(ent.t==='c')return EV.filter(e=>tkey(e)===ent.k);const n=ent.n;return EV.filter(e=>(FAVX[n]&&FAVX[n](e))||(n==='Argentina'&&e.s==='rugby'&&e.comp!=='Circuito Seven'&&/pumas/i.test((e.one||'')+' '+(e.stage||'')))||e.a===n||e.b===n||argHas(e,n)||(e.s==='f1'&&F1D.has(n))||padelHit(e,n))}
+function evsFor(ent){if(ent.t==='c')return EV.filter(e=>tkey(e)===ent.k);const n=ent.n,fc=x=>String(x||'').replace(/^FC\s+|\s+FC$/,'');return EV.filter(e=>(FAVX[n]&&FAVX[n](e))||(e.a&&(fc(e.a)===n||fc(e.b)===n))||(n==='Argentina'&&e.s==='rugby'&&e.comp!=='Circuito Seven'&&/pumas/i.test((e.one||'')+' '+(e.stage||'')))||e.a===n||e.b===n||argHas(e,n)||(e.s==='f1'&&F1D.has(n))||padelHit(e,n))}
 function evLine(e){const t=tvFor(e);const lv=e.st==='live';const sc=e.st==='fin'&&e.sa!=null&&!P.noSpoil?` <b>${esc(String(e.sa))}-${esc(String(e.sb))}</b>`:'';return `<li><b>${esc(lv?'EN VIVO':dshort(e.t)+' '+(e.allday?'':hm(e.t)))}</b> ${esc(evTitle(e))}${sc} <small>${esc(e.comp)}${t&&t.v?' · TV: '+esc(t.v[0]):''}</small> <a href="#" data-goev="${EV.indexOf(e)}">ver</a></li>`}
 function answer(q){
   const z=NZ(q);let days=dayFrom(z);const spf=sportFrom(z);
@@ -2127,7 +2127,9 @@ function merge(){
   const RC=new Set(['Nations Championship','Circuito Seven','Test matches']);
   const keep=STATIC.filter(x=>{if(LIVE.rugbyOK&&x.s==='rugby'&&RC.has(x.comp))return false;const L=LIVE.leagues.find(l=>l.comp===x.comp&&l.s===x.s);return !(L&&covered.has(L.p+'|'+etDate(x.t)))});
   const add=[];const seen=new Set();
-  LIVE.cache.forEach(list=>list.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);add.push(e)}}));
+  // primero las cargas del día (más frescas) y al final la temporada completa, que se baja una sola vez y puede quedar vieja (ej. marcador del entretiempo)
+  const ent=[...LIVE.cache.entries()].sort((a,b)=>(a[0].endsWith('|season')?1:0)-(b[0].endsWith('|season')?1:0));
+  ent.forEach(([,list])=>list.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);add.push(e)}}));
   // F1: la sesión en vivo (ESPN) reemplaza a la del calendario fijo; las del calendario ya pasadas (prácticas) quedan como terminadas
   const f1T=add.filter(e=>e.s==='f1').map(e=>Date.parse(e.t));
   for(let i=keep.length-1;i>=0;i--){const x=keep[i];if(x.s!=='f1')continue;const t=Date.parse(x.t);

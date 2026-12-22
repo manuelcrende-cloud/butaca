@@ -1297,7 +1297,8 @@ const CHD=[['TyC Sports Internacional','tycsports.com'],['Movistar+','movistarpl
 const CHRE=new RegExp('('+CHD.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\wÀ-ÿ])','g'); // el nombre más largo primero ("Sky Sports" antes que "Sky Sport") y palabra completa
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
 const F1L=[[/^mercedes/i,'mercedes'],[/^(scuderia )?ferrari/i,'ferrari'],[/^mclaren/i,'mclaren'],[/^(oracle )?red ?bull( racing)?( honda| rbpt)?$/i,'redbullracing'],[/^(atlassian )?williams( racing)?$/i,'williams'],[/^(bwt )?alpine/i,'alpine'],[/^aston martin/i,'astonmartin'],[/^(moneygram )?haas/i,'haasf1team'],[/racing bulls|^v?carb$|^rb$|^rb f1|^visa cash app/i,'racingbulls'],[/^audi\b|sauber/i,'audi'],[/^cadillac/i,'cadillac']];
-function hoyEv(nm){const C=TCTX;return EV.find(e=>(e.a===nm||e.b===nm)&&keyOf(e.t)===DAY&&(!C||(e.s===C.s&&(tkey(e)===C.k||/seven/i.test(e.comp)===/seven/i.test(C.k)))))}
+function hoyEv(nm){const C=TCTX;return EV.find(e=>(e.a===nm||e.b===nm)&&keyOf(e.t)===DAY&&(!C||(e.s===C.s&&(tkey(e)===C.k||(/seven/i.test(e.comp)===/seven/i.test(C.k)&&FEMRE.test(e.comp)===FEMRE.test(C.k))))))}
+const FEMRE=/femen|mujeres|women/i; // la tabla masculina no marca partidos de la femenina (América, Monterrey…), ni al revés
 let TCTX=null;
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
 const LLOGO=(()=>{try{return JSON.parse(localStorage.getItem('bt-llogos')||'{}')}catch(e){return {}}})();
@@ -1612,13 +1613,14 @@ function render(){
       .sort((a,b)=>(isFav(b)-isFav(a))||(score(b).s-score(a).s)).slice(0,8).sort(byTime);
     if(nx.length)html+=`<section><div class="gh"><b>Lo que viene</b><small>${nx.length}</small></div>${nx.map(e=>row(e,true,true)).join('')}</section>`;
   }
-  if(!LIVE.core&&!LIVE.gaveUp&&DAY>=_shift(TODAY,-1))html='<div class="warnb">⏳ Cargando todos los partidos del día…</div>'+html; // hasta que llega la agenda principal, que no parezca que el día tiene 5 partidos
+  if(!LIVE.hold&&!LIVE.core&&!LIVE.gaveUp&&DAY>=_shift(TODAY,-1))html='<div class="warnb">⏳ Cargando todos los partidos del día…</div>'+html; // hasta que llega la agenda principal, que no parezca que el día tiene 5 partidos
   const oldLive=EV.some(e=>e.st==='live'&&e._at&&Date.now()-Date.parse(e._at)>5*60e3);
-  if(LIVE.resuming||oldLive){html='<div class="warnb">⏳ Actualizando los resultados en vivo…</div>'+html;if(oldLive&&!LIVE.retryT)LIVE.retryT=setTimeout(()=>{LIVE.retryT=0;refreshLive(true)},15000)}
+  if(LIVE.hold)html='<div class="empty">Cargando todos los partidos del día…</div>';
+  else if(LIVE.resuming||oldLive){html='<div class="warnb">⏳ Actualizando los resultados en vivo…</div>'+html;if(oldLive&&!LIVE.retryT)LIVE.retryT=setTimeout(()=>{LIVE.retryT=0;refreshLive(true)},15000)}
   if(liveDown())html='<div class="warnb">⚠️ No pudimos traer los resultados en vivo. Lo que ves puede estar desactualizado; reintentamos automáticamente.</div>'+html;
   $('list').innerHTML=html||'<div class="empty">No hay eventos con estos filtros.</div>';
   const lab=dlabel(DAY);$('htitle').textContent=lab.charAt(0).toUpperCase()+lab.slice(1);
-  $('hsub').innerHTML=`${(!LIVE.core&&!LIVE.gaveUp)?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
+  $('hsub').innerHTML=`${(LIVE.hold||(!LIVE.core&&!LIVE.gaveUp))?'<span class="ld">Cargando resultados…</span>':evs.length+' '+(evs.length===1?'evento':'eventos')} · <button class="tzb" id="tzb" title="Cambiar horario">${esc(tzLabel())}</button>`;
   const hidden=P.hideSports.length+P.hideComps.length;
   $('note').textContent=liveNote()+(hidden?` Tenés ${hidden} filtro${hidden>1?'s':''} activo${hidden>1?'s':''} en Personalizar.`:'');
 }
@@ -1983,6 +1985,7 @@ document.addEventListener('click',e=>{
 });
 /* ---------- datos en vivo (ESPN) ---------- */
 const LIVE={
+  hold:1, // primera carga: la lista se muestra una sola vez, completa (se libera abajo, máx. 6 s)
   base:'https://site.api.espn.com/apis/site/v2/sports/',
   leagues:[
     {comp:'Torneo Clausura',s:'futbol',p:'soccer/arg.1',tier:5,c:['AR']},
@@ -2157,7 +2160,7 @@ async function refreshLive(force){
   LIVE.src={mirror:0,direct:0,fail:0,at:null};
   const ks=[_shift(DAY,-1),DAY,_shift(DAY,1)];
   const changed=await loadDates(ks,force);if(changed)render();
-  if(!LIVE.bg){LIVE.bg=1;loadDates(DAYS).then(c=>{if(c)render()});loadRugby().then(ok=>{if(ok){merge();render();loadRugbyTables()}})}
+  if(!LIVE.bg){LIVE.bg=1;loadDates(DAYS).then(c=>{if(c)render()});LIVE.rg=loadRugby().then(ok=>{if(ok){merge();render();loadRugbyTables()}})}
   else if(force)loadRugby().then(ok=>{if(ok){merge();render()}});
   clearInterval(LIVE.timer);
   if(EV.some(e=>e.st==='live')||DAY===TODAY)LIVE.timer=setInterval(()=>refreshLive(true),60000);
@@ -2623,7 +2626,7 @@ function setupPadel(){
 
 setTimeout(()=>{if(!LIVE.core){LIVE.gaveUp=true;render()}},15000);
 setTimeout(loadRugbyESPN,2500);
-setupXV();const _bk=()=>{loadEuroleague();/* Liga Nacional, ACB y vóley: apagados (el plan gratis de API-Sports no da la temporada actual). Prender con AS_ON=true si se paga. */if(typeof AS_ON!=='undefined'&&AS_ON){loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')}};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
+setupXV();const _bk=()=>{LIVE.el=loadEuroleague();/* Liga Nacional, ACB y vóley: apagados (el plan gratis de API-Sports no da la temporada actual). Prender con AS_ON=true si se paga. */if(typeof AS_ON!=='undefined'&&AS_ON){loadBasketAS('lnb','Liga Nacional');loadBasketAS('acb','Liga ACB');loadVolleyAS('lva','Liga Argentina de Vóley');loadVolleyAS('lvaf','Liga Argentina de Vóley Femenina')}};_bk();setInterval(()=>{if(!document.hidden)_bk()},3*60e3);
 {const _r=render;render=function(){_r.apply(this,arguments);try{liveEnter()}catch(_){}}}
 window.__bt={COMPS,tkey,render,go:(v,t)=>{VIEW=v;TAB=t;render()},LIVE,argOf,keyOf,get EV(){return EV},setDay:k=>{DAY=k;render()}};
 setInterval(()=>{if(document.hidden)return;LIVE.standDone=false;loadStandings();loadSTV()},5*60e3);
@@ -2647,7 +2650,7 @@ function setupHockey(){
   [['09','Los Leones','Francia','22:00'],['10','Las Leonas','China','00:30'],['10','Los Leones','Gran Bretaña','22:00'],['11','Las Leonas','Gran Bretaña','00:30'],
    ['12','Los Leones','Francia','22:00'],['13','Las Leonas','China','00:30'],['13','Los Leones','Gran Bretaña','22:00'],['14','Las Leonas','Gran Bretaña','00:30']]
   .forEach(([d,a,b,h])=>{const e={real:1,hkst:1,id:'hk'+d+a.slice(-6),s:'hockey',comp:'FIH Pro League',stage:'Córdoba · '+(a==='Las Leonas'?'femenino':'masculino'),t:'2026-12-'+d+'T'+h+':00Z',a,b,st:'prog',tier:4,nat:1,c:['AR'],venue:V};STATIC.push(e);EV.push(e)});
-  loadFIH();setInterval(()=>{if(!document.hidden)loadFIH()},90e3);
+  LIVE.fih=loadFIH();setInterval(()=>{if(!document.hidden)loadFIH()},90e3);
 }
 /* polo: Abierto Argentino de Polo (Palermo). Datos en data/polo.json (fixture, resultados, zonas y Triple Corona) */
 /*@data POLO*/const POLO={"comp":"Abierto Argentino de Polo","venue":"Campo Argentino de Polo, Palermo","teams":{"La Natividad La Dolfina":["A",40],"La Hache":["A",34],"La Irenita":["A",34],"La Ensenada":["A",33],"Don Ercole":["A",31],"Ellerstina":["B",37],"Las Monjitas":["B",35],"Híper":["B",33],"La Zeta Kazak":["B",33],"La Aguada":["B",32]},"matches":[["2026-11-14T17:00Z","Fecha 1 · Zona A","La Hache",16,"Don Ercole",14,""],["2026-11-14T19:30Z","Fecha 1 · Zona A","La Irenita",14,"La Ensenada",13,"Chukker suplementario"],["2026-11-15T17:00Z","Fecha 2 · Zona B","La Aguada",15,"Híper",12,""],["2026-11-15T19:30Z","Fecha 2 · Zona B","La Zeta Kazak",13,"Las Monjitas",12,""],["2026-11-17T17:00Z","Fecha 3 · Zona A","La Natividad La Dolfina",25,"Don Ercole",8,""],["2026-11-17T19:30Z","Fecha 3 · Zona A","La Hache",17,"La Irenita",15,""],["2026-11-18T17:00Z","Fecha 4 · Zona B","Las Monjitas",20,"La Aguada",8,"Jornada atrasada por lluvia"],["2026-11-18T20:15Z","Fecha 4 · Zona B","La Zeta Kazak",17,"Ellerstina",16,"Chukker suplementario"],["2026-11-21T17:00Z","Fecha 5 · Zona A","La Irenita",16,"Don Ercole",12,""],["2026-11-21T19:30Z","Fecha 5 · Zona A","La Natividad La Dolfina",18,"La Ensenada",10,""],["2026-11-22T17:00Z","Fecha 6 · Zona B","Ellerstina",15,"La Aguada",7,""],["2026-11-22T19:30Z","Fecha 6 · Zona B","Híper",17,"Las Monjitas",16,""],["2026-11-28T17:00Z","Fecha 7 · Zona A","La Hache",20,"La Ensenada",13,""],["2026-11-28T19:30Z","Fecha 7 · Zona A","La Natividad La Dolfina",21,"La Irenita",10,""],["2026-11-29T17:00Z","Fecha 8 · Zona B","La Zeta Kazak",18,"La Aguada",11,""],["2026-11-29T19:30Z","Fecha 8 · Zona B","Ellerstina",13,"Híper",12,""],["2026-12-05T17:00Z","Fecha 9 · Zona A","La Ensenada",17,"Don Ercole",16,"Gol de oro en suplementario"],["2026-12-05T19:30Z","Fecha 9 · Zona A","La Natividad La Dolfina",18,"La Hache",16,""],["2026-12-06T17:00Z","Fecha 10 · Zona B","Híper",15,"La Zeta Kazak",13,""],["2026-12-06T19:30Z","Fecha 10 · Zona B","Ellerstina",15,"Las Monjitas",14,""],["2026-12-12T19:30Z","Final","La Natividad La Dolfina",20,"La Zeta Kazak",8,"Campeón: La Natividad La Dolfina (Triple Corona)"]],"triple":[["Abierto de Tortugas","La Natividad La Dolfina"],["Abierto de Hurlingham","La Natividad La Dolfina"],["Abierto Argentino (Palermo)","La Natividad La Dolfina"]]};/*@end*/
@@ -2688,7 +2691,12 @@ async function loadFIH(){
     merge();render();
   }catch(_){}
 }
-setupPadel();setupHockey();setupPolo();setupMore();setupRugbyComps();render();refreshLive();loadStandings();loadSTV();loadTennis();const _more=()=>{loadGolf();loadCombat();loadSwim()};_more();setInterval(()=>{if(!document.hidden)_more()},2*60e3);
+setupPadel();setupHockey();setupPolo();setupMore();setupRugbyComps();render();
+// Primera carga: agenda principal + básquet, hockey, rugby, golf y combate juntos, para que el día no aparezca con 9 eventos y después salte a 17. Si algo tarda, no se espera más de 1,5 s después de la agenda (6 s en total)
+const _main=refreshLive();loadStandings();loadSTV();loadTennis();const _more=()=>Promise.allSettled([loadGolf(),loadCombat(),loadSwim()]);const _mo=_more();
+const _show=()=>{if(!LIVE.hold)return;LIVE.hold=0;render()};setTimeout(_show,6000);
+_main.catch(()=>{}).then(()=>Promise.race([Promise.allSettled([LIVE.el,LIVE.fih,LIVE.rg,_mo]),new Promise(r=>setTimeout(r,1500))])).then(_show);
+setInterval(()=>{if(!document.hidden)_more()},2*60e3);
 loadCup('futbol|Copa Libertadores','soccer/conmebol.libertadores',[[1,2,'z1','Octavos de final'],[3,3,'z2','Pasa a la Sudamericana']]);
 loadCup('futbol|Europa League','soccer/uefa.europa',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');
 loadCup('futbol|Conference League','soccer/uefa.europa.conf',[[1,8,'z1','Octavos de final'],[9,24,'z2','Playoffs'],[25,36,'z4','Eliminado']],'Fase liga');

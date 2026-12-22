@@ -42,7 +42,20 @@ const lastRes = s => { const l = (KN.l || {})[s]; if (!l) return ''; return `<h2
 let FX = {};
 const finde = t => { const d = new Date(new Date(t).toLocaleString('en-US', { timeZone: AR })); d.setDate(d.getDate() + (7 - d.getDay()) % 7); return `${d.getDate()}/${d.getMonth() + 1}`; };
 const fixture = s => { const l = FX[s]; if (!l || !l.length) return ''; return `<h2>Fixture del Torneo Apertura 2027</h2><ul class="m">${l.map(x => `<li><div class="d">Fin de semana del domingo ${esc(finde(x[0]))}</div><div>⚽ vs <a class="lk" href="/donde-ver/${x[2]}">${esc(x[1])}</a> ${x[3] ? '(local)' : '(visitante)'}</div></li>`).join('')}</ul><p class="d">El día y la hora de cada partido los confirma la Liga Profesional unas semanas antes.</p>`; };
-const vuelve = (cs, now, s) => FX[s] && FX[s].length ? fixture(s) : ARGC.has(cs) && now < APERTURA ? `<h2>Cuándo vuelve</h2><p>El Torneo Apertura 2027 arranca el fin de semana del domingo 24 de enero${now < SORTEO ? ' y el fixture se sortea el martes 22 de diciembre' : ''}. Apenas se confirmen el día y la hora de cada partido, aparecen acá con el canal.</p>` : '';
+// Sorteo 2027: rival de Copa Argentina de cada equipo y páginas con el fixture y los cruces completos
+let A27 = null;
+const copa27 = s => { const c = A27 && A27.ca.find(x => x[2] === s || x[3] === s); if (!c) return ''; const l = c[2] === s; return `<h2>Copa Argentina 2027</h2><p>32avos de final: vs ${lk27(l ? c[1] : c[0], l ? c[3] : c[2])}. Fecha, hora y sede a confirmar. <a href="/donde-ver/copa-argentina">Ver todos los cruces</a></p>`; };
+const lk27 = (n, k) => (KN.t || {})[k] ? `<a class="lk" href="/donde-ver/${k}">${esc(n)}</a>` : esc(n);
+function page27(s, now) {
+  const ap = s === 'torneo-apertura', li = m => `<li><div>⚽ ${lk27(m[0], m[2])} vs ${lk27(m[1], m[3])}</div></li>`;
+  const rs = A27.ap.map(([d, ms], i) => [d, i + 1, ms]).filter(x => Date.parse(x[0] + 'T15:00Z') > now - 2 * 864e5);
+  const cta = '<a class="cta" href="/">Seguí a tu equipo en Butaca y recibí avisos</a>';
+  const body = ap ? `<h1>Fixture del Torneo Apertura 2027: todos los partidos, fecha por fecha</h1><p class="sub">Arranca el fin de semana del domingo 24 de enero. El día, la hora y el canal de cada partido aparecen acá apenas se confirmen.</p>${rs.map(([d, n, ms]) => `<h2>Fecha ${n} · fin de semana del domingo ${esc(finde(d + 'T15:00Z'))}</h2><ul class="m">${ms.map(li).join('')}</ul>`).join('')}${cta}<h2>Más</h2><div class="chips"><a href="/donde-ver/copa-argentina">Copa Argentina 2027</a><a href="/como-ver/liga-profesional">Cómo ver el fútbol argentino</a></div>`
+    : `<h1>Copa Argentina 2027: todos los cruces de 32avos de final</h1><p class="sub">Son 32 cruces a partido único. La abre Boca Juniors con Atenas de Río Cuarto, previsto para el miércoles 20 de enero; falta la confirmación oficial. Fechas, horarios y sedes, a confirmar.</p><ul class="m">${A27.ca.map(li).join('')}</ul>${cta}<h2>Más</h2><div class="chips"><a href="/donde-ver/torneo-apertura">Fixture del Apertura 2027</a></div>`;
+  return html(page({ title: ap ? 'Fixture del Torneo Apertura 2027 completo, fecha por fecha | Butaca' : 'Copa Argentina 2027: todos los cruces de 32avos de final | Butaca', desc: ap ? 'Todos los partidos del Torneo Apertura 2027 de la Liga Profesional, fecha por fecha: clásicos, localías y cuándo arranca.' : 'Los 32 cruces de 32avos de final de la Copa Argentina 2027, con los rivales de Boca, River, Racing, Independiente y San Lorenzo.', canonical: `${SITE}/donde-ver/${s}`, body }));
+}
+const vuelve = (cs, now, s) => vuelve0(cs, now, s) + copa27(s);
+const vuelve0 = (cs, now, s) => FX[s] && FX[s].length ? fixture(s) : ARGC.has(cs) && now < APERTURA ? `<h2>Cuándo vuelve</h2><p>El Torneo Apertura 2027 arranca el fin de semana del domingo 24 de enero${now < SORTEO ? ' y el fixture se sortea el martes 22 de diciembre' : ''}. Apenas se confirmen el día y la hora de cada partido, aparecen acá con el canal.</p>` : '';
 // Uruguay, Colombia, Chile y Perú: hora local y canal solo si está validado (si no, "Canal a confirmar")
 const LT = { UY: ['Uruguay', 'America/Montevideo'], CO: ['Colombia', 'America/Bogota'], CL: ['Chile', 'America/Santiago'], PE: ['Perú', 'America/Lima'] };
 const LTc = () => LT[CC];
@@ -62,10 +75,11 @@ async function handle({ params, request }) {
   CC = (request && request.cf && request.cf.country) || '';
   const s = Array.isArray(params.slug) ? params.slug.join('/') : (params.slug || '');
   let D; try { D = await loadIndex(); } catch (e) { return html(page({ title: 'Butaca', desc: '', canonical: SITE, body: '<p>Estamos actualizando los datos. Probá de nuevo en un minuto.</p><a class="cta" href="/">Abrir Butaca</a>' }), 30); }
-  const ev = D.ev || [], now = Date.now(); KN = D.kn || {}; FX = D.fx || {};
+  const ev = D.ev || [], now = Date.now(); KN = D.kn || {}; FX = D.fx || {}; A27 = D.ar27 || null;
   if (s === 'seleccion-argentina') return selPage(D, ev, now);
   const teams = new Map(), comps = new Map();
   for (const e of ev) { teams.set(e.hs, e.h); teams.set(e.as, e.a); comps.set(e.cs, e.c); }
+  if (A27 && !comps.has(s) && (s === 'torneo-apertura' && now < Date.parse('2027-05-11') || s === 'copa-argentina' && A27.ca.length)) return page27(s, now);
   if (!s) {
     const bySp = {}; for (const [k, n] of teams) { const e = ev.find(x => x.hs === k || x.as === k); (bySp[e.c] = bySp[e.c] || []).push([k, n]); }
     const body = `<h1>¿A qué hora juega tu equipo o tu deportista y dónde verlo?</h1><p class="sub">Elegí el equipo o el torneo. Horarios en hora argentina y canales para Argentina.</p>

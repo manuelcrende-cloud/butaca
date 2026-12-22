@@ -16,6 +16,7 @@ const canales = read('canales.json');
 const arg = read('argentinos.json');
 const padel = read('padel.json');
 const polo = read('polo.json');
+const ar27 = read('argentina-2027.json');
 
 const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
@@ -80,6 +81,14 @@ rk(padel.PADEL_M, 'PADEL_M'); rk(padel.PADEL_F, 'PADEL_F');
   if (!has && isoOk(m[0]) && Date.parse(m[0]) < Date.now() - 4 * 3600e3) warn(`${id}: ya se jugó y no tiene resultado`);
 });
 
+// --- fútbol argentino 2027 (sorteo) ---
+{ const vs = new Set();
+  ar27.apertura.forEach(([d, ms], i) => { const id = `argentina-2027 fecha ${i + 1}`;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || new Date(d + 'T12:00Z').getUTCDay() !== 0) err(`${id}: "${d}" no es un domingo`);
+    if (ms.length !== 15 || new Set(ms.flat()).size !== 30) err(`${id}: tienen que ser 15 partidos con 30 equipos distintos`);
+    ms.forEach(m => { const k = m.slice().sort().join('|'); if (vs.has(k)) err(`${id}: cruce repetido ${m.join(' – ')}`); vs.add(k); }); });
+  if (ar27.copa.length !== 32 || new Set(ar27.copa.flat()).size !== 64) err('argentina-2027 copa: tienen que ser 32 cruces con 64 equipos distintos'); }
+
 // --- inyección ---
 const js = v => JSON.stringify(v).replace(/<\//g, '<\\/');
 const lines = a => '[\n' + a.map(x => ' ' + js(x)).join(',\n') + '\n]';
@@ -88,7 +97,7 @@ const BLOCKS = {
   WATCH: js(canales.WATCH), TV_MX: js(canales.TV_MX), NFL_MX: js(canales.NFL_MX),
   ARGID: js(arg.ARGID), ARGN: js(arg.ARGN), ARGR: js(arg.ARGR) + ".map(([r,p])=>[new RegExp(r,'i'),p.split(';')])",
   PADEL_CAL: js(padel.PADEL_CAL), PADEL_M: js(padel.PADEL_M), PADEL_F: js(padel.PADEL_F), PADEL_FIN: lines(padel.PADEL_FIN),
-  POLO: js(polo),
+  POLO: js(polo), AR27: js({ ap: ar27.apertura, ca: ar27.copa }),
 };
 
 const file = path.join(ROOT, 'index.html');

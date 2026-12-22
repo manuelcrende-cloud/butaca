@@ -9,6 +9,7 @@ export async function onRequest() {
   for (const k in ath) { const a = ath[k]; if (a.sp === 'f1' || a.sp === 'tenis' || a.sp === 'padel' || a.ids.some(id => evT.get(id) > now - 864e5 && evT.get(id) < now + 7 * 864e5)) urls.add(`${SITE}/donde-ver/${k}`); }
   // Equipos de Primera en receso: siguen en el sitemap (son las búsquedas más grandes)
   for (const k in (kn.t || {})) if (['torneo-clausura', 'torneo-apertura', 'liga-profesional'].includes(kn.t[k][1])) urls.add(`${SITE}/donde-ver/${k}`);
+  if (D0.ar27) { urls.add(`${SITE}/donde-ver/torneo-apertura`); if (D0.ar27.ca.length) urls.add(`${SITE}/donde-ver/copa-argentina`); }
   for (const k in (D0.tb || {})) urls.add(`${SITE}/tabla/${k}`);
   for (const k in (D0.gl || {})) urls.add(`${SITE}/goleadores/${k}`);
   const d = new Date().toISOString().slice(0, 10);

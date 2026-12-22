@@ -58,12 +58,22 @@ function build(out, html) {
       // Fixture que todavía no entra en la ventana de 12 días (Apertura 2027 después del sorteo del 22/12): solo el fin de semana y el rival
       if (m[1] === 'arg.1' && e.status && e.status.type && e.status.type.state === 'pre' && Date.parse(e.date) > to) for (const [x, y, lv] of [[hn0, an0, 1], [an0, hn0, 0]]) (fx[slug(x)] = fx[slug(x)] || []).push([e.date, y, slug(y), lv]);
       if (e.status && e.status.type && e.status.type.state === 'post' && h0.score != null && a0.score != null) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } } } catch (_) {}
+  // Sorteo del 22/12 cargado a mano: vale hasta que ESPN traiga el fixture de cada equipo
+  const SL27 = { 'Godoy Cruz': 'godoy-cruz-antonio-tomba' }, s27 = n => SL27[n] || slug(n);
+  let ar27 = null; try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'argentina-2027.json'), 'utf8'));
+    const hay = new Set(Object.keys(fx)), P = p => [p[0], p[1], s27(p[0]), s27(p[1])];
+    ar27 = { ap: j.apertura.map(([d, ms]) => [d, ms.map(P)]), ca: now < Date.parse('2027-02-15') ? j.copa.map(P) : [] };
+    ar27.ap.forEach(([d, ms]) => { const t = d + 'T15:00Z'; if (Date.parse(t) < now - 864e5) return; ms.forEach(([a, b, as, bs]) => { for (const [x, y, ys, lv] of [[as, b, bs, 1], [bs, a, as, 0]]) if (!hay.has(x)) (fx[x] = fx[x] || []).push([t, y, ys, lv]); }); });
+  } catch (e) { console.error('seo: argentina-2027', e.message); }
   const tb = buildTables(out), gl = buildScorers(out);
   const f = path.join(out, 'seo', 'index.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
   // Registro acumulado de todo lo que alguna vez tuvo página: así un equipo sin partidos próximos no da 404 en Google
   let kn = { t: {}, c: {}, a: {}, p: {} }; try { kn = Object.assign(kn, JSON.parse(fs.readFileSync(f, 'utf8')).kn || {}); } catch (_) {}
   for (const [n, c] of old) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
   for (const [n, c] of seasT) { if (!kn.t[slug(n)]) kn.t[slug(n)] = [n, slug(c)]; kn.c[slug(c)] = c; }
+  // Primera 2027: ascendidos adentro, descendidos afuera (así sus páginas no dicen que vuelven en el Apertura)
+  if (ar27) { ar27.ap[0][1].forEach(([a, b, as, bs]) => { for (const [n, k] of [[a, as], [b, bs]]) if (!kn.t[k] || !/^torneo-/.test(kn.t[k][1])) kn.t[k] = [n, 'torneo-apertura']; });
+    for (const k of ['aldosivi', 'estudiantes-de-rio-cuarto']) if (kn.t[k]) kn.t[k] = [kn.t[k][0], 'primera-nacional']; }
   kn.p = kn.p || {}; for (const e of ev) kn.p[e.hs + '-vs-' + e.as] = [e.h, e.a, e.hs, e.as, e.cs];
   for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
   for (const k in ath) kn.a[k] = ath[k].n;
@@ -72,7 +82,7 @@ function build(out, html) {
   for (const k in fx) fx[k] = fx[k].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 19);
   // Versión liviana para la app (antes bajaba todo index.json, ~400 KB, solo para saber qué páginas existen y los ids de avisos)
   { const k = new Set(); ev.forEach(e => { k.add(e.hs); k.add(e.as); }); Object.keys(ath).forEach(x => k.add(x)); fs.writeFileSync(path.join(out, 'seo', 'app.json'), JSON.stringify({ k: [...k], tid })); }
-  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx, gl }));
+  fs.writeFileSync(f, JSON.stringify({ _at: new Date().toISOString(), ev, ath, tid, kn, tb, fx, gl, ar27 }));
   return ev.length;
 }
 

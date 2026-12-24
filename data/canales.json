@@ -532,15 +532,16 @@
   "Premier League|fulham-leeds": "HBO Max"
  },
  "NFL_MX": {
-  "patriots-vikings": "FOX One",
-  "bengals-chiefs": "Canal 9",
-  "bears-dolphins": "FOX One",
-  "commanders-texans": "FOX One",
-  "chargers-raiders": "FOX One",
-  "49ers-rams": "Canal 9",
-  "giants-seahawks": "FOX One",
-  "bills-packers": "Disney+ Premium",
-  "jaguars-steelers": "Disney+ Premium",
-  "browns-falcons": "FOX One"
+  "eagles-texans": "FOX One",
+  "bears-packers": "Netflix",
+  "bills-broncos": "Netflix",
+  "rams-seahawks": "FOX One",
+  "panthers-steelers": "Canal 9",
+  "browns-ravens": "FOX One",
+  "jets-patriots": "FOX One",
+  "raiders-titans": "FOX One",
+  "49ers-chiefs": "Canal 5",
+  "cowboys-jaguars": "Disney+ Premium",
+  "giants-lions": "Disney+ Premium"
  }
 }

@@ -1,4 +1,4 @@
-import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WL } from '../_lib.js';
+import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WL, TOPA } from '../_lib.js';
 const mk = e => `${e.hs}-vs-${e.as}`;
 function line(e, me) {
   const vs = me ? (e.hs === me ? e.a : e.h) : null;
@@ -104,7 +104,7 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
     const l = (KN.l || {})[s], lTxt = l ? ` Último partido: ${l[1]} ${l[3]}-${l[4]} ${l[2]}${l[6] ? ` (${l[6][0]}-${l[6][1]} en penales)` : ''}.` : '';
     const title = FX[s] && FX[s].length ? `Fixture de ${sh(s, nm)} en el Apertura 2027: rivales, fechas y dónde verlo | Butaca` : arg ? `¿Cuándo vuelve a jugar ${sh(s, nm)}? Apertura 2027, hora y dónde verlo | Butaca` : `¿Cuándo juega ${sh(s, nm)} y dónde verlo? | Butaca`;
     const desc = arg ? `${nm} vuelve en el Torneo Apertura 2027, que arranca el fin de semana del 24 de enero.${lTxt} Horario y canal apenas se confirmen.` : `Próximo partido de ${nm}${akaD(s)}: horario en ${zona()} y dónde verlo.${lTxt}`;
-    const ix = cs && WL.has(cs);
+    const ix = cs ? WL.has(cs) : WL.has(s) || TOPA.has(s);
     return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body: body2, robots: ix ? '' : 'noindex,follow' }));
   }
   if (!isTeam && !isComp) return new Response(page({ title: 'No encontramos ese equipo | Butaca', desc: '', canonical: `${SITE}/donde-ver/`, body: '<h1>No encontramos ese equipo o torneo</h1><p class="sub">Puede que no tenga partidos en los próximos días.</p><a class="cta" href="/donde-ver/">Ver todos los equipos</a>' }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -142,7 +142,7 @@ ${(() => { const tb = D.tb || {}, ks = [...new Set(isTeam ? mine.map(e => ARGC.h
 ${(() => { const GK = { 'premier-league': 1, 'champions-league': 1, 'copa-libertadores': 1, 'copa-sudamericana': 1, 'europa-league': 1, 'serie-a': 1, 'bundesliga': 1, nba: 1, nfl: 1, 'primera-nacional': 1 }; const ks = [...new Set((isTeam ? mine.map(e => e.cs) : [s]).map(k => ARGC.has(k) ? 'liga-profesional' : k))].filter(k => GK[k] || k === 'liga-profesional'); return ks.length ? `<h2>Qué contratar</h2><div class="chips">${ks.map(k => `<a href="/como-ver/${k}">Cómo ver ${esc(k === 'liga-profesional' ? 'el fútbol argentino' : (comps.get(k) || k))}</a>`).join('')}</div>` : ''; })()}
 <h2>Agenda</h2><div class="chips"><a href="/partidos-de-hoy">Partidos de hoy</a><a href="/partidos-de-manana">Partidos de mañana</a><a href="/tabla/">Tablas de posiciones</a><a href="/goleadores/">Goleadores</a></div>`;
   const ld = ldGraph(up.slice(0, 5));
-  const ixH = isComp ? WL.has(s) : mine.some(e => WL.has(e.cs));
+  const ixH = isComp ? WL.has(s) : mine.some(e => WL.has(e.cs)) || !!(D.kn && D.kn.t && D.kn.t[s] && WL.has(D.kn.t[s][1]));
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld, robots: ixH ? '' : 'noindex,follow' }));
 }
 
@@ -179,7 +179,7 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;
   const ld = ldGraph(up.filter(x => x.hs).slice(0, 5));
   // Jugador: indexable si es piloto/tenista/padelista argentino o tiene partido en los próximos 7 días
-  const ixA = corre || a.sp === 'tenis' || a.sp === 'padel' || up.some(e => Date.parse(e.t) < now + 7 * 864e5);
+  const ixA = TOPA.has(s) || corre || a.sp === 'tenis' || a.sp === 'padel' || up.some(e => Date.parse(e.t) < now + 7 * 864e5);
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld, robots: ixA ? '' : 'noindex,follow' }));
 }
 

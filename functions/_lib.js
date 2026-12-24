@@ -16,6 +16,8 @@ export async function loadIndex() {
 }
 // Torneos fuertes para Argentina: solo sus páginas (y las de sus equipos y partidos) se ofrecen a Google; el resto queda noindex para no inflar el sitio con páginas flojas.
 export const WL = new Set(['torneo-clausura', 'torneo-apertura', 'liga-profesional', 'primera-nacional', 'trofeo-de-campeones', 'copa-argentina', 'copa-libertadores', 'copa-sudamericana', 'premier-league', 'laliga', 'serie-a', 'bundesliga', 'ligue-1', 'champions-league', 'europa-league', 'mls', 'liga-mx', 'brasileirao', 'nba', 'nfl', 'seleccion-argentina', 'eliminatorias-sudamericanas', 'amistosos-internacionales', 'copa-america', 'mundial']);
+// Argentinos más buscados: su página queda siempre indexable, también en recesos (si no, entra y sale de Google con cada parate).
+export const TOPA = new Set(['lionel-messi', 'lautaro-martinez', 'julian-alvarez', 'cristian-romero', 'rodrigo-de-paul', 'enzo-fernandez', 'alexis-mac-allister', 'emiliano-martinez', 'nicolas-tagliafico', 'nahuel-molina', 'lisandro-martinez', 'exequiel-palacios', 'giovani-lo-celso', 'nico-gonzalez', 'nico-paz', 'franco-mastantuono', 'giuliano-simeone', 'alejandro-garnacho', 'paulo-dybala', 'geronimo-rulli', 'juan-musso', 'facundo-medina', 'leonardo-balerdi', 'valentin-barco', 'giovanni-simeone']);
 export function page({ title, desc, canonical, body, ld, foot, robots }) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">${robots ? `<meta name="robots" content="${robots}">` : ''}

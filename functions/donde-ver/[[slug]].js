@@ -1,4 +1,4 @@
-import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WL, TOPA } from '../_lib.js';
+import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WL, TOPA, vueOf } from '../_lib.js';
 const mk = e => `${e.hs}-vs-${e.as}`;
 function line(e, me) {
   const vs = me ? (e.hs === me ? e.a : e.h) : null;
@@ -55,7 +55,8 @@ function page27(s, now) {
   return html(page({ title: ap ? 'Fixture del Torneo Apertura 2027 completo, fecha por fecha | Butaca' : 'Copa Argentina 2027: todos los cruces de 32avos de final | Butaca', desc: ap ? 'Todos los partidos del Torneo Apertura 2027 de la Liga Profesional, fecha por fecha: clásicos, localías y cuándo arranca.' : 'Los 32 cruces de 32avos de final de la Copa Argentina 2027, con los rivales de Boca, River, Racing, Independiente y San Lorenzo.', canonical: `${SITE}/donde-ver/${s}`, body }));
 }
 const vuelve = (cs, now, s) => vuelve0(cs, now, s) + copa27(s);
-const vuelve0 = (cs, now, s) => FX[s] && FX[s].length ? fixture(s) : ARGC.has(cs) && now < APERTURA ? `<h2>Cuándo vuelve</h2><p>El Torneo Apertura 2027 arranca el fin de semana del domingo 24 de enero${now < SORTEO ? ' y el fixture se sortea el martes 22 de diciembre' : ''}. Apenas se confirmen el día y la hora de cada partido, aparecen acá con el canal.</p>` : '';
+const vueEq = (cs, now) => { const v = vueOf(cs, now); return v && v.eq ? `<h2>Cuándo vuelve</h2><p>${esc(v.x)}</p>` : ''; };
+const vuelve0 = (cs, now, s) => vueEq(cs, now) || (FX[s] && FX[s].length ? fixture(s) : ARGC.has(cs) && now < APERTURA ? `<h2>Cuándo vuelve</h2><p>El Torneo Apertura 2027 arranca el fin de semana del domingo 24 de enero${now < SORTEO ? ' y el fixture se sortea el martes 22 de diciembre' : ''}. Apenas se confirmen el día y la hora de cada partido, aparecen acá con el canal.</p>` : '');
 // Uruguay, Colombia, Chile y Perú: hora local y canal solo si está validado (si no, "Canal a confirmar")
 const LT = { UY: ['Uruguay', 'America/Montevideo'], CO: ['Colombia', 'America/Bogota'], CL: ['Chile', 'America/Santiago'], PE: ['Perú', 'America/Lima'] };
 const LTc = () => LT[CC];
@@ -95,6 +96,7 @@ ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => 
   const isTeam = teams.has(s), isComp = comps.has(s);
   if (!isTeam && !isComp && D.ath && D.ath[s]) return athPage(s, D.ath[s], D, ev, teams, now);
   const kn = D.kn || {};
+  if (!isTeam && !isComp && !(kn.t && kn.t[s]) && kn.c && kn.c[s] && (WL.has(s))) return recPage(s, kn.c[s], D, now);
   if (!isTeam && !isComp && (kn.t && kn.t[s] || kn.c && kn.c[s] || kn.a && kn.a[s])) {
     const nm = kn.t && kn.t[s] ? kn.t[s][0] : kn.c && kn.c[s] ? kn.c[s] : kn.a[s], cs = kn.t && kn.t[s] ? kn.t[s][1] : null;
     const arg = ARGC.has(cs) && now < APERTURA;
@@ -172,7 +174,7 @@ function athPage(s, a, D, ev, teams, now) {
   const body = `<h1>${esc(a.n)}: cuándo ${verb}, hora y dónde ver su ${corre ? 'próxima carrera' : 'próximo partido'}</h1>
 <p class="sub">${sub}horarios en ${zona()} · actualizado ${esc(hh(D._at))} h</p>
 ${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : corre ? 'Próxima sesión' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${nx.hs ? `<a class="lk" href="/donde-ver/${mk(nx)}">${esc(ttl(nx))}</a>` : esc(ttl(nx))}</div><div>${esc(ff(nx.t))}</div>${nx.ad ? '<div class="d">Horario a confirmar</div>' : boxTZ(nx.t, nx.tv, nx.tm, nx.tl)}${nx.hs ? `<div class="d" style="margin-top:8px"><a href="/donde-ver/${mk(nx)}">Ver la página del partido ›</a></div>` : ''}</div>`
- : `<div class="next"><div class="when">Sin ${corre ? 'carreras confirmadas' : 'partidos confirmados'} en los próximos días</div><div class="d">Apenas se confirme el próximo, el horario y el canal aparecen acá.</div></div>`}
+ : `<div class="next"><div class="when">Sin ${corre ? 'carreras confirmadas' : 'partidos confirmados'} en los próximos días</div><div class="d">Apenas se confirme el próximo, el horario y el canal aparecen acá.</div></div>${vueEq(a.club === 'Inter Miami CF' ? 'mls' : ((Object.values(KN.t || {}).find(x => x[0] === a.club)) || [])[1], now)}`}
 ${up.length > 1 ? `<h2>${corre ? 'Próximas sesiones' : 'Próximos partidos'}</h2><ul class="m">${up.slice(1, 12).map(li).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('')}</ul>` : ''}
 <a class="cta" href="/">Seguí a ${esc(a.n)} en Butaca y recibí avisos</a>
@@ -256,4 +258,23 @@ ${lastH}
 <h2>Más</h2><div class="chips"><a href="/donde-ver/lionel-messi">Lionel Messi</a><a href="/partidos-de-hoy">Partidos de hoy</a><a href="/donde-ver/">Todos los equipos</a></div>`;
   const ld = nx ? ldGraph([nx]) : null;
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/seleccion-argentina`, body, ld }));
+}
+// Torneo fuerte en receso: cuándo vuelve, tabla, goleadores y cómo verlo (antes quedaba una página casi vacía)
+function recPage(s, nm, D, now) {
+  const ar = ARGC.has(s), dk0 = ar ? 'liga-profesional' : s, v = vueOf(s, now), T = (D.tb || {})[dk0], G = (D.gl || {})[dk0];
+  const el = v ? v.a : /^(Torneo|Trofeo|Brasil)/.test(nm) ? 'el' : 'la', El = el[0].toUpperCase() + el.slice(1);
+  const txt = v ? v.x : ar && now < APERTURA ? 'La Primera División vuelve con el Torneo Apertura 2027, que arranca el fin de semana del domingo 24 de enero.' : '';
+  const ld = { 'champions-league': 1, 'europa-league': 1, 'bundesliga': 1, 'primera-nacional': 1, 'liga-profesional': 1, 'premier-league': 1, 'serie-a': 1, 'copa-libertadores': 1, 'copa-sudamericana': 1, nba: 1, nfl: 1 };
+  const kt = (D.kn || {}).t || {}, tl = (n, k) => kt[k] && kt[k][0] === n ? `<a class="lk" href="/donde-ver/${k}">${esc(n)}</a>` : esc(n);
+  const box = '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:15px">';
+  const th = c => `<thead><tr style="color:#5b6270;font-size:12px"><th></th><th style="text-align:left;padding:8px 4px">${c[0]}</th><th>${c[1]}</th><th style="padding-right:12px">${c[2]}</th></tr></thead>`;
+  const tr = (a, b, c, d) => `<tr style="border-top:1px solid #eef0f3;text-align:center"><td style="padding:9px 6px;color:#5b6270;width:26px">${a}</td><td style="text-align:left">${b}</td><td>${c}</td><td style="padding-right:12px"><b>${d}</b></td></tr>`;
+  const tab = T ? `<h2>${v && v.fin ? v.fin : ar ? 'Tabla del Torneo Clausura 2026' : 'Tabla de posiciones'}</h2>${T.g.map(g => `${T.g.length > 1 && g.n ? `<p class="d" style="margin:12px 0 6px">${esc(g.n)}</p>` : ''}${box}${th(['Equipo', 'PJ', 'Pts'])}<tbody>${g.rows.slice(0, 5).map(r => tr(r[0], tl(r[1], r[2]), r[3], r[9])).join('')}</tbody></table></div>`).join('')}<p><a href="/tabla/${dk0}">Ver la tabla completa</a></p>` : '';
+  const gol = G && G.r && G.r.length ? `<h2>${v && v.fg ? v.fg : ar ? 'Goleadores del Torneo Clausura 2026' : 'Goleadores'}</h2>${box}${th(['Jugador', 'PJ', 'Goles'])}<tbody>${G.r.slice(0, 5).map((r, i) => tr(i + 1, `${esc(r[0])} <span class="d">${esc(r[2])}</span>`, r[5], r[4])).join('')}</tbody></table></div><p><a href="/goleadores/${dk0}">Ver todos los goleadores</a></p>` : '';
+  const ver = ld[dk0] ? `<h2>Dónde verlo</h2><div class="chips"><a href="/como-ver/${dk0}">Cómo ver ${ar ? 'el fútbol argentino' : `${el} ${esc(nm)}`} en Argentina</a></div>` : '';
+  const mas = ar ? '<h2>Lo que viene</h2><div class="chips"><a href="/donde-ver/torneo-apertura">Fixture del Apertura 2027</a><a href="/donde-ver/copa-argentina">Cruces de la Copa Argentina 2027</a></div>' : '';
+  const q = ar && txt ? '¿Cuándo vuelve el fútbol argentino?' : `¿Cuándo vuelve ${el} ${nm}?`;
+  const body = `<h1>${esc(q)}</h1>${txt ? `<div class="next"><div class="when" style="font-size:18px">${esc(txt)}</div><div class="d" style="margin-top:6px">El horario y el canal de cada partido aparecen acá unos días antes.</div></div>` : `<p class="sub">${El} ${esc(nm)} no tiene partidos en los próximos días. Apenas se confirme el próximo, aparece acá con horario y canal.</p>`}${mas}${tab}${gol}${ver}<a class="cta" href="/">Seguí a tu equipo en Butaca y recibí avisos</a><h2>Mientras tanto</h2><div class="chips"><a href="/partidos-de-hoy">Partidos de hoy</a><a href="/partidos-de-manana">Partidos de mañana</a><a href="/donde-ver/premier-league">Premier League</a><a href="/donde-ver/nba">NBA</a><a href="/donde-ver/nfl">NFL</a></div>`;
+  const title = `${q}${v ? ` ${v.c[0].toUpperCase() + v.c.slice(1)}` : ''} ${v ? '·' : ''} Fecha${T ? ', tabla' : ''} y dónde verlo | Butaca`.replace(/\s+/g, ' ');
+  return html(page({ title, desc: `${txt || `Próximos partidos de ${el} ${nm}.`} ${T && G ? 'Tabla de posiciones, goleadores y dónde verlo en Argentina.' : 'Horarios y dónde verlo en Argentina.'}`, canonical: `${SITE}/donde-ver/${s === 'trofeo-de-campeones' ? 'torneo-clausura' : s}`, body }));
 }

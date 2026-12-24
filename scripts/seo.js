@@ -135,7 +135,8 @@ function buildAth(out, html, ev, WATCH, from, to) {
   return A;
 }
 // Primera argentina: ESPN arma una temporada por torneo (16 fechas). Si la temporada es de un año anterior, fue el Clausura; si es la de este año, Apertura hasta junio y Clausura desde julio
-const argLabel = yr => { const n = new Date(); return !yr ? '' : yr < n.getFullYear() ? `Torneo Clausura ${yr}` : n.getMonth() >= 6 ? `Torneo Clausura ${yr}` : `Torneo Apertura ${yr}`; };
+// En el receso (diciembre y enero) ESPN ya rotula con el año siguiente la tabla del Clausura recién terminado
+const argLabel = yr => { const n = new Date(); if (yr > n.getFullYear()) return `Torneo Clausura ${n.getFullYear()}`; if (yr === n.getFullYear() && n.getMonth() === 0 && n.getDate() < 23) return `Torneo Clausura ${yr - 1}`; return !yr ? '' : yr < n.getFullYear() ? `Torneo Clausura ${yr}` : n.getMonth() >= 6 ? `Torneo Clausura ${yr}` : `Torneo Apertura ${yr}`; };
 // ---------- tablas de posiciones (ESPN standings, ya bajadas en u/) ----------
 const TB = [['arg.1', 'liga-profesional', 'Liga Profesional', 'Zona'], ['eng.1', 'premier-league', 'Premier League'], ['esp.1', 'laliga', 'LaLiga'], ['ita.1', 'serie-a', 'Serie A'], ['ger.1', 'bundesliga', 'Bundesliga'], ['fra.1', 'ligue-1', 'Ligue 1'], ['mex.1', 'liga-mx', 'Liga MX'], ['uru.1', 'liga-uruguaya', 'Liga Uruguaya'], ['bra.1', 'brasileirao', 'Brasileirão'], ['por.1', 'primeira-liga', 'Primeira Liga'], ['uefa.champions', 'champions-league', 'Champions League'], ['usa.1', 'mls', 'MLS']];
 function buildTables(out) {

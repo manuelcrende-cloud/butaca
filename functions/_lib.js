@@ -18,6 +18,17 @@ export async function loadIndex() {
 export const WL = new Set(['torneo-clausura', 'torneo-apertura', 'liga-profesional', 'primera-nacional', 'trofeo-de-campeones', 'copa-argentina', 'copa-libertadores', 'copa-sudamericana', 'premier-league', 'laliga', 'serie-a', 'bundesliga', 'ligue-1', 'champions-league', 'europa-league', 'mls', 'liga-mx', 'brasileirao', 'nba', 'nfl', 'seleccion-argentina', 'eliminatorias-sudamericanas', 'amistosos-internacionales', 'copa-america', 'mundial']);
 // Argentinos más buscados: su página queda siempre indexable, también en recesos (si no, entra y sale de Google con cada parate).
 export const TOPA = new Set(['lionel-messi', 'lautaro-martinez', 'julian-alvarez', 'cristian-romero', 'rodrigo-de-paul', 'enzo-fernandez', 'alexis-mac-allister', 'emiliano-martinez', 'nicolas-tagliafico', 'nahuel-molina', 'lisandro-martinez', 'exequiel-palacios', 'giovani-lo-celso', 'nico-gonzalez', 'nico-paz', 'franco-mastantuono', 'giuliano-simeone', 'alejandro-garnacho', 'paulo-dybala', 'geronimo-rulli', 'juan-musso', 'facundo-medina', 'leonardo-balerdi', 'valentin-barco', 'giovanni-simeone']);
+// Torneos en receso: cuándo vuelven. Cada fecha con dos fuentes (24/12/2026): UEFA y Football Web Pages; bundesliga.com y anstosszeiten; TUDN y Excélsior; mlssoccer.com, AP y Reuters; CBF (Trivela, Estadão); Infobae y ESPN. "h": hasta cuándo se muestra.
+export const VUE = {
+  'champions-league': { a: 'la', h: '2027-01-20T03:00Z', c: '19 de enero', x: 'La Champions League vuelve el martes 19 y el miércoles 20 de enero de 2027, con la fecha 7 de la fase de liga. La fecha 8, la última, se juega completa el miércoles 27 de enero.' },
+  'europa-league': { a: 'la', h: '2027-01-22T03:00Z', c: '21 de enero', x: 'La Europa League vuelve el jueves 21 de enero de 2027, con la fecha 7 de la fase de liga. La fecha 8, la última, es el jueves 28 de enero.' },
+  'bundesliga': { a: 'la', eq: 1, h: '2027-01-09T03:00Z', c: '8 de enero', x: 'La Bundesliga vuelve del receso de invierno el viernes 8 de enero de 2027, con la fecha 15.' },
+  'liga-mx': { a: 'la', eq: 1, fin: 'Tabla final del Apertura 2026 (fase regular)', fg: 'Goleadores del Apertura 2026', h: '2027-01-09T06:00Z', c: '8 de enero', x: 'La Liga MX vuelve el viernes 8 de enero de 2027, con la jornada 1 del Torneo Clausura. Lo abren Atlante y Querétaro.' },
+  'brasileirao': { a: 'el', fin: 'Así terminó el Brasileirão 2026', fg: 'Goleadores del Brasileirão 2026', h: '2027-01-28T03:00Z', c: '27 de enero', x: 'El Brasileirão 2027 arranca el miércoles 27 de enero, con la primera fecha repartida entre el miércoles 27 y el jueves 28.' },
+  'primera-nacional': { a: 'la', h: '2027-02-07T03:00Z', c: '6 de febrero', x: 'La Primera Nacional 2027 arranca el fin de semana del sábado 6 de febrero.' },
+  'mls': { a: 'la', eq: 1, fin: 'Así terminó la fase regular 2026', h: '2027-02-20T05:00Z', c: '19 de febrero', x: 'La MLS vuelve el viernes 19 de febrero de 2027, con Inter Miami vs FC Cincinnati en Miami.' },
+};
+export const vueOf = (k, now) => VUE[k] && now < Date.parse(VUE[k].h) ? VUE[k] : null;
 export function page({ title, desc, canonical, body, ld, foot, robots }) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">${robots ? `<meta name="robots" content="${robots}">` : ''}

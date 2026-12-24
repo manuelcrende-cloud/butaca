@@ -10,7 +10,7 @@ export async function onRequest() {
   // Equipos de Primera en receso: siguen en el sitemap (son las búsquedas más grandes)
   for (const k in (kn.t || {})) if (['torneo-clausura', 'torneo-apertura', 'liga-profesional'].includes(kn.t[k][1])) urls.add(`${SITE}/donde-ver/${k}`);
   // Torneos fuertes en receso: también siguen
-  for (const k in (kn.c || {})) if (WL.has(k)) urls.add(`${SITE}/donde-ver/${k}`);
+  for (const k in (kn.c || {})) if (WL.has(k) && k !== 'trofeo-de-campeones') urls.add(`${SITE}/donde-ver/${k}`);
   if (D0.ar27) { urls.add(`${SITE}/donde-ver/torneo-apertura`); if (D0.ar27.ca.length) urls.add(`${SITE}/donde-ver/copa-argentina`); }
   for (const k in (D0.tb || {})) urls.add(`${SITE}/tabla/${k}`);
   for (const k in (D0.gl || {})) urls.add(`${SITE}/goleadores/${k}`);

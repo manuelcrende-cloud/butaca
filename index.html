@@ -2178,7 +2178,7 @@ async function loadStandings(){
   loadUSStand();
 }
 const liveDown=()=>LIVE.src&&LIVE.src.fail>0&&!(LIVE.src.mirror+LIVE.src.direct);
-function liveNote(){const f=d=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(d);if(liveDown())return 'No pudimos actualizar los resultados (la fuente no responde). Mostramos lo último guardado y reintentamos solo.';return LIVE.updated?`Resultados y horarios en vivo · actualizado ${f(LIVE.src&&LIVE.src.at?new Date(LIVE.src.at):LIVE.updated)}.`:(LIVE.gaveUp?'':'Actualizando resultados…')}
+function liveNote(){const f=d=>new Intl.DateTimeFormat('es-AR',{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:false}).format(d);if(liveDown())return 'No pudimos actualizar los resultados (la fuente no responde). Mostramos lo último guardado y reintentamos solo.';const at=LIVE.src&&LIVE.src.at;if(at&&(!LIVE.at||at>LIVE.at))LIVE.at=at;/* hora del dato más nuevo ya mostrado: nunca retrocede ni usa la hora del teléfono mientras carga */const z=(TZN.find(([r])=>r.test(DTZ))||[])[1];const zn={Argentina:'hora argentina','México':'hora de México'}[z]||(z?'hora de '+z:'tu hora');return LIVE.at?`Resultados y horarios en vivo · actualizado ${f(new Date(LIVE.at))} (${zn}).`:(LIVE.gaveUp||LIVE.core?'':'Actualizando resultados…')}
 async function refreshLive(force){
   LIVE.src={mirror:0,direct:0,fail:0,at:null};
   const ks=[_shift(DAY,-1),DAY,_shift(DAY,1)];

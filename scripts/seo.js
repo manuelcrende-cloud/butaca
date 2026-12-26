@@ -10,6 +10,8 @@ function parseHtml(html) {
 }
 // Ligas con derechos de ESPN / Disney+ Premium en Uruguay, Colombia, Chile y Perú (validado con dos fuentes, temporada 2026/27)
 const SUR_OK = new Set(['Premier League', 'Champions League', 'Europa League', 'Copa Libertadores', 'Copa Sudamericana', 'Serie A', 'FA Cup']);
+// Cancelados y postergados: ESPN los da como terminados 0-0. No van a las páginas ni a los resultados.
+const noVa = e => /CANCELED|POSTPONED/.test((e && e.status && e.status.type && e.status.type.name) || '');
 function build(out, html) {
   const { comps, WATCH } = parseHtml(html);
   const now = Date.now(), from = now - 2 * 864e5, to = now + 12 * 864e5;
@@ -21,6 +23,7 @@ function build(out, html) {
     for (const f of fs.readdirSync(path.join(out, 'sb', dir))) {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'sb', dir, f), 'utf8')); } catch (_) { continue; }
       for (const e of j.events || []) {
+        if (noVa(e)) continue;
         const t = Date.parse(e.date);
         { const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away');
           if (e.status && e.status.type && e.status.type.state === 'post' && h0 && a0 && h0.team && a0.team && h0.score != null && a0.score != null) { const hn0 = h0.team.displayName || h0.team.name, an0 = a0.team.displayName || a0.team.name; if (hn0 && an0) res.push([slug(hn0), slug(an0), e.date, hn0, an0, h0.score, a0.score, L.comp, h0.shootoutScore != null && a0.shootoutScore != null ? [h0.shootoutScore, a0.shootoutScore] : null]); } }
@@ -52,7 +55,7 @@ function build(out, html) {
   const SEAS = { 'arg.1': 'soccer/arg.1', 'arg.copa': 'soccer/arg.copa', 'fifa.friendly': 'soccer/fifa.friendly' }, seasT = [];
   try { for (const f of fs.readdirSync(path.join(out, 'u'))) { const m = f.match(/sports_soccer_(arg\.1|arg\.copa|fifa\.friendly)_scoreboard_dates_\d{8}_\d{8}/); if (!m) continue; const L = comps[SEAS[m[1]]]; if (!L) continue;
     let j; try { j = JSON.parse(fs.readFileSync(path.join(out, 'u', f), 'utf8')); } catch (_) { continue; }
-    for (const e of j.events || []) { const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away'); if (!h0 || !a0 || !h0.team || !a0.team) continue;
+    for (const e of j.events || []) { if (noVa(e)) continue; const c0 = (e.competitions || [])[0] || {}, cc0 = c0.competitors || [], h0 = cc0.find(x => x.homeAway === 'home'), a0 = cc0.find(x => x.homeAway === 'away'); if (!h0 || !a0 || !h0.team || !a0.team) continue;
       const hn0 = h0.team.displayName || h0.team.name, an0 = a0.team.displayName || a0.team.name; if (!hn0 || !an0 || /^(TBD|Por definir)/i.test(hn0 + an0)) continue;
       if (m[1] !== 'fifa.friendly') seasT.push([hn0, L.comp], [an0, L.comp]);
       // Fixture que todavía no entra en la ventana de 12 días (Apertura 2027 después del sorteo del 22/12): solo el fin de semana y el rival

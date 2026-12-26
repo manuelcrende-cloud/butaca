@@ -514,12 +514,54 @@
    "AR": [
     "Disney+ Premium",
     "Disney+ Premium"
+   ],
+   "MX": [
+    "URC TV",
+    "A confirmar"
    ]
   },
   "Liga MX Femenil": {
    "MX": [
     "ViX",
     "ViX"
+   ]
+  },
+  "Liga Endesa": {
+   "AR": [
+    "Basket.TV",
+    "A confirmar"
+   ],
+   "UY": [
+    "Basket.TV",
+    "A confirmar"
+   ],
+   "CL": [
+    "Basket.TV",
+    "A confirmar"
+   ],
+   "PE": [
+    "Basket.TV",
+    "A confirmar"
+   ],
+   "CO": [
+    "DSports",
+    "A confirmar"
+   ],
+   "ES": [
+    "DAZN",
+    "A confirmar"
+   ],
+   "IT": [
+    "DAZN",
+    "A confirmar"
+   ],
+   "US": [
+    "DAZN",
+    "A confirmar"
+   ],
+   "AU": [
+    "DAZN",
+    "A confirmar"
    ]
   }
  },

@@ -131,6 +131,11 @@ function buildAth(out, html, ev, WATCH, from, to) {
   const pf = []; const fm = html.match(/const PADEL_FIN=(\[[\s\S]*?\]\]);/);
   if (fm) { try { JSON.parse(fm[1].replace(/'/g, '"')).forEach((r, i) => { const ms = Date.parse(r[0]); if (ms >= from && ms <= to) pf.push({ id: 'pf' + i, t: r[0], s: 'padel', c: 'Premier Padel', h: r[4] ? r[3] + ' vs ' + r[4] : 'Premier Padel Finals', a: r[4] ? r[2] + (r[1] === 'M' ? ' · Masculino' : ' · Femenino') : r[3].split(' · ').pop(), g: r[1], st: ms + 3 * 3600e3 < Date.now() ? 'post' : 'pre', tv: ['Disney+ Premium', 'Disney+ Premium'], w: null }); }); } catch (_) {} }
   for (const n of pad) { const o = add(n, 'padel', 'Premier Padel'); { const sur = n.split(' ').slice(-1)[0].toLowerCase(); o.x = pf.filter(m => String(m.h).toLowerCase().split(/[\s/·,]+/).includes(sur)); if (o.x.length) o.x = o.x.concat(pf.filter(m => m.h === 'Premier Padel Finals' && m.g === o.x[0].g)).sort((x, y) => x.t.localeCompare(y.t)); } }
+  // Rally Dakar: página por piloto argentino, con todas las etapas (sin la ventana de 12 días, para que Google las indexe antes)
+  try { const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'dakar.json'), 'utf8')), W = WATCH[D.comp], num = n => D.stages.findIndex(x => x.n === n);
+    if (Date.now() < Date.parse(D.stages[D.stages.length - 1].t) + 7 * 864e5) for (const r of D.arg) { if (r[3] !== 'Piloto') continue; const o = add(r[0], 'motor', r[2] + (r[4] ? ' · ' + r[4] : ''));
+      o.x = D.stages.filter((_, i) => !r[6] || num(r[6]) >= i).map(x => ({ id: 'dakar-' + slug(x.n), t: new Date(x.t).toISOString(), s: 'motor', c: D.comp, h: x.n, a: x.de === x.a ? x.de : x.de + ' – ' + x.a, st: x.res || Date.now() > Date.parse(x.t) + x.h * 3600e3 ? 'post' : Date.now() >= Date.parse(x.t) ? 'in' : 'pre', tv: W && W.AR ? W.AR.slice(0, 2) : null, tm: null, w: null, r: x.res || '' })); }
+  } catch (e) { console.error('seo: dakar', e.message); }
   for (const k in A) A[k].x.sort((x, y) => x.t.localeCompare(y.t));
   return A;
 }

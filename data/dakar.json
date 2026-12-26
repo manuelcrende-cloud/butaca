@@ -1,0 +1,40 @@
+{
+ "comp": "Rally Dakar",
+ "stages": [
+  {"n": "Prólogo", "t": "2027-01-09T08:00Z", "de": "Portimão", "a": "Portimão", "km": 22, "h": 6},
+  {"n": "Etapa 1", "t": "2027-01-10T08:00Z", "de": "Portimão", "a": "Portimão", "km": 115, "h": 8},
+  {"n": "Etapa 2", "t": "2027-01-12T07:30Z", "de": "Bouarfa", "a": "Bouarfa", "km": 390, "h": 9},
+  {"n": "Etapa 3", "t": "2027-01-13T07:55Z", "de": "Bouarfa", "a": "Bouarfa", "km": 410, "h": 9},
+  {"n": "Etapa 4", "t": "2027-01-14T06:25Z", "de": "Bouarfa", "a": "Zagora", "km": 490, "h": 9},
+  {"n": "Etapa 5", "t": "2027-01-15T07:05Z", "de": "Zagora", "a": "Zagora", "km": 365, "h": 9},
+  {"n": "Etapa 6", "t": "2027-01-16T07:05Z", "de": "Zagora", "a": "Agadir", "km": 365, "h": 9},
+  {"n": "Etapa 7", "t": "2027-01-18T05:00Z", "de": "Agadir", "a": "Smara", "km": 500, "h": 9},
+  {"n": "Etapa 8", "t": "2027-01-19T06:55Z", "de": "Smara", "a": "Refugio", "km": 355, "h": 9},
+  {"n": "Etapa 9", "t": "2027-01-20T08:45Z", "de": "Refugio", "a": "Smara", "km": 390, "h": 9},
+  {"n": "Etapa 10", "t": "2027-01-21T07:45Z", "de": "Smara", "a": "Smara", "km": 470, "h": 9},
+  {"n": "Etapa 11", "t": "2027-01-22T07:15Z", "de": "Smara", "a": "Marrakech", "km": 455, "h": 9},
+  {"n": "Etapa 12", "t": "2027-01-23T08:30Z", "de": "Marrakech", "a": "Marrakech", "km": 22, "h": 6}
+ ],
+ "arg": [
+  ["Luciano Benavides", 77, "Motos", "Piloto", "KTM", ""],
+  ["Kevin Benavides", 247, "Autos", "Piloto", "Toyota", "Lisandro Sisterna"],
+  ["Nicolás Cavigliasso", 218, "Autos", "Piloto", "Toyota", "Valentina Pertegarini"],
+  ["Valentina Pertegarini", 218, "Autos", "Navegante", "Toyota", "Nicolás Cavigliasso"],
+  ["Lisandro Sisterna", 247, "Autos", "Navegante", "Toyota", "Kevin Benavides"],
+  ["Manuel Andújar", 308, "Challenger", "Piloto", "Taurus", "Andrés Frini"],
+  ["Jeremías González Ferioli", 307, "Challenger", "Piloto", "Can-Am", "Gonzalo Rinaldi"],
+  ["Fernando Álvarez", 309, "Challenger", "Piloto", "", "Xavier Panseri"],
+  ["Juan Santiago Rostán", 29, "Motos", "Piloto", "KTM", ""],
+  ["Diego Martín Duplessis", 50, "Motos", "Piloto", "Fantic", ""],
+  ["Baltazar Frezze Pissoni", 114, "Motos", "Piloto", "KTM", ""],
+  ["Julián Sánchez Dabin", 124, "Motos", "Piloto", "Fantic", ""],
+  ["Omar Gándara", 423, "Side by Side", "Piloto", "Can-Am", "Adriano Di Battista"],
+  ["Andrés Frini", 308, "Challenger", "Navegante", "Taurus", "Manuel Andújar"],
+  ["Gonzalo Rinaldi", 307, "Challenger", "Navegante", "Can-Am", "Jeremías González Ferioli"],
+  ["Sebastián Cesana", 301, "Challenger", "Navegante", "", "Chaleco López"],
+  ["Augusto Sanz", 302, "Challenger", "Navegante", "", "Puck Klaassen"],
+  ["Bruno Jacomy", 305, "Challenger", "Navegante", "", "Lucas Del Río"],
+  ["Adriano Di Battista", 423, "Side by Side", "Navegante", "Can-Am", "Omar Gándara"],
+  ["Fernando Acosta", 410, "Side by Side", "Navegante", "", "Joan Piferrer"]
+ ]
+}

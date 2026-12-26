@@ -17,6 +17,7 @@ const arg = read('argentinos.json');
 const padel = read('padel.json');
 const polo = read('polo.json');
 const ar27 = read('argentina-2027.json');
+const dakar = read('dakar.json');
 
 const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
@@ -81,6 +82,17 @@ rk(padel.PADEL_M, 'PADEL_M'); rk(padel.PADEL_F, 'PADEL_F');
   if (!has && isoOk(m[0]) && Date.parse(m[0]) < Date.now() - 4 * 3600e3) warn(`${id}: ya se jugó y no tiene resultado`);
 });
 
+// --- Dakar ---
+dakar.stages.forEach((e, i) => {
+  const id = `dakar etapa #${i + 1} (${e.n})`;
+  if (!isoOk(e.t)) err(`${id}: hora inválida "${e.t}"`);
+  if (i && Date.parse(e.t) <= Date.parse(dakar.stages[i - 1].t)) err(`${id}: fuera de orden`);
+  if (![e.n, e.de, e.a].every(x => typeof x === 'string' && x.trim()) || !(e.km > 0) || !(e.h > 0)) err(`${id}: faltan datos (n, de, a, km, h)`);
+  if (e.lines && !Array.isArray(e.lines)) err(`${id}: "lines" debe ser una lista`);
+  if (!e.res && isoOk(e.t) && Date.parse(e.t) < Date.now() - 20 * 3600e3) warn(`${id}: ya se corrió y no tiene resultado`);
+});
+{ const s = new Set(); dakar.arg.forEach(r => { if (!Array.isArray(r) || r.length < 6 || !Number.isInteger(r[1]) || !['Piloto', 'Navegante'].includes(r[3])) err(`dakar argentino mal formado: ${JSON.stringify(r)}`); if (s.has(r[0])) err(`dakar: ${r[0]} repetido`); s.add(r[0]); if (r[6] && !dakar.stages.some(e => e.n === r[6])) err(`dakar: ${r[0]}: abandono en "${r[6]}", que no es una etapa`); }); }
+
 // --- fútbol argentino 2027 (sorteo) ---
 { const vs = new Set();
   ar27.apertura.forEach(([d, ms], i) => { const id = `argentina-2027 fecha ${i + 1}`;
@@ -97,7 +109,7 @@ const BLOCKS = {
   WATCH: js(canales.WATCH), TV_MX: js(canales.TV_MX), NFL_MX: js(canales.NFL_MX),
   ARGID: js(arg.ARGID), ARGN: js(arg.ARGN), ARGR: js(arg.ARGR) + ".map(([r,p])=>[new RegExp(r,'i'),p.split(';')])",
   PADEL_CAL: js(padel.PADEL_CAL), PADEL_M: js(padel.PADEL_M), PADEL_F: js(padel.PADEL_F), PADEL_FIN: lines(padel.PADEL_FIN),
-  POLO: js(polo), AR27: js({ ap: ar27.apertura, ca: ar27.copa }),
+  POLO: js(polo), DAKAR: js(dakar), AR27: js({ ap: ar27.apertura, ca: ar27.copa }),
 };
 
 const file = path.join(ROOT, 'index.html');

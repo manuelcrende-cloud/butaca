@@ -1,3 +1,4 @@
+import DAKAR from '../../data/dakar.json';
 import { loadIndex, page, html, esc, fecha, hora, fechaZ, horaZ, ICO, SITE, MX, AR, WL, TOPA, vueOf } from '../_lib.js';
 const mk = e => `${e.hs}-vs-${e.as}`;
 function line(e, me) {
@@ -77,6 +78,8 @@ async function handle({ params, request }) {
   const s = Array.isArray(params.slug) ? params.slug.join('/') : (params.slug || '');
   let D; try { D = await loadIndex(); } catch (e) { return html(page({ title: 'Butaca', desc: '', canonical: SITE, body: '<p>Estamos actualizando los datos. Probá de nuevo en un minuto.</p><a class="cta" href="/">Abrir Butaca</a>' }), 30); }
   const ev = D.ev || [], now = Date.now(); KN = D.kn || {}; FX = D.fx || {}; A27 = D.ar27 || null;
+  if (s === 'dakar') return new Response('', { status: 301, headers: { location: `${SITE}/donde-ver/rally-dakar` } });
+  if (s === 'rally-dakar') return dakarPage(D, now);
   if (s === 'seleccion-argentina') return selPage(D, ev, now);
   const teams = new Map(), comps = new Map();
   for (const e of ev) { teams.set(e.hs, e.h); teams.set(e.as, e.a); comps.set(e.cs, e.c); }
@@ -85,7 +88,7 @@ async function handle({ params, request }) {
     const bySp = {}; for (const [k, n] of teams) { const e = ev.find(x => x.hs === k || x.as === k); (bySp[e.c] = bySp[e.c] || []).push([k, n]); }
     const body = `<h1>¿A qué hora juega tu equipo o tu deportista y dónde verlo?</h1><p class="sub">Elegí el equipo o el torneo. Horarios en hora argentina y canales para Argentina.</p>
 <h2>Selección</h2><div class="chips"><a href="/donde-ver/seleccion-argentina">Selección Argentina</a></div>
-<h2>Torneos</h2><div class="chips">${[...comps].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<a href="/donde-ver/${k}">${esc(n)}</a>`).join('')}</div>
+<h2>Torneos</h2><div class="chips"><a href="/donde-ver/rally-dakar">Rally Dakar 2027</a>${[...comps].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<a href="/donde-ver/${k}">${esc(n)}</a>`).join('')}</div>
 ${athHub(D.ath || {})}
 ${Object.entries(bySp).sort((a, b) => a[0].localeCompare(b[0])).map(([c, l]) => `<h2>${esc(c)}</h2><div class="chips">${l.sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<a href="/donde-ver/${k}">${esc(n)}</a>`).join('')}</div>`).join('')}
 <a class="cta" href="/">Ver la agenda completa en Butaca</a>`;
@@ -148,34 +151,53 @@ ${(() => { const GK = { 'premier-league': 1, 'champions-league': 1, 'copa-libert
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld, robots: ixH ? '' : 'noindex,follow' }));
 }
 
+// Rally Dakar: respuesta directa, etapas con hora y argentinos. Datos en data/dakar.json
+function dakarPage(D, now) {
+  const S = DAKAR.stages, end = x => Date.parse(x.t) + x.h * 3600e3, nx = S.find(x => !x.res && end(x) > now), rec = x => x.de === x.a ? x.de : `${x.de} – ${x.a}`;
+  const cc = LTc(), ar = !cc && CC !== 'MX', tv = 'Disney+ Premium', viv = nx && Date.parse(nx.t) <= now;
+  const hz = t => CC === 'MX' ? horaZ(t, MX) : hh(t), fz = t => CC === 'MX' ? fechaZ(t, MX) : ff(t), zn = CC === 'MX' ? 'hora de México' : zona();
+  const A = D.ath || {}, sl = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+  const nm = n => A[sl(n)] ? `<a class="lk" href="/donde-ver/${sl(n)}">${esc(n)}</a>` : esc(n);
+  const arg = c => DAKAR.arg.filter(r => r[2] === c).map(r => `<li><div class="d">N° ${r[1]} · ${esc(r[3])}${r[4] ? ' · ' + esc(r[4]) : ''}${r[5] ? ' · con ' + esc(r[5]) : ''}${r[6] ? ' · abandonó' : ''}</div><div>${nm(r[0])}</div></li>`).join('');
+  const body = `<h1>Rally Dakar 2027: etapas, horarios y dónde verlo</h1>
+<p class="sub" style="font-size:17px;color:#1b1e26">${nx ? `<b>${viv ? `Ahora se corre: ${esc(nx.n)}` : `${esc(nx.n)}: ${esc(fz(nx.t))} a las ${esc(hz(nx.t))} h`}</b> (${zn})${ar ? `. En Argentina se ve por ${tv}` : ''}.` : 'El Dakar 2027 terminó el sábado 23 de enero en Marrakech.'}</p>
+<p class="sub">Se corre del 9 al 23 de enero de 2027 en Portugal y Marruecos: un prólogo y 12 etapas, con descanso el domingo 17 en Agadir. Hay ${DAKAR.arg.length} argentinos entre pilotos y navegantes.</p>
+<h2>Etapas y horarios</h2><p class="d">Hora de largada de la primera moto, en ${zn}. Los horarios pueden cambiar.</p><ul class="m">${S.map(x => `<li><div class="d">${esc(fz(x.t))} · ${esc(hz(x.t))} h</div><div>🏁 <b>${esc(x.n)}</b> · ${esc(rec(x))} · ${x.km} km cronometrados</div>${x.res ? `<div class="d">${esc(x.res)}</div>` : ''}${(x.lines || []).map(l => `<div class="d">${esc(l)}</div>`).join('')}</li>`).join('')}</ul>
+<h2>Argentinos en el Dakar 2027</h2>${['Motos', 'Autos', 'Challenger', 'Side by Side'].map(c => `<h2 style="font-size:16px">${c}</h2><ul class="m">${arg(c)}</ul>`).join('')}
+<a class="cta" href="/">Seguí el Dakar en Butaca y recibí avisos</a>
+<h2>Más</h2><div class="chips"><a href="/como-ver/disney-plus-premium">Qué trae Disney+ Premium</a><a href="/donde-ver/franco-colapinto">Franco Colapinto</a><a href="/partidos-de-hoy">Partidos de hoy</a></div>`;
+  const ld = { '@context': 'https://schema.org', '@type': 'SportsEvent', name: 'Rally Dakar 2027', sport: 'Rally raid', startDate: '2027-01-09', endDate: '2027-01-23', eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: [{ '@type': 'Place', name: 'Portimão', address: 'Portimão, Portugal' }, { '@type': 'Place', name: 'Marrakech', address: 'Marrakech, Marruecos' }], description: 'Rally Dakar 2027, del 9 al 23 de enero en Portugal y Marruecos.', image: [`${SITE}/icon-512.png`], url: `${SITE}/donde-ver/rally-dakar` };
+  return html(page({ title: 'Rally Dakar 2027: etapas, horarios, argentinos y dónde verlo | Butaca', desc: 'Dakar 2027, del 9 al 23 de enero: a qué hora larga cada etapa (hora argentina), dónde verlo en Argentina y los 20 argentinos que corren.', canonical: `${SITE}/donde-ver/rally-dakar`, body, ld }));
+}
+
 const GP = e => e.s === 'f1' ? `GP de ${e.h} · ${e.a}` : `${e.h} vs ${e.a}`;
 const HR = e => e.ad ? 'horario a confirmar' : hora(e.t) + ' h';
 function athHub(A) {
   const g = { 'Pilotos, tenistas y padelistas argentinos': [], 'Argentinos en el fútbol del exterior': [], 'Rugbiers argentinos en el exterior': [] };
-  for (const k in A) { const a = A[k]; if (a.sp === 'f1' || a.sp === 'tenis' || a.sp === 'padel') g['Pilotos, tenistas y padelistas argentinos'].push([k, a.n]); else if (a.ids.length) g[a.sp === 'rugby' ? 'Rugbiers argentinos en el exterior' : 'Argentinos en el fútbol del exterior'].push([k, a.n]); }
+  for (const k in A) { const a = A[k]; if (a.sp === 'f1' || a.sp === 'motor' || a.sp === 'tenis' || a.sp === 'padel') g['Pilotos, tenistas y padelistas argentinos'].push([k, a.n]); else if (a.ids.length) g[a.sp === 'rugby' ? 'Rugbiers argentinos en el exterior' : 'Argentinos en el fútbol del exterior'].push([k, a.n]); }
   return Object.entries(g).filter(x => x[1].length).map(([t, l]) => `<h2>${t}</h2><div class="chips">${l.sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<a href="/donde-ver/${k}">${esc(n)}</a>`).join('')}</div>`).join('');
 }
 function athPage(s, a, D, ev, teams, now) {
-  const corre = a.sp === 'f1';
+  const dk = a.sp === 'motor', corre = a.sp === 'f1' || dk;
   const team = a.ids.length ? a.ids.map(id => ev.find(e => e.id === id)).filter(Boolean) : [];
   const all = team.concat(a.x).sort((x, y) => x.t.localeCompare(y.t));
   const up = all.filter(e => e.st !== 'post' && Date.parse(e.t) > now - 3 * 3600e3), past = all.filter(e => e.st === 'post').slice(-3).reverse();
   const nx = up[0];
-  const ttl = (e) => e.s === 'f1' ? GP(e) : e.s === 'padel' ? `${e.h} · ${e.a}` : (e.hs || e.as) ? `${e.h} vs ${e.a}` : `${a.n} vs ${e.h === a.n ? e.a : e.h}`;
-  const res = e => e.s === 'f1' ? (e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '') : e.sc ? ` <span class="r">${esc(e.h)} ${esc(e.sc[0])}-${esc(e.sc[1])} ${esc(e.a)}</span>` : e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '';
+  const ttl = (e) => e.s === 'motor' ? `${e.c} · ${e.h} (${e.a})` : e.s === 'f1' ? GP(e) : e.s === 'padel' ? `${e.h} · ${e.a}` : (e.hs || e.as) ? `${e.h} vs ${e.a}` : `${a.n} vs ${e.h === a.n ? e.a : e.h}`;
+  const res = e => e.s === 'motor' ? (e.r ? ` <span class="r">${esc(e.r)}</span>` : '') : e.s === 'f1' ? (e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '') : e.sc ? ` <span class="r">${esc(e.h)} ${esc(e.sc[0])}-${esc(e.sc[1])} ${esc(e.a)}</span>` : e.w ? ` <span class="r">Ganó ${esc(e.w)}</span>` : '';
   const li = e => { const tv = tvOf(e); return `<li><div class="d">${esc(ff(e.t))} · ${e.st === 'in' ? '<b style="color:#d4343a">EN VIVO</b>' : e.ad ? 'horario a confirmar' : esc(hh(e.t)) + ' h'} · ${esc(e.c)}</div><div>${ICO[e.s] || ''} ${e.hs ? `<a class="lk" href="/donde-ver/${mk(e)}">${esc(ttl(e))}</a>` : esc(ttl(e))}${e.st === 'post' ? res(e) : ''}</div>${tv && e.st !== 'post' ? `<div class="d">📺 ${esc(tv[0])}</div>` : ''}</li>`; };
   const verb = corre ? 'corre' : 'juega';
   const clubK = a.club ? [...teams.keys()].find(k => teams.get(k) === a.club) : null;
-  const sub = a.sp === 'futbol' || a.sp === 'rugby' ? `Juega en ${clubK ? `<a href="/donde-ver/${clubK}">${esc(a.club)}</a>` : esc(a.club)} · ` : corre ? `Fórmula 1 · ${esc(a.club)} · ` : a.sp === 'padel' ? 'Pádel · Premier Padel · ' : `Tenis · ${esc(a.club)} · `;
+  const sub = a.sp === 'futbol' || a.sp === 'rugby' ? `Juega en ${clubK ? `<a href="/donde-ver/${clubK}">${esc(a.club)}</a>` : esc(a.club)} · ` : dk ? `<a href="/donde-ver/rally-dakar">Rally Dakar</a> · ${esc(a.club)} · ` : corre ? `Fórmula 1 · ${esc(a.club)} · ` : a.sp === 'padel' ? 'Pádel · Premier Padel · ' : `Tenis · ${esc(a.club)} · `;
   const nxC = nx && !nx.ad && nx.st !== 'in' ? diaTxt(nx.t) : '';
   const nxTv = nx && nx.tv ? nx.tv[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '';
   const title = nxC ? `A qué hora ${verb} ${a.n} el ${nxC} y dónde verlo (${hora(nx.t)}${nxTv ? ' · ' + nxTv : ''}) | Butaca` : corre ? `${a.n}: cuándo corre, hora y dónde ver su próxima carrera | Butaca` : `${a.n}: cuándo juega, hora y dónde ver su próximo partido | Butaca`;
   const desc = nx ? `${ttl(nx)}: ${fecha(nx.t)}${nx.ad ? '' : ' a las ' + hora(nx.t) + ' (hora argentina)'}${nx.tv ? ', por ' + nx.tv[0] : ''}. Horarios de ${a.n} y dónde verlo en Argentina.` : `Próximos ${corre ? 'grandes premios' : 'partidos'} de ${a.n}, horarios en hora argentina y dónde verlo.`;
   const body = `<h1>${esc(a.n)}: cuándo ${verb}, hora y dónde ver su ${corre ? 'próxima carrera' : 'próximo partido'}</h1>
 <p class="sub">${sub}horarios en ${zona()} · actualizado ${esc(hh(D._at))} h</p>
-${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : corre ? 'Próxima sesión' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${nx.hs ? `<a class="lk" href="/donde-ver/${mk(nx)}">${esc(ttl(nx))}</a>` : esc(ttl(nx))}</div><div>${esc(ff(nx.t))}</div>${nx.ad ? '<div class="d">Horario a confirmar</div>' : boxTZ(nx.t, nx.tv, nx.tm, nx.tl)}${nx.hs ? `<div class="d" style="margin-top:8px"><a href="/donde-ver/${mk(nx)}">Ver la página del partido ›</a></div>` : ''}</div>`
+${nx ? `<div class="next"><div class="d">${nx.st === 'in' ? '<b style="color:#d4343a">EN VIVO AHORA</b>' : dk ? 'Próxima etapa' : corre ? 'Próxima sesión' : 'Próximo partido'} · ${esc(nx.c)}</div><div class="when">${nx.hs ? `<a class="lk" href="/donde-ver/${mk(nx)}">${esc(ttl(nx))}</a>` : esc(ttl(nx))}</div><div>${esc(ff(nx.t))}</div>${nx.ad ? '<div class="d">Horario a confirmar</div>' : boxTZ(nx.t, nx.tv, nx.tm, nx.tl)}${nx.hs ? `<div class="d" style="margin-top:8px"><a href="/donde-ver/${mk(nx)}">Ver la página del partido ›</a></div>` : ''}</div>`
  : `<div class="next"><div class="when">Sin ${corre ? 'carreras confirmadas' : 'partidos confirmados'} en los próximos días</div><div class="d">Apenas se confirme el próximo, el horario y el canal aparecen acá.</div></div>${vueEq(a.club === 'Inter Miami CF' ? 'mls' : ((Object.values(KN.t || {}).find(x => x[0] === a.club)) || [])[1], now)}`}
-${up.length > 1 ? `<h2>${corre ? 'Próximas sesiones' : 'Próximos partidos'}</h2><ul class="m">${up.slice(1, 12).map(li).join('')}</ul>` : ''}
+${up.length > 1 ? `<h2>${corre ? (dk ? 'Próximas etapas' : 'Próximas sesiones') : 'Próximos partidos'}</h2><ul class="m">${up.slice(1, dk ? 14 : 12).map(li).join('')}</ul>` : ''}
 ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(li).join('')}</ul>` : ''}
 <a class="cta" href="/">Seguí a ${esc(a.n)} en Butaca y recibí avisos</a>
 <h2>Más argentinos</h2><div class="chips">${Object.entries(D.ath).filter(([k, o]) => k !== s && o.sp === a.sp && (o.x.length || o.ids.length || o.sp === 'tenis' || o.sp === 'padel')).slice(0, 24).map(([k, o]) => `<a href="/donde-ver/${k}">${esc(o.n)}</a>`).join('')}</div>`;

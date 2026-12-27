@@ -80,6 +80,8 @@ function build(out, html) {
   kn.p = kn.p || {}; for (const e of ev) kn.p[e.hs + '-vs-' + e.as] = [e.h, e.a, e.hs, e.as, e.cs];
   for (const e of ev) { kn.t[e.hs] = [e.h, e.cs]; kn.t[e.as] = [e.a, e.cs]; kn.c[e.cs] = e.c; }
   for (const k in ath) kn.a[k] = ath[k].n;
+  // Retirados: su página deja de existir (si no, seguiría diciendo que falta confirmar el próximo partido)
+  for (const k of ['benjamin-urdapilleta']) delete kn.a[k];
   // Último resultado de cada equipo: las páginas de equipos en receso muestran cómo terminó su último partido
   kn.l = kn.l || {}; for (const [hs, as, t, h, a, sh, sa, c, pen] of res) for (const k of [hs, as]) if (!kn.l[k] || kn.l[k][0] < t) kn.l[k] = [t, h, a, sh, sa, c, pen];
   for (const k in fx) fx[k] = fx[k].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 19);

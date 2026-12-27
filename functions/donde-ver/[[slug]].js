@@ -145,12 +145,24 @@ ${past.length ? `<h2>Últimos resultados</h2><ul class="m">${past.map(e => line(
 ${related ? `<h2>${isTeam ? 'Torneos' : 'Equipos'}</h2><div class="chips">${related}</div>` : ''}
 ${(() => { const tb = D.tb || {}, ks = [...new Set(isTeam ? mine.map(e => ARGC.has(e.cs) ? 'liga-profesional' : e.cs) : [ARGC.has(s) ? 'liga-profesional' : s])].filter(k => tb[k]); return ks.length ? `<h2>Tabla de posiciones</h2><div class="chips">${ks.map(k => `<a href="/tabla/${k}">${esc(tb[k].n)}</a>`).join('')}</div>` : ''; })()}
 ${(() => { const GK = { 'premier-league': 1, 'champions-league': 1, 'copa-libertadores': 1, 'copa-sudamericana': 1, 'europa-league': 1, 'serie-a': 1, 'bundesliga': 1, nba: 1, nfl: 1, 'primera-nacional': 1 }; const ks = [...new Set((isTeam ? mine.map(e => e.cs) : [s]).map(k => ARGC.has(k) ? 'liga-profesional' : k))].filter(k => GK[k] || k === 'liga-profesional'); return ks.length ? `<h2>Qué contratar</h2><div class="chips">${ks.map(k => `<a href="/como-ver/${k}">Cómo ver ${esc(k === 'liga-profesional' ? 'el fútbol argentino' : (comps.get(k) || k))}</a>`).join('')}</div>` : ''; })()}
+${faqBox(isTeam, name, nx, lp)}
 <h2>Agenda</h2><div class="chips"><a href="/partidos-de-hoy">Partidos de hoy</a><a href="/partidos-de-manana">Partidos de mañana</a><a href="/tabla/">Tablas de posiciones</a><a href="/goleadores/">Goleadores</a></div>`;
   const ld = ldGraph(up.slice(0, 5));
   const ixH = isComp ? WL.has(s) : mine.some(e => WL.has(e.cs)) || !!(D.kn && D.kn.t && D.kn.t[s] && WL.has(D.kn.t[s][1]));
   return html(page({ title, desc, canonical: `${SITE}/donde-ver/${s}`, body, ld, robots: ixH ? '' : 'noindex,follow' }));
 }
 
+// Preguntas y respuestas con datos reales del partido (hora y canal de Argentina; si no hay dato, no se escribe esa respuesta)
+function faqBox(isTeam, name, nx, lp) {
+  const q = [], c = x => x && x[0] ? x[0].replace(/\s*\(.*?\)\s*/g, ' ').trim() : '';
+  if (nx && nx.st !== 'in') {
+    q.push([isTeam ? `¿A qué hora juega ${name}?` : `¿Cuál es el próximo partido de ${name}?`, `${nx.h} vs ${nx.a}, por ${nx.c}: ${fecha(nx.t)} a las ${hora(nx.t)} h (hora argentina)${nx.tm ? ` y ${horaZ(nx.t, MX)} h en México` : ''}.`]);
+    if (c(nx.tv) || c(nx.tm)) q.push([`¿Dónde ver ${isTeam ? name : nx.h + ' vs ' + nx.a} en vivo?`, `${c(nx.tv) ? `En Argentina, por ${c(nx.tv)}.` : ''}${c(nx.tm) ? ` En México, por ${c(nx.tm)}.` : ''}`.trim()]);
+  }
+  if (lp && lp.sc) q.push([isTeam ? `¿Cómo le fue a ${name} en su último partido?` : `¿Cuál fue el último resultado de ${name}?`, `${lp.h} ${lp.sc[0]}-${lp.sc[1]} ${lp.a}${lp.pen ? ` (${lp.pen[0]}-${lp.pen[1]} en penales)` : ''}, por ${lp.c}, el ${fecha(lp.t)}.`]);
+  if (!q.length) return '';
+  return `<h2>Preguntas frecuentes</h2>${q.map(([a, b]) => `<h3 style="font-size:16px;margin:14px 0 2px">${esc(a)}</h3><p style="margin:0">${esc(b)}</p>`).join('')}`;
+}
 // Rally Dakar: respuesta directa, etapas con hora y argentinos. Datos en data/dakar.json
 function dakarPage(D, now) {
   const S = DAKAR.stages, end = x => Date.parse(x.t) + x.h * 3600e3, nx = S.find(x => !x.res && end(x) > now), rec = x => x.de === x.a ? x.de : `${x.de} – ${x.a}`;

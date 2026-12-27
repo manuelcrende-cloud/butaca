@@ -5,7 +5,7 @@ Todo lo que se carga a mano vive acá, no en el código de la web.
 | Archivo | Qué tiene |
 |---|---|
 | `eventos.json` | Eventos que ESPN no trae solo (finales, F1, rugby, NFL en México, etc.). Un evento por línea. |
-| `canales.json` | `WATCH`: canal por torneo y país. `TV_MX` y `NFL_MX`: canal por partido en México. |
+| `canales.json` | `WATCH`: canal por torneo y país. `TV_MX` y `NFL_MX`: canal por partido en México. Clave de `TV_MX`: `Liga\|Local\|Visitante`, con los nombres completos que muestra la app (ej. `Premier League\|Tottenham\|Brighton`). |
 | `argentinos.json` | Argentinos por club (fútbol y rugby). |
 | `argentina-2027.json` | Sorteo 2027: fixture del Apertura y cruces de Copa Argentina, hasta que ESPN los cargue. |
 | `dakar.json` | Etapas del Dakar 2027 (hora UTC de la primera moto en el tramo cronometrado) y argentinos. Tras cada etapa: `"res"` (ganadores) y `"lines"` (puesto de cada argentino). Si un argentino abandona: sumar al final de su fila la etapa, ej. `"Etapa 4"`. |

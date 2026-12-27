@@ -53,7 +53,7 @@ eventos.forEach((e, i) => {
 
 // --- canales ---
 Object.entries(canales.WATCH || {}).forEach(([comp, m]) => Object.entries(m).forEach(([k, v]) => pair(v, `canales WATCH "${comp}".${k}`)));
-Object.entries(canales.TV_MX || {}).forEach(([k, v]) => { if (typeof v !== 'string' || !v.trim()) err(`canales TV_MX "${k}" vacío`); });
+Object.entries(canales.TV_MX || {}).forEach(([k, v]) => { if (typeof v !== 'string' || !v.trim()) err(`canales TV_MX "${k}" vacío`); if (k.split('|').length !== 3) err(`canales TV_MX "${k}": la clave va "Liga|Local|Visitante" con los nombres completos de la app`); });
 Object.entries(canales.NFL_MX || {}).forEach(([k, v]) => { if (typeof v !== 'string' || !v.trim()) err(`canales NFL_MX "${k}" vacío`); });
 
 // --- argentinos ---

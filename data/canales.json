@@ -448,11 +448,11 @@
   },
   "NBA": {
    "AR": [
-    "Disney+ Premium",
+    "NBA League Pass",
     "NBA League Pass"
    ],
    "all": [
-    "Disney+ Premium",
+    "NBA League Pass",
     "NBA League Pass"
    ],
    "ES": [
@@ -585,5 +585,43 @@
   "49ers-chiefs": "Canal 5",
   "cowboys-jaguars": "Disney+ Premium",
   "giants-lions": "Disney+ Premium"
+ },
+ "TV_PART": {
+  "AR": {
+   "NBA|Celtics|Cavaliers|2026-12-28": [
+    "HBO Max",
+    "NBA League Pass"
+   ],
+   "NBA|Nuggets|Timberwolves|2026-12-29": [
+    "HBO Max",
+    "NBA League Pass"
+   ],
+   "NBA|Mavericks|Heat|2026-12-29": [
+    "HBO Max",
+    "NBA League Pass"
+   ],
+   "NBA|Lakers|Rockets|2026-12-30": [
+    "HBO Max",
+    "NBA League Pass"
+   ],
+   "NBA|Timberwolves|Nuggets|2026-12-31": [
+    "Prime Video",
+    "A confirmar"
+   ],
+   "Primeira Liga|Maritimo|Braga|2026-12-28": [
+    "DSports",
+    "A confirmar"
+   ],
+   "Primeira Liga|FC Porto|C.D. Nacional|2026-12-28": [
+    "DSports",
+    "A confirmar"
+   ]
+  },
+  "MX": {
+   "NBA|Timberwolves|Nuggets|2026-12-31": [
+    "Prime Video",
+    "A confirmar"
+   ]
+  }
  }
 }

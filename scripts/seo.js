@@ -6,14 +6,15 @@ function parseHtml(html) {
   const comps = {}; for (const m of html.matchAll(/\{comp:'([^']+)',s:'([a-z0-9]+)',p:'([^']+)'/g)) if (!comps[m[3]]) comps[m[3]] = { comp: m[1], s: m[2] };
   let WATCH = {};
   try { const i = html.indexOf('const WATCH={'); let d = 0, j = i + 12; for (; j < html.length; j++) { const c = html[j]; if (c === '{') d++; else if (c === '}') { d--; if (!d) break; } } WATCH = Function('return ' + html.slice(i + 12, j + 1))(); } catch (e) { console.error('seo: WATCH', e.message); }
-  return { comps, WATCH };
+  let TV_PART = {}; try { const m = html.match(/\/\*@data TV_PART\*\/const TV_PART=([\s\S]*?);\/\*@end\*\//); if (m) TV_PART = JSON.parse(m[1]); } catch (e) { console.error('seo: TV_PART', e.message); }
+  return { comps, WATCH, TV_PART };
 }
 // Ligas con derechos de ESPN / Disney+ Premium en Uruguay, Colombia, Chile y Perú (validado con dos fuentes, temporada 2026/27)
 const SUR_OK = new Set(['Premier League', 'Champions League', 'Europa League', 'Copa Libertadores', 'Copa Sudamericana', 'Serie A', 'FA Cup']);
 // Cancelados y postergados: ESPN los da como terminados 0-0. No van a las páginas ni a los resultados.
 const noVa = e => /CANCELED|POSTPONED/.test((e && e.status && e.status.type && e.status.type.name) || '');
 function build(out, html) {
-  const { comps, WATCH } = parseHtml(html);
+  const { comps, WATCH, TV_PART } = parseHtml(html);
   const now = Date.now(), from = now - 2 * 864e5, to = now + 12 * 864e5;
   const ev = [], seen = new Set(), old = [], res = [];
   let dirs = []; try { dirs = fs.readdirSync(path.join(out, 'sb')); } catch (_) { return; }
@@ -36,7 +37,10 @@ function build(out, html) {
         if (!hn || !an || /^(TBD|Por definir)/i.test(hn + an)) continue;
         seen.add(e.id); const hid = String(h.team.id || ''), aid = String(a.team.id || '');
         const st = e.status && e.status.type && e.status.type.state;
-        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, tl: SUR_OK.has(L.comp) ? ['Disney+ Premium'] : null, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, pen: h.shootoutScore != null && a.shootoutScore != null ? [h.shootoutScore, a.shootoutScore] : null, _ids: [hid, aid], tv: tv ? [tv[0], tv[1]] : null, tm: tvm ? [tvm[0], tvm[1]] : null, v: (c.venue && c.venue.fullName) || '', vc: (c.venue && c.venue.address && [c.venue.address.city, c.venue.address.country].filter(Boolean).join(', ')) || '', stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
+        // Canal propio del partido (ligas repartidas, ej. NBA): misma clave que usa la app
+        const us = /^(basketball|football)\//.test(p), sn = x => (us && x.team.shortDisplayName) || x.team.displayName, pk = `${L.comp}|${sn(h)}|${sn(a)}|${new Date(t - 108e5).toISOString().slice(0, 10)}`;
+        const tvP = (TV_PART.AR || {})[pk] || tv, tmP = (TV_PART.MX || {})[pk] || tvm;
+        ev.push({ id: e.id, t: e.date, s: L.s, c: L.comp, tl: SUR_OK.has(L.comp) ? ['Disney+ Premium'] : null, cs: slug(L.comp), h: hn, a: an, hs: slug(hn), as: slug(an), st, sc: st !== 'pre' ? [h.score, a.score] : null, pen: h.shootoutScore != null && a.shootoutScore != null ? [h.shootoutScore, a.shootoutScore] : null, _ids: [hid, aid], tv: tvP ? [tvP[0], tvP[1]] : null, tm: tmP ? [tmP[0], tmP[1]] : null, v: (c.venue && c.venue.fullName) || '', vc: (c.venue && c.venue.address && [c.venue.address.city, c.venue.address.country].filter(Boolean).join(', ')) || '', stg: (c.notes && c.notes[0] && c.notes[0].headline) || '' });
       }
     }
   }

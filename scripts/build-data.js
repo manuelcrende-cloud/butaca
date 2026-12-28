@@ -54,6 +54,7 @@ eventos.forEach((e, i) => {
 // --- canales ---
 Object.entries(canales.WATCH || {}).forEach(([comp, m]) => Object.entries(m).forEach(([k, v]) => pair(v, `canales WATCH "${comp}".${k}`)));
 Object.entries(canales.TV_MX || {}).forEach(([k, v]) => { if (typeof v !== 'string' || !v.trim()) err(`canales TV_MX "${k}" vacío`); if (k.split('|').length !== 3) err(`canales TV_MX "${k}": la clave va "Liga|Local|Visitante" con los nombres completos de la app`); });
+Object.entries(canales.TV_PART || {}).forEach(([p, m]) => { if (!/^[A-Z]{2}$/.test(p)) err(`canales TV_PART: país "${p}" inválido`); Object.entries(m).forEach(([k, v]) => { pair(v, `canales TV_PART ${p} "${k}"`); if (!/^[^|]+\|[^|]+\|[^|]+\|\d{4}-\d{2}-\d{2}$/.test(k)) err(`canales TV_PART ${p} "${k}": la clave va "Liga|Local|Visitante|AAAA-MM-DD" (fecha en Argentina)`); if (/ · | \/ /.test(v && v[0])) err(`canales TV_PART ${p} "${k}": un solo canal`); }); });
 Object.entries(canales.NFL_MX || {}).forEach(([k, v]) => { if (typeof v !== 'string' || !v.trim()) err(`canales NFL_MX "${k}" vacío`); });
 
 // --- argentinos ---
@@ -106,7 +107,7 @@ const js = v => JSON.stringify(v).replace(/<\//g, '<\\/');
 const lines = a => '[\n' + a.map(x => ' ' + js(x)).join(',\n') + '\n]';
 const BLOCKS = {
   EV: lines(eventos),
-  WATCH: js(canales.WATCH), TV_MX: js(canales.TV_MX), NFL_MX: js(canales.NFL_MX),
+  WATCH: js(canales.WATCH), TV_MX: js(canales.TV_MX), NFL_MX: js(canales.NFL_MX), TV_PART: js(canales.TV_PART || {}),
   ARGID: js(arg.ARGID), ARGN: js(arg.ARGN), ARGR: js(arg.ARGR) + ".map(([r,p])=>[new RegExp(r,'i'),p.split(';')])",
   PADEL_CAL: js(padel.PADEL_CAL), PADEL_M: js(padel.PADEL_M), PADEL_F: js(padel.PADEL_F), PADEL_FIN: lines(padel.PADEL_FIN),
   POLO: js(polo), DAKAR: js(dakar), AR27: js({ ap: ar27.apertura, ca: ar27.copa }),

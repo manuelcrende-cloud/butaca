@@ -29,6 +29,9 @@ export const VUE = {
   'mls': { a: 'la', eq: 1, fin: 'Así terminó la fase regular 2026', h: '2027-02-20T05:00Z', c: '19 de febrero', x: 'La MLS vuelve el viernes 19 de febrero de 2027, con Inter Miami vs FC Cincinnati en Miami.' },
 };
 export const vueOf = (k, now) => VUE[k] && now < Date.parse(VUE[k].h) ? VUE[k] : null;
+// Cómo busca la gente cada torneo ("goleadores liga española", "liga de campeones posiciones", "tabla de goleo liga mx")
+export const AKA = { 'champions-league': 'Liga de Campeones de la UEFA', 'laliga': 'liga española', 'premier-league': 'liga inglesa', 'serie-a': 'liga italiana', 'bundesliga': 'liga alemana', 'ligue-1': 'liga francesa', 'liga-profesional': 'fútbol argentino', 'liga-mx': 'fútbol mexicano', 'brasileirao': 'liga brasileña', 'primeira-liga': 'liga de Portugal' };
+export const crumbs = l => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: l.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 export function page({ title, desc, canonical, body, ld, foot, robots }) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">${robots ? `<meta name="robots" content="${robots}">` : ''}

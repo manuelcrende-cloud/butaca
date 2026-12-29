@@ -1301,8 +1301,9 @@ const CHD=[['Basket.TV','basket.tv'],['URC TV','urc.tv'],['DSports','directvspor
 const CHRE=new RegExp('('+CHD.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\wÀ-ÿ])','g'); // el nombre más largo primero ("Sky Sports" antes que "Sky Sport") y palabra completa
 function chHTML(str){return esc(str).replace(/ (·|o|\/) /g,'&nbsp;$1&nbsp;').replace(CHRE,m=>{const d=(CHD.find(x=>x[0]===m)||[])[1];return d?`<span class="ch"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()">${m}</span>`:m})}
 const F1L=[[/^mercedes/i,'mercedes'],[/^(scuderia )?ferrari/i,'ferrari'],[/^mclaren/i,'mclaren'],[/^(oracle )?red ?bull( racing)?( honda| rbpt)?$/i,'redbullracing'],[/^(atlassian )?williams( racing)?$/i,'williams'],[/^(bwt )?alpine/i,'alpine'],[/^aston martin/i,'astonmartin'],[/^(moneygram )?haas/i,'haasf1team'],[/racing bulls|^v?carb$|^rb$|^rb f1|^visa cash app/i,'racingbulls'],[/^audi\b|sauber/i,'audi'],[/^cadillac/i,'cadillac']];
-// La marca de las tablas es siempre de hoy; si el equipo no juega hoy, la del día elegido en la agenda
-function hoyEv(nm){const C=TCTX,on=d=>EV.find(e=>(e.a===nm||e.b===nm)&&keyOf(e.t)===d&&(!C||(e.s===C.s&&(tkey(e)===C.k||(/seven/i.test(e.comp)===/seven/i.test(C.k)&&FEMRE.test(e.comp)===FEMRE.test(C.k))))));return on(TODAY)||(DAY!==TODAY?on(DAY):undefined)}
+// La marca de las tablas es siempre de hoy; si el equipo no juega hoy, la del día elegido en la agenda y, si no, la de mañana
+function hoyEv(nm){const C=TCTX,on=d=>EV.find(e=>(e.a===nm||e.b===nm)&&keyOf(e.t)===d&&(!C||(e.s===C.s&&(tkey(e)===C.k||(/seven/i.test(e.comp)===/seven/i.test(C.k)&&FEMRE.test(e.comp)===FEMRE.test(C.k))))));return on(TODAY)||(DAY!==TODAY?on(DAY):undefined)||on(MANA())}
+const MANA=()=>new Date(Date.parse(TODAY+'T12:00Z')+864e5).toISOString().slice(0,10);
 const FEMRE=/femen|mujeres|women/i; // la tabla masculina no marca partidos de la femenina (América, Monterrey…), ni al revés
 let TCTX=null;
 function f1logo(n){const m=F1L.find(([re])=>re.test(n||''));return m?`https://media.formula1.com/image/upload/c_fit,h_64/q_auto/v1740000000/common/f1/2026/${m[1]}/2026${m[1]}logo.webp`:''}
@@ -1383,7 +1384,7 @@ function standHTML(k){
       const nm=r[1];const playing=!!hoyEv(nm);const fav=P.favs.includes(nm);
       return `<tr class="${fav?'fv':''}">`+r.map((c,j)=>{
         if(j===0)return `<td><span class="pos ${zone(i)}">${esc(c)}</span></td>`;
-        if(j===1)return `<td class="tm">${crest(c)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(keyOf(pe.t)===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(keyOf(pe.t)===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':keyOf(pe.t)===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
+        if(j===1)return `<td class="tm">${crest(c)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(c)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(keyOf(pe.t)===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(keyOf(pe.t)===TODAY?'juega hoy':keyOf(pe.t)===MANA()?'juega mañana':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':keyOf(pe.t)===TODAY?'hoy':keyOf(pe.t)===MANA()?'mañana':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
         if(j===ptsI)return `<td class="pt">${esc(c)}</td>`;
         if(j===difI){const v=String(c);return `<td class="${v.startsWith('+')&&v!=='+0'?'up':v.startsWith('-')?'dn':''}">${esc(c)}</td>`}
         return `<td>${esc(c)}</td>`}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
@@ -2410,7 +2411,7 @@ function tablesHTML(v){
     h+=T.rows.map((r,i)=>{const nm=canon(r[1]);const fav=P.favs.includes(nm);const playing=!!hoyEv(nm);
       return `<tr class="${fav?'fv':''}">`+ord.map(j=>[r[j],j]).map(([c,j])=>{const C=T.cols[j]||{};
         if(j===0)return `<td><span class="pos ${T.zones&&T.zones[i]||''}">${esc(c)}</span></td>`;
-        if(C.tm)return `<td class="tm">${crest(nm)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(keyOf(pe.t)===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(keyOf(pe.t)===TODAY?'juega hoy':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':keyOf(pe.t)===TODAY?'hoy':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
+        if(C.tm)return `<td class="tm">${crest(nm)}${fav?STAR.replace('<svg','<svg width="11" height="11"'):''}${esc(nm)}${(()=>{const pe=hoyEv(nm);return pe&&P.showHoy!==false?`<button class="hoy" data-goev="${EV.indexOf(pe)}" title="Ver el partido"><span class="hl">${pe.st==='live'?'en vivo':pe.st==='fin'?(keyOf(pe.t)===TODAY?'jugó hoy':'jugó el '+esc(dshort(pe.t))):(keyOf(pe.t)===TODAY?'juega hoy':keyOf(pe.t)===MANA()?'juega mañana':'juega el '+esc(dshort(pe.t)))} ›</span><span class="hs">${pe.st==='live'?'vivo':pe.st==='fin'?'jugó':keyOf(pe.t)===TODAY?'hoy':keyOf(pe.t)===MANA()?'mañana':esc(dshort(pe.t))}</span></button>`:''})()}</td>`;
         if(C.tx)return `<td class="tm">${esc(c)}</td>`; // texto a la izquierda, sin escudo
         if(C.dif){const v=String(c);return `<td class="${/^\+[1-9]/.test(v)?'up':/^-/.test(v)?'dn':''}">${esc(c)}</td>`}
         return `<td class="${C.pt?'pt':''}${C.sm?' sm':''}">${esc(c)}</td>`}).join('')+'</tr>'}).join('');

@@ -485,7 +485,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 .livebox.grp .gh{background:transparent;padding:10px 16px 6px}.lvh{display:flex;align-items:center;gap:7px;color:#d4343a;font:700 14px/1 Inter,system-ui,sans-serif}.livebox.grp .gh small{margin-left:auto;color:var(--mut)}
 
 /* ---- row grid v3 ---- */
-.ev>summary,.grp .ev>summary{display:grid;grid-template-columns:46px minmax(0,1fr) 108px 176px 150px;gap:10px;align-items:center}
+.ev>summary,details.ev>summary,.grp .ev>summary{display:grid;grid-template-columns:46px minmax(0,1fr) 108px 176px 150px;gap:10px;align-items:center}
 .ev .mt{display:block;white-space:normal;overflow:visible;line-height:1.35}
 .ev .mm{display:inline}
 .ev>summary>.sg{display:block;margin:0;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -500,7 +500,7 @@ details.ev>summary{padding:5px 10px;min-height:38px;gap:8px}
 @media (min-width:761px){.tvq,.rpq{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}}
 .fn{font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-radius:5px;padding:3px 5px}
 .ev>summary .argl{grid-column:2/-1}
-@media (max-width:1100px){.ev>summary,.grp .ev>summary{grid-template-columns:46px minmax(0,1fr) 108px 168px}.rpq{display:none}}
+@media (max-width:1100px){.ev>summary,details.ev>summary,.grp .ev>summary{grid-template-columns:46px minmax(0,1fr) 108px 168px}.rpq{display:none}}
 @media (max-width:760px){.ev>summary,.grp .ev>summary{grid-template-columns:46px minmax(0,1fr) 120px}.ev>summary>.sg{display:none}}
 @media (max-width:480px){.ev>summary,.grp .ev>summary{grid-template-columns:44px minmax(0,1fr)}.tvq{grid-column:2;margin-top:-4px}}
 .tzb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
@@ -989,6 +989,11 @@ let DAY=TODAY;
  {"real":1,"s":"tenis","comp":"United Cup","stage":"Grupo F","t":"2027-01-02T23:30Z","a":"Bélgica","b":"Argentina","st":"prog","tier":4,"nat":1,"argT":["Tomás Martín Etcheverry","Solana Sierra"],"venue":"Ken Rosewall Arena, Sídney"},
  {"real":1,"s":"tenis","comp":"United Cup","stage":"Grupo F","t":"2027-01-04T06:30Z","a":"España","b":"Argentina","st":"prog","tier":4,"nat":1,"argT":["Tomás Martín Etcheverry","Solana Sierra"],"venue":"Ken Rosewall Arena, Sídney"},
  {"real":1,"s":"futbol","comp":"Trofeo de Campeones","stage":"Final","t":"2026-12-19T22:30Z","fixT":1,"a":"River Plate","b":"Belgrano","st":"fin","sa":"4","sb":"0","res":"River campeón","lines":["⚽ Driussi 32'","⚽ Almada","⚽ Montiel","⚽ Correa"],"tier":5,"final":1,"big":1,"c":["AR"],"venue":"Estadio Mario Alberto Kempes, Córdoba","tv":{"AR":["ESPN Premium","ESPN Premium"]}},
+ {"real":1,"id":"acb-20261230-bil-lle","s":"basquet","comp":"Liga Endesa","stage":"Fecha 15","t":"2026-12-30T17:00Z","a":"Bilbao Basket","b":"Lleida","st":"prog","tier":3,"venue":"Bilbao Arena, Bilbao"},
+ {"real":1,"id":"acb-20261230-bre-cor","s":"basquet","comp":"Liga Endesa","stage":"Fecha 15","t":"2026-12-30T17:00Z","a":"Breogán","b":"Leyma Coruña","st":"prog","tier":3,"venue":"Pazo dos Deportes, Lugo"},
+ {"real":1,"id":"acb-20261230-gir-and","s":"basquet","comp":"Liga Endesa","stage":"Fecha 15","t":"2026-12-30T18:30Z","a":"Bàsquet Girona","b":"MoraBanc Andorra","st":"prog","tier":3,"venue":"Fontajau, Girona"},
+ {"real":1,"id":"acb-20261230-uni-obr","s":"basquet","comp":"Liga Endesa","stage":"Fecha 15","t":"2026-12-30T20:00Z","a":"Unicaja","b":"Obradoiro","st":"prog","tier":3,"venue":"Martín Carpena, Málaga"},
+ {"real":1,"id":"acb-20261230-mur-jov","s":"basquet","comp":"Liga Endesa","stage":"Fecha 15","t":"2026-12-30T20:00Z","a":"UCAM Murcia","b":"Joventut","st":"prog","tier":3,"venue":"Palacio de Deportes, Murcia"},
  {"real":1,"id":"acb-20261227-bar-rma","s":"basquet","comp":"Liga Endesa","stage":"Fecha 14","t":"2026-12-27T20:00Z","a":"FC Barcelona","b":"Real Madrid","sa":89,"sb":107,"w":"b","st":"fin","tier":4,"big":1,"clasico":1,"venue":"Palau Blaugrana, Barcelona","tv":{"MX":["TVC Deportes","A confirmar"]}}
 ];/*@end*/
 
@@ -1192,7 +1197,7 @@ const LATAM=['UY','CO','CL','PE'],SUR_OK=['Premier League','Champions League','E
 /* NFL en México por partido (semana 16). Fuentes: Récord, Estadio Deportes. Sin dato: NFL Game Pass (DAZN), que pasa todos */
 /*@data NFL_MX*/const NFL_MX={"eagles-texans":"FOX One","bears-packers":"Netflix","bills-broncos":"Netflix","rams-seahawks":"FOX One","panthers-steelers":"Canal 9","browns-ravens":"FOX One","jets-patriots":"FOX One","raiders-titans":"FOX One","49ers-chiefs":"Canal 5","cowboys-jaguars":"Disney+ Premium","giants-lions":"Disney+ Premium"};/*@end*/
 /* Canal en México por partido para ligas repartidas (Premier: HBO Max / FOX One). Clave: 'Liga|Local|Visitante', con los nombres completos de la app */
-/*@data TV_MX*/const TV_MX={"Premier League|Coventry City|Chelsea":"FOX One","Premier League|Manchester United|Nottingham Forest":"HBO Max","Premier League|Crystal Palace|Arsenal":"HBO Max","Premier League|Hull City|Leeds United":"FOX One","Premier League|Tottenham|Brighton":"FOX One","Premier League|Everton|Manchester City":"HBO Max"};/*@end*/
+/*@data TV_MX*/const TV_MX={"Premier League|Coventry City|Chelsea":"FOX One","Premier League|Manchester United|Nottingham Forest":"HBO Max","Premier League|Crystal Palace|Arsenal":"HBO Max","Premier League|Hull City|Leeds United":"FOX One","Premier League|Tottenham|Brighton":"FOX One","Premier League|Everton|Manchester City":"HBO Max","Premier League|Coventry City|Brentford":"HBO Max","Premier League|Crystal Palace|Bournemouth":"FOX One","Premier League|Fulham|Arsenal":"FOX One","Premier League|Manchester United|Sunderland":"HBO Max","Premier League|Newcastle|Nottingham Forest":"HBO Max","Premier League|Aston Villa|Liverpool":"FOX One","Premier League|Ipswich Town|Chelsea":"HBO Max"};/*@end*/
 /* Canal por partido y país para ligas repartidas (NBA). Clave: 'Liga|Local|Visitante|fecha en Argentina'. Sin dato vale el canal general (NBA League Pass, que pasa todos) */
 /*@data TV_PART*/const TV_PART={"AR":{"NBA|Celtics|Cavaliers|2026-12-28":["HBO Max","NBA League Pass"],"NBA|Nuggets|Timberwolves|2026-12-29":["HBO Max","NBA League Pass"],"NBA|Mavericks|Heat|2026-12-29":["HBO Max","NBA League Pass"],"NBA|Lakers|Rockets|2026-12-30":["HBO Max","NBA League Pass"],"NBA|Timberwolves|Nuggets|2026-12-31":["Prime Video","A confirmar"],"Primeira Liga|Maritimo|Braga|2026-12-28":["DSports","A confirmar"],"Primeira Liga|FC Porto|C.D. Nacional|2026-12-28":["DSports","A confirmar"]},"MX":{"NBA|Timberwolves|Nuggets|2026-12-31":["Prime Video","A confirmar"]}};/*@end*/
 const partK=e=>{const us=['NBA','NFL','NCAA (universitario)'].includes(e.comp);return e.comp+'|'+(us?e.b:e.a)+'|'+(us?e.a:e.b)+'|'+new Date(Date.parse(e.t)-108e5).toISOString().slice(0,10)};

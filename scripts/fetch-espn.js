@@ -565,10 +565,17 @@ try {
 } catch (_) {}
 }
 
+// Rugby: ESPN a veces manda el mismo partido dos veces, con otros ids y la localía invertida (Bordeaux–Perpignan, 2/1/2027). Queda uno solo: el que trae estadio (mismo filtro que en index.html)
+const sinDup=evs=>{const GEN=/^(stade|rugby|racing|club|union|city|united)$/,tk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3&&!GEN.test(w)),eq=(x,y)=>x.some(w=>y.includes(w));
+  const inf=ev=>{const c=((ev&&ev.competitions)||[])[0]||{};return {lg:((ev&&ev.uid||'').match(/l:(\d+)/)||[])[1],t:Date.parse(ev&&ev.date),n:(c.competitors||[]).map(x=>tk(x.team&&x.team.displayName)),v:c.venue&&c.venue.fullName?1:0}};
+  const out=[];for(const ev of evs||[]){const a=inf(ev);const i=a.lg&&a.n.length===2?out.findIndex(o=>{const b=inf(o);return b.lg===a.lg&&b.n.length===2&&Math.abs(b.t-a.t)<3*3600e3&&((eq(a.n[0],b.n[0])&&eq(a.n[1],b.n[1]))||(eq(a.n[0],b.n[1])&&eq(a.n[1],b.n[0])))}):-1;
+    if(i<0)out.push(ev);else if(a.v&&!inf(out[i]).v)out[i]=ev}
+  return out};
 async function get(p, d, now) {
   const r = await fetch(`${BASE}${p}/scoreboard?dates=${d}&lang=es&region=ar`, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
+  if (p.startsWith('rugby/')) j.events = sinDup(j.events);
   isHot(j, now.getTime()) ? hot.add(p + '|' + d) : hot.delete(p + '|' + d);
   try { detect(p, j); } catch (_) {}
   j._at = now.toISOString();

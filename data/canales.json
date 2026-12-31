@@ -581,6 +581,7 @@
   "Premier League|Ipswich Town|Chelsea": "HBO Max"
  },
  "NFL_MX": {
+  "bengals-ravens": "FOX One",
   "eagles-texans": "FOX One",
   "bears-packers": "Netflix",
   "bills-broncos": "Netflix",
@@ -595,6 +596,10 @@
  },
  "TV_PART": {
   "AR": {
+   "NFL|Bengals|Ravens|2026-12-31": [
+    "FOX Sports 3",
+    "NFL Game Pass (DAZN)"
+   ],
    "NBA|Celtics|Cavaliers|2026-12-28": [
     "HBO Max",
     "NBA League Pass"

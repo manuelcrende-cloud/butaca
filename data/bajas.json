@@ -1,0 +1,21 @@
+{
+  "_nota": "Argentinos que no juegan por lesión o fuera de la convocatoria. scripts/argentinos.py no los lista hasta la fecha 'hasta' inclusive. Revisar antes de que venza. Verificado el 31/12/2026.",
+  "bajas": {
+    "Santiago Carreras": {"hasta": "2027-06-30", "motivo": "ligamento, fuera de la temporada"},
+    "Mateo Carreras": {"hasta": "2027-03-31", "motivo": "operación de hombro"},
+    "Thomas Gallo": {"hasta": "2027-03-31", "motivo": "operación de muñeca"},
+    "Joaquín Moro": {"hasta": "2027-02-20", "motivo": "isquiotibial"},
+    "Juan Ignacio Brex": {"hasta": "2027-01-31", "motivo": "operación de bíceps"},
+    "Joaquín Oviedo": {"hasta": "2027-01-31", "motivo": "lesión"},
+    "Santiago Pierotti": {"hasta": "2027-01-31", "motivo": "lesión"},
+    "Joaquín Panichelli": {"hasta": "2027-01-15", "motivo": "lesión"},
+    "Augusto Batalla": {"hasta": "2027-01-14", "motivo": "fractura de pierna"},
+    "Bautista Delguy": {"hasta": "2027-01-08", "motivo": "rodilla"},
+    "Nahuel Molina": {"hasta": "2027-01-05", "motivo": "lesión muscular"},
+    "Juan Manuel Pittinari": {"hasta": "2027-01-03", "motivo": "no disponible"},
+    "Bautista Stavile": {"hasta": "2027-01-03", "motivo": "fuera de los 23"},
+    "Gonzalo Hughes": {"hasta": "2027-01-03", "motivo": "fuera de los 23"},
+    "Iván Nemer": {"hasta": "2027-01-03", "motivo": "fuera de los 23"},
+    "Ignacio Mendy": {"hasta": "2027-01-03", "motivo": "fuera de los 23"}
+  }
+}

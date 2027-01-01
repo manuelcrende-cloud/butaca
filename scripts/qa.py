@@ -1,7 +1,7 @@
 # Revisión diaria completa de butacadeportes.com, como un usuario que toca todo.
 # Uso: python scripts/qa.py [URL]   (por defecto https://butacadeportes.com)
 # Deja qa/report.md, qa/report.json y capturas en qa/shots/. No falla el job: el reporte lo revisa una persona (o Claude).
-import asyncio, json, sys, re, time, pathlib, urllib.request
+import asyncio, datetime, json, sys, re, time, pathlib, urllib.request
 from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'https://butacadeportes.com'
@@ -114,6 +114,8 @@ async def run():
 
         # 6. Torneos: cada uno, con sus pestañas (fixture, posiciones, etc.)
         keys = await pg.evaluate("[...new Set(window.__bt.COMPS.map(window.__bt.tkey))]")
+        # PGA y LPGA: entre diciembre y el primer torneo del año no hay tabla en juego, solo calendario (es normal)
+        hoy = datetime.datetime.now(datetime.timezone.utc); entre_temporadas = hoy.month == 12 or (hoy.month, hoy.day) <= (2, 4)
         top = 0
         for k in keys:
             if k in OFF: continue
@@ -142,7 +144,7 @@ async def run():
                     elif top < 18: await shot(pg, f'cuadro-{k}'); top += 1
             if empty and not tabs: bad(f'{k}: sin partidos ni tabla')
             # Toda liga o copa tiene que tener algo más que el fixture (posiciones, zonas, cuadro, ranking…)
-            if len(tabs) <= 1 and not re.search(r'Amistosos|UFC|PFL|TC2000|LIV|Turismo|Natación|Trofeo de Campeones|United Cup|DP World Tour', k): bad(f'{k}: solo tiene fixture/calendario (faltan posiciones, cuadro o ranking)')
+            if len(tabs) <= 1 and not re.search(r'Amistosos|UFC|PFL|TC2000|LIV|Turismo|Natación|Trofeo de Campeones|United Cup|DP World Tour', k) and not (k in ('golf|PGA Tour', 'golf|LPGA') and entre_temporadas): bad(f'{k}: solo tiene fixture/calendario (faltan posiciones, cuadro o ranking)')
         ok(f'Torneos revisados: {len(keys)}')
 
         # 7. Menú lateral: cada sección

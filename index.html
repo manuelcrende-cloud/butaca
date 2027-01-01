@@ -2482,6 +2482,8 @@ async function loadCup(key,path,groupConf,groupLabel,allKO){
     let src=sb,rounds=mk(sb);
     /* copas que se juegan a comienzo del año siguiente (ej. Supercopa de España en febrero): si este año no hay cruces, probar el próximo */
     if(!rounds.length&&!(st.children||[]).length){try{src=await getJSON(sbU(Y+1));rounds=mk(src)}catch(_){}}
+    /* a comienzo de año la copa que terminó en diciembre (ej. Intercontinental) sigue mostrando sus cruces */
+    if(!rounds.length&&!(st.children||[]).length){try{src=await getJSON(sbU(Y-1));rounds=mk(src)}catch(_){}}
     const views=[];
     const ch=st.children||[];
     if(ch.length)views.push({id:'grupos',label:groupLabel||'Fase de grupos',tables:ch.map(c=>soccerTable(c.standings.entries,ch.length>1?c.name:'',groupConf))});
@@ -2527,7 +2529,7 @@ async function loadTennis(){
     const gsW=await Promise.all(gs.map(e=>champ('atp',e,["Men's Singles","Women's Singles"])));
     const ms=(atp.events||[]).filter(e=>M1000.test(e.name)),ws=(wta.events||[]).filter(e=>W1000.test(e.name));
     const [msW,wsW]=await Promise.all([Promise.all(ms.map(e=>champ('atp',e,["Men's Singles"]))),Promise.all(ws.map(e=>champ('wta',e,["Women's Singles"])))]);
-    STV['tenis|Grand Slams']=[{id:'gs',label:`Grand Slams ${Y}`,tables:[{title:'Los 4 grandes',cols:[CL,{h:'Torneo',tm:1},{h:'Fechas',sm:1},{h:'Campeón'},{h:'Campeona'}],rows:gs.map((e,i)=>[i+1,tName(e.name),tDates(e),gsW[i][0],gsW[i][1]]),zones:[],legend:[]},{title:'Finales de temporada y equipos',cols:[CL,{h:'Torneo',tm:1},{h:'Sede',sm:1},{h:'Campeón'}],rows:[[1,'ATP Finals','Turín','Carlos Alcaraz (6-2, 7-6 a Zverev)'],[2,'WTA Finals','Riad','Mirra Andreeva'],[3,'Copa Davis','Bolonia','Italia (2-1 a España)'],[4,'Billie Jean King Cup','Shenzhen','Rep. Checa (2-0 a Ucrania)']],zones:[],legend:[]}]}];
+    STV['tenis|Grand Slams']=[{id:'gs',label:`Grand Slams ${Y}`,tables:[{title:'Los 4 grandes',cols:[CL,{h:'Torneo',tm:1},{h:'Fechas',sm:1},{h:'Campeón'},{h:'Campeona'}],rows:gs.map((e,i)=>[i+1,tName(e.name),tDates(e),gsW[i][0],gsW[i][1]]),zones:[],legend:[]},{title:'Finales de temporada y equipos 2026',cols:[CL,{h:'Torneo',tm:1},{h:'Sede',sm:1},{h:'Campeón'}],rows:[[1,'ATP Finals','Turín','Carlos Alcaraz (6-2, 7-6 a Zverev)'],[2,'WTA Finals','Riad','Mirra Andreeva'],[3,'Copa Davis','Bolonia','Italia (2-1 a España)'],[4,'Billie Jean King Cup','Shenzhen','Rep. Checa (2-0 a Ucrania)']],zones:[],legend:[]}]}];
     STV['tenis|ATP']=[{id:'rk',label:'Ranking',tables:[rkT(rk(ra),'Ranking ATP')]},{id:'m1000',label:'Masters 1000',tables:[{title:`Masters 1000 · ${Y}`,cols:[CL,{h:'Torneo',tm:1},{h:'Fechas',sm:1},{h:'Campeón'}],rows:ms.map((e,i)=>[i+1,tName(e.name),tDates(e),msW[i][0]]),zones:[],legend:[]}]}];
     STV['tenis|WTA']=[{id:'rk',label:'Ranking',tables:[rkT(rk(rw),'Ranking WTA')]},{id:'w1000',label:'WTA 1000',tables:[{title:`WTA 1000 · ${Y}`,cols:[CL,{h:'Torneo',tm:1},{h:'Fechas',sm:1},{h:'Campeona'}],rows:ws.map((e,i)=>[i+1,tName(e.name),tDates(e),wsW[i][0]]),zones:[],legend:[]}]}];
     ['Grand Slams','ATP','WTA'].forEach(c=>{if(!COMPS.some(x=>x.s==='tenis'&&x.comp===c))COMPS.push({s:'tenis',comp:c})});

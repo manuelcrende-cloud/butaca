@@ -14,7 +14,7 @@ export async function onRequest() {
   if (D0.ar27) { urls.add(`${SITE}/donde-ver/torneo-apertura`); if (D0.ar27.ca.length) urls.add(`${SITE}/donde-ver/copa-argentina`); }
   for (const k in (D0.tb || {})) urls.add(`${SITE}/tabla/${k}`);
   for (const k in (D0.gl || {})) urls.add(`${SITE}/goleadores/${k}`);
-  const d = new Date().toISOString().slice(0, 10);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(u => `<url><loc>${u}</loc><lastmod>${d}</lastmod><changefreq>daily</changefreq></url>`).join('\n')}\n</urlset>`;
+  // Sin lastmod a propósito: no sabemos cuándo cambió cada página y poner siempre "hoy" hace que Google deje de creerle al dato
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(u => `<url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}\n</urlset>`;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }

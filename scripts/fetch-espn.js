@@ -277,6 +277,29 @@ async function aquatics(now) {
   }
 }
 
+// Respaldo: a veces ESPN devuelve vacío el ranking de tenis (pasó el 1/1, con el cambio de año). El mismo ranking está en
+// su otra API. Lo armado dura 12 h; si no se puede armar, queda el último archivo bueno.
+// (La tabla del Top 14 también está ahí, pero atrasada: el 1/1 le faltaba la fecha 12. No usarla.)
+const coreGet = async u => { const r = await fetch(u.replace(/^http:/, 'https:'), { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } }); if (!r.ok) throw new Error('core ' + r.status); return r.json(); };
+const hayRank = j => !!((((j || {}).rankings || [])[0] || {}).ranks || []).length;
+async function respaldo(url, j, now) {
+  const tn = url.match(/tennis\/(atp|wta)\/rankings$/);
+  if (!tn || hayRank(j)) return j;
+  let prev = null; try { prev = JSON.parse(fs.readFileSync(path.join(OUT, 'u', ukey(url)), 'utf8')); } catch (_) {}
+  if (!hayRank(prev)) prev = null;
+  if (prev && prev._resp && now.getTime() - Date.parse(prev._resp) < 12 * 3600e3) return prev;
+  try {
+    const R = await coreGet(`https://sports.core.api.espn.com/v2/sports/tennis/leagues/${tn[1]}/rankings/${tn[1] === 'atp' ? 1 : 2}`);
+    const L = (R.ranks || []).slice(0, 150), ranks = [];
+    for (let i = 0; i < L.length; i += 10) {
+      ranks.push(...await Promise.all(L.slice(i, i + 10).map(async x => { const a = await coreGet(x.athlete.$ref); return { current: x.current, previous: x.previous, points: x.points, athlete: { displayName: a.displayName, flag: (a.flag || {}).href, flagAltText: (a.flag || {}).alt } }; })));
+      await sleep(100);
+    }
+    if (ranks.length >= 100) return { _at: now.toISOString(), _resp: now.toISOString(), rankings: [{ name: R.name, ranks }] };
+  } catch (e) { console.error('falló respaldo', url, e.message); }
+  return prev || j;
+}
+
 const FREQ = ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl'].map(p => `${BASE}${p}/scoreboard`);
 async function extras(now, list) {
   let ok = 0, fail = 0;
@@ -284,7 +307,7 @@ async function extras(now, list) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
-      let j = await r.json(); j._at = now.toISOString(); j = slim(url, j);
+      let j = await r.json(); j._at = now.toISOString(); j = await respaldo(url, slim(url, j), now);
       writeU(url, j); ok++;
     } catch (e) { fail++; console.error('falló extra', url, e.message); }
     await sleep(100);

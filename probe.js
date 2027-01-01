@@ -1,0 +1,12 @@
+const H={headers:{'User-Agent':'Mozilla/5.0 (Butaca mirror)'}};
+const B='https://site.api.espn.com/apis/',C='https://sports.core.api.espn.com/v2/sports/';
+const urls=[B+'site/v2/sports/tennis/atp/rankings',B+'site/v2/sports/tennis/atp/rankings?dates=20261228',B+'site/v2/sports/tennis/atp/rankings?season=2026',B+'site/v2/sports/tennis/atp/rankings?dates=2026',B+'site/v2/sports/tennis/wta/rankings?dates=2026',B+'site/v2/sports/tennis/wta/rankings?season=2026',
+'https://site.web.api.espn.com/apis/v2/sports/tennis/atp/rankings','https://site.web.api.espn.com/apis/site/v2/sports/tennis/atp/rankings?season=2026',C+'tennis/leagues/atp/rankings',C+'tennis/leagues/atp/rankings/1',C+'tennis/leagues/atp/seasons/2026/rankings',C+'tennis/leagues/wta/seasons/2026/rankings',C+'tennis/leagues/atp/seasons/2026/types/2/weeks',
+B+'v2/sports/rugby/270559/standings',B+'v2/sports/rugby/270559/standings?season=2027',B+'v2/sports/rugby/270559/standings?season=2026',C+'rugby/leagues/270559/seasons/2027/types/1/groups',C+'rugby/leagues/270559/seasons/2027/types',
+'https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4408&s=2026-2027','https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4430&s=2026-2027',
+'https://datos.butacadeportes.com/u/site.api.espn.com_apis_site_v2_sports_tennis_atp_rankings.json'];
+(async()=>{for(const u of urls){try{const r=await fetch(u,H);const t=await r.text();let x='';try{const j=JSON.parse(t);const n=(j.rankings||[])[0];x=' ranks='+(n&&n.ranks?n.ranks.length+' '+(n.update||n.name):'-')+' entries='+JSON.stringify((j.children||[]).map(c=>[c.name,((c.standings||{}).entries||[]).length]))+' table='+(j.table||[]).length}catch(e){}console.log('##',r.status,u,t.length,x,'\n',t.slice(0,500).replace(/\s+/g,' '))}catch(e){console.log('##',u,e.message)}}
+const s=await(await fetch('https://butacadeportes.com/sitemap.xml')).text();console.log('SITEMAP',(s.match(/<loc>/g)||[]).length,s.slice(0,600));
+const I=await(await fetch('https://datos.butacadeportes.com/seo/index.json')).json();for(const k in I)console.log('IDX',k,Array.isArray(I[k])?I[k].length:typeof I[k]==='object'&&I[k]?Object.keys(I[k]).length:I[k]);
+for(const p of ['donde-ver/boca-juniors','donde-ver/boston-celtics','donde-ver/alejandro-garnacho','donde-ver/serie-a']){const r=await fetch('https://butacadeportes.com/'+p);const h=await r.text();console.log('PAGE',p,r.status,(h.match(/<title>.*?<\/title>/)||[])[0],(h.match(/robots" content="[^"]*/)||[])[0],h.replace(/<(style|script)[\s\S]*?<\/\1>/g,'').replace(/<[^>]+>/g,' ').split(/\s+/).length)}
+})();

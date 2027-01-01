@@ -277,6 +277,37 @@ async function aquatics(now) {
   }
 }
 
+// Respaldo: a veces ESPN devuelve vacío el ranking de tenis (pasó el 1/1, con el cambio de año) o la tabla del Top 14.
+// Los mismos datos están en su otra API. Lo armado dura 12 h; si no se puede armar, queda el último archivo bueno.
+const CORE = 'https://sports.core.api.espn.com/v2/sports/';
+const coreGet = async u => { const r = await fetch(u.replace(/^http:/, 'https:'), { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } }); if (!r.ok) throw new Error('core ' + r.status); return r.json(); };
+async function enTandas(list, f, n = 10) { const out = []; for (let i = 0; i < list.length; i += n) { out.push(...await Promise.all(list.slice(i, i + n).map(x => f(x).catch(() => null)))); await sleep(100); } return out; }
+const hayRank = j => !!((((j || {}).rankings || [])[0] || {}).ranks || []).length;
+const hayTabla = j => ((j || {}).children || []).some(c => ((c.standings || {}).entries || []).length);
+async function respaldo(url, j, now) {
+  const tn = url.match(/tennis\/(atp|wta)\/rankings$/), t14 = url.match(/rugby\/270559\/standings\?season=(\d{4})$/);
+  const hay = tn ? hayRank : t14 ? hayTabla : null;
+  if (!hay || hay(j)) return j;
+  let prev = null; try { prev = JSON.parse(fs.readFileSync(path.join(OUT, 'u', ukey(url)), 'utf8')); } catch (_) {}
+  if (!hay(prev)) prev = null;
+  if (prev && prev._resp && now.getTime() - Date.parse(prev._resp) < 12 * 3600e3) return prev;
+  try {
+    let r;
+    if (tn) {
+      const R = await coreGet(`${CORE}tennis/leagues/${tn[1]}/rankings/${tn[1] === 'atp' ? 1 : 2}`);
+      const ranks = (await enTandas((R.ranks || []).slice(0, 150), async x => { const a = await coreGet(x.athlete.$ref); return { current: x.current, previous: x.previous, points: x.points, athlete: { displayName: a.displayName, flag: (a.flag || {}).href, flagAltText: (a.flag || {}).alt } }; })).filter(x => x && x.athlete.displayName);
+      r = { rankings: [{ name: R.name, ranks }] };
+    } else {
+      const S = await coreGet(`${CORE}rugby/leagues/270559/seasons/${t14[1]}/types/1/groups/1/standings/0`);
+      const L = S.standings || [];
+      const entries = (await enTandas(L, async x => { const t = await coreGet(x.team.$ref); return { team: { id: t.id, displayName: t.displayName }, stats: (((x.records || [])[0] || {}).stats || []).map(k => ({ name: k.name, value: k.value })) }; })).filter(x => x && x.team.displayName);
+      r = { children: entries.length === L.length && entries.length ? [{ name: 'Top 14', standings: { entries } }] : [] }; // tabla incompleta: no se publica
+    }
+    if (hay(r) && (!tn || r.rankings[0].ranks.length >= 100)) { r._at = r._resp = now.toISOString(); return r; }
+  } catch (e) { console.error('falló respaldo', url, e.message); }
+  return prev || j;
+}
+
 const FREQ = ['golf/pga', 'golf/lpga', 'golf/eur', 'golf/liv', 'mma/ufc', 'mma/pfl', 'racing/irl'].map(p => `${BASE}${p}/scoreboard`);
 async function extras(now, list) {
   let ok = 0, fail = 0;
@@ -284,7 +315,7 @@ async function extras(now, list) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Butaca mirror)' } });
       if (!r.ok) throw new Error(r.status);
-      let j = await r.json(); j._at = now.toISOString(); j = slim(url, j);
+      let j = await r.json(); j._at = now.toISOString(); j = await respaldo(url, slim(url, j), now);
       writeU(url, j); ok++;
     } catch (e) { fail++; console.error('falló extra', url, e.message); }
     await sleep(100);
